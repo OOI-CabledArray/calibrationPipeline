@@ -1,0 +1,7 @@
+# Development: tests on top of the app/pipeline requirements.
+-r requirements.txt
+pytest
+pyyaml
+zarr>=3                # data package: cube check, build and tests
+s3fs
+dask

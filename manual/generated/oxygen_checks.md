@@ -1,0 +1,11 @@
+| Check | Severity | Target | Limit | Better |
+| --- | --- | --- | --- | --- |
+| `temperature_match_reliable` | major | 1.0 | 0.0 | higher |
+| `far_cast_agreement` | critical | 0.03 | 0.06 | lower |
+| `rmse_reduction_pct` | critical | 50.0 | 0.0 | higher |
+| `chain_vs_direct_gain` | major | 0.01 | 0.03 | lower |
+| `primary_minus_single_upcast_gain` | major | 0.01 | 0.02 | lower |
+| `gain_departure_from_one` | major | 0.05 | 0.1 | lower |
+| `winkler_bottles_used` | major | 3.0 | 1.0 | higher |
+| `gain_iqr` | major | 0.05 | 0.1 | lower |
+| `time_gap_h` | minor | 6.0 | 24.0 | lower |

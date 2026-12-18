@@ -1,0 +1,80 @@
+# RCA shallow-profiler calibrations
+
+Calibrations of salinity, oxygen and nitrate on the three Regional Cabled Array shallow profilers, 2015-2025, measured against ship CTD casts and bottles. Ready to apply to the Zarr stores the array serves at `s3://ooi-data`.
+
+## Use
+
+Needs `xarray`, `zarr`, `s3fs`, `dask` and `pandas`.
+
+```python
+import xarray as xr
+from rca_calibration import calibrate
+
+name = "RS03AXPS-SF03A-2A-CTDPFA302-streamed-ctdpf_sbe43_sample"
+ds = xr.open_zarr(f"s3://ooi-data/{name}", storage_options={"anon": True})
+ds = calibrate(ds.sel(time=slice("2024-09-01", "2024-09-08")), store=name)
+```
+
+The original variables are not changed. Each one gains three companions:
+
+| Added | Meaning |
+|---|---|
+| `X_calibrated` | the value, where a calibration supports it; otherwise NaN |
+| `X_calibration_flag` | why, see below |
+| `X_calibration_level` | 1 good, 2 minor issues, 3 use with caution, 4 not recommended, 0 none |
+
+`X_calibrated` also carries `calibration_package` (name and version) and `calibration_segments`: the periods of `segments.csv` that touch the data, as JSON, each with its deployment, start, stop, flag, value, level and `record_id`.
+
+A store with no calibrations raises an error, so a mistyped name is not missed. In a pipeline that runs every stream through the same step, `calibrate(ds, store=name, if_missing="ignore")` returns such a dataset unchanged. `rca_calibration.VERSION` is the package version, read from `manifest.json`.
+
+| Flag | Meaning | `X_calibrated` |
+|---|---|---|
+| 0 | no calibration of this deployment, or later than the last check | NaN |
+| 1 | compared with ship data, no correction needed | the original value |
+| 2 | corrected | corrected value |
+| 3 | a calibration exists but is withheld; the reason is in `segments.csv` | NaN |
+| 4 | the sensor failed, drifted or was flagged by OOI in this period | NaN |
+| 5 | inside a calibrated period, but OOI's QARTOD summary flag for this sample is *fail* (4) | NaN |
+
+## Corrections
+
+| Variable | Formula | Not needed when |
+|---|---|---|
+| Salinity | value + offset | the offset is below 0.02 PSU |
+| Oxygen | value x gain | the gain is within 0.02 of 1 |
+| Nitrate | value + offset | the offset is within 2 umol/L |
+
+## Limits
+
+- **Salinity refers to the ship CTD, not to Autosal.** `ship_ctd_minus_autosal_psu` in `calibrations.csv` gives the difference for every calibration.
+- One calibration stands for a whole deployment, usually from its first weeks. Slow oxygen drift after that is not known.
+- **Only the three variables are corrected.** Variables OOI computes from salinity are not recomputed: density, oxygen (its salinity compensation) and salinity-corrected nitrate. The largest salinity offset applied is given in `segments.csv`; recompute those variables from the calibrated salinity if you need them consistent with it.
+- **Nitrate** offsets are for OOI's L2 nitrate from Stream Engine 1.20.22 or later. `calibrate` refuses older data. Do not use them on RCA's own `dissolved_nitrate`.
+- Oxygen is not flagged during conductivity drops, because the salinity error changes it by less than the sensor's accuracy in most of them.
+- The deep-water check that finds conductivity drops cannot resolve changes below about 0.03 PSU, and is weaker at Axial Base.
+- OOI's QARTOD summary flags: a sample flagged *fail* is not used in any calibration and gets flag 5. *Suspect* is treated as pass. Flag 5 needs the store's `X_qartod_results` variable; without it the flag is never set.
+
+## Files
+
+| File | Contents |
+|---|---|
+| `calibrations.csv` | every calibration: value, decision, status and its reasons, cast, spread, record id |
+| `segments.csv` | what is applied: each deployment split into periods with a flag, a value and a reason |
+| `calibrations.zarr` | `segments.csv` as a Zarr v2 store |
+| `calibration_files/` | the full record and table of each calibration: inputs with SHA-256 and source, code version, all variants |
+| `cube_check/` | every calibrated sample compared with the served stores; conductivity drops |
+| `ooi_annotations.json` | the OOI annotations used, as downloaded |
+| `package.toml`, `cruises.toml` | the rules, reviewed decisions and run configuration |
+| `manifest.json` | code commit and the SHA-256 of every file |
+
+Each row of `segments.csv` and `calibrations.zarr` also says how its calibration was graded:
+
+| Column | Meaning |
+|---|---|
+| `used` | true when the period's samples are calibrated (flag 1 or 2) |
+| `level_set_by_checks` | the checks that set `level`, separated by spaces; empty at level 1 |
+| `check_<name>` | the outcome of one check: `pass`, `marginal`, `fail`, or `n/a` when it could not be assessed; empty when the check does not apply to the variable |
+
+A check's severity decides how far a marginal or failed outcome lowers the level; the worst one sets it. `calibrations.csv` has the same `check_` columns, and its `level_set_by` and `other_issues` give each check's value and threshold.
+
+To trace a value: `segments.csv` -> `record_id` -> `calibrations.csv` -> `calibration_files/<run>/<variable>/calibration_record.json`.

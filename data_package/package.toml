@@ -1,0 +1,124 @@
+# Data package of the shallow-profiler calibrations (scripts/fetch_annotations.py, scripts/cube_check.py, scripts/build_package.py).
+# Values come from outputs/; this file holds the rules and the reviewed decisions, each with its reason.
+name = "rca_shallow_profiler_calibrations"
+version = "1.2.0"
+out_dir = "data_package"
+annotations = "data/raw/reference/ooi_annotations.json"
+check_dir = "outputs/cube_check"
+
+[cube]                                   # the public Zarr stores the Regional Cabled Array serves (anonymous read)
+bucket = "ooi-data"
+url = "https://ooi-data.s3.us-west-2.amazonaws.com"
+nitrate_engine_min = "1.20.22"           # first Stream Engine with the Plant et al. (2023) nitrate; the offsets belong to that product
+
+[cube.stores.ctd]
+RS03AXPS = "RS03AXPS-SF03A-2A-CTDPFA302-streamed-ctdpf_sbe43_sample"
+RS01SBPS = "RS01SBPS-SF01A-2A-CTDPFA102-streamed-ctdpf_sbe43_sample"
+CE04OSPS = "CE04OSPS-SF01B-2A-CTDPFA107-streamed-ctdpf_sbe43_sample"
+
+[cube.stores.nitrate]
+RS03AXPS = "RS03AXPS-SF03A-4A-NUTNRA301-streamed-nutnr_a_sample"
+RS01SBPS = "RS01SBPS-SF01A-4A-NUTNRA101-streamed-nutnr_a_sample"
+CE04OSPS = "CE04OSPS-SF01B-4A-NUTNRA102-streamed-nutnr_a_sample"
+
+[variables.salinity]
+store = "ctd"
+zarr_variable = "sea_water_practical_salinity"
+method = "add"
+units = "PSU"
+data_units = "1"                          # as the store writes it
+annotated_under = ["CTDPFA"]             # OOI annotations: instruments and parameter ids that concern the variable
+parameter_ids = [13]
+
+[variables.oxygen]
+store = "ctd"
+zarr_variable = "corrected_dissolved_oxygen"
+method = "multiply"
+units = "umol kg-1"
+annotated_under = ["DOFSTA", "CTDPFA"]
+parameter_ids = [2310, 3777, 8111]
+
+[variables.nitrate]
+store = "nitrate"
+zarr_variable = "salinity_corrected_nitrate"
+method = "add"
+units = "umol L-1"
+annotated_under = ["NUTNRA"]
+parameter_ids = [18]
+
+[deep_check]                             # sensor salinity in the deepest water, compared at equal temperature between all deployments
+pressure_dbar = [175.0, 215.0]
+temperature_c = [4.0, 11.0]
+salinity_psu = [20.0, 36.0]
+temperature_bin_c = 0.1
+sample_min = 10                          # medians over this many minutes
+calibration_window_d = 4.0               # days either side of a calibration that describe the sensor at that time
+# a conductivity drop: daily median more than `drop_daily_psu` below the deployment's median on at least `drop_min_days` days
+# (gaps up to `drop_max_gap_d`), with an event median of at least `drop_event_psu`. A clogged cell always reads low.
+drop_daily_psu = 0.15
+drop_event_psu = 0.2
+drop_min_days = 3
+drop_max_gap_d = 3
+
+[validity]
+drop_variables = ["salinity", "nitrate"] # nitrate uses the CTD salinity; oxygen changes by less than its accuracy
+annotation_flags = ["suspect", "fail"]
+hold_levels = [4]                        # "not recommended" in the deployment summary
+# a nitrate offset known at both ends of a deployment holds until the change between them, taken as linear, exceeds this
+drift_limit_um = 2.0
+
+# annotations that do not limit a calibration
+[[validity.annotation_exceptions]]
+ids = [572, 1370, 4716]
+variables = ["nitrate"]
+reason = "concerns the onboard L1 nitrate; the annotation states that the L2 product used here is unaffected"
+[[validity.annotation_exceptions]]
+ids = [6636, 6637, 1064]
+variables = ["oxygen"]
+reason = "reports a calibration error of the sensor, which the gain measured here corrects"
+[[validity.annotation_exceptions]]
+ids = [5673, 5750]
+variables = ["salinity", "oxygen", "nitrate"]
+reason = "the platform was pulled deeper by currents; not a sensor fault"
+
+# reviewed decisions, 2026-12-15
+[[holds]]
+variable = "oxygen"
+run = "2015-CE04OSPS"
+reason = "OOI annotation 1040: all CTD data of this deployment are suspect, possible pump failure"
+[[holds]]
+variable = "oxygen"
+run = "2016-CE04OSPS"
+reason = "OOI annotation 1063: oxygen of the whole deployment is suspect, possible sensor malfunction"
+[[holds]]
+variable = "nitrate"
+run = "2025-RS01SBPS"
+reason = "measured inside a conductivity drop that biases the nitrate; with the salinity corrected the offset would exceed the sensor's accuracy"
+[[holds]]
+variable = "salinity"
+run = "2022-CE04OSPS"
+reason = "the deep-water check does not support the correction: it moves the sensor away from the other deployments"
+[[holds]]
+variable = "salinity"
+run = "2025-CE04OSPS"
+reason = "the deep-water check does not support the correction, and the shipboard CTD itself differs from Autosal by about half of it"
+[[holds]]
+variable = "salinity"
+run = "2019"
+reason = "the deep-water check does not support the correction, the match by temperature failed, and the spread is as large as the offset"
+
+# a calibration that holds only inside a window; outside it the deployment has no supported calibration
+[[windows]]
+variable = "salinity"
+run = "2025-RS01SBPS"
+start = "2025-08-22T00:00:00Z"
+stop = "2025-09-07T00:00:00Z"
+reason = "the cast fell inside a conductivity drop; the correction holds only while that drop was steady"
+
+# a sensor that failed or drifted from a given time to the end of its deployment
+[[valid_until]]
+site = "RS03AXPS"
+deployment = 5
+variables = ["salinity", "nitrate"]
+stop = "2019-12-22T00:00:00Z"
+reason = "conductivity drops and then drifts low until recovery; no OOI annotation"

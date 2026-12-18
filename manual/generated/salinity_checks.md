@@ -1,0 +1,10 @@
+| Check | Severity | Target | Limit | Better |
+| --- | --- | --- | --- | --- |
+| `temperature_match_reliable` | major | 1.0 | 0.0 | higher |
+| `far_cast_agreement` | critical | 0.02 | 0.05 | lower |
+| `rmse_reduction_pct` | critical | 5.0 | 0.0 | higher |
+| `reference_median_abs_psu` | major | 0.005 | 0.01 | lower |
+| `primary_minus_single_upcast_psu` | major | 0.02 | 0.05 | lower |
+| `iqr_psu` | major | 0.03 | 0.05 | lower |
+| `sensor_agreement_psu` | minor | 0.005 | 0.01 | lower |
+| `time_gap_h` | minor | 6.0 | 24.0 | lower |

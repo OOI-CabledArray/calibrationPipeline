@@ -1,0 +1,11 @@
+| Check | Severity | Target | Limit | Better |
+| --- | --- | --- | --- | --- |
+| `matchups_used` | major | 6.0 | 3.0 | higher |
+| `rmse_reduction_pct` | critical | 25.0 | 0.0 | higher |
+| `offset_abs_um` | major | 2.0 | 5.0 | lower |
+| `fit_r2` | major | 0.98 | 0.95 | higher |
+| `fit_slope_departure` | major | 0.05 | 0.1 | lower |
+| `temperature_vs_depth_offset_um` | minor | 0.5 | 1.0 | lower |
+| `profile_offset_range_um` | minor | 1.0 | 2.0 | lower |
+| `time_gap_h` | minor | 6.0 | 24.0 | lower |
+| `full_profile` | major | 1.0 | 1.0 | lower |

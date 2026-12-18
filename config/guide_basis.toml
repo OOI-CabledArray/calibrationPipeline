@@ -1,0 +1,289 @@
+# Where each calibration page stands against the OOI BGC guide: the section, the guide's own words, and what the page does about it.
+# Shown on every calibration page (app_lib.guide_basis). tests/test_guide_basis.py checks that every quote appears word for word on
+# the stated PDF page(s) of the guide file below (skipped when the file or pdftotext is absent).
+#   status: "follows" (done as the guide says), "partly" (done in part; the direction says what is not), "differs" (not done; the
+#   direction says why)
+
+[guide]
+title = "OOI Biogeochemical Sensor Data: Best Practices & User Guide"
+version = "1.1.1"
+authors = "Palevsky, Clayton et al. (2023)"
+doi = "10.25607/OBP-1865.2"
+file = "data/raw/reference/OOI-BGC-Sensor-Data-Best-Practices-v1.1.1.pdf"   # PDF page numbers below count from its first page
+md5 = "56f1bdca5052f12fb7e7359931b9771a"
+
+# --- every calibration page ------------------------------------------------------------------------------------------------------------
+
+[[cite]]
+pages = ["profiler", "oxygen_dofsta", "nitrate", "pco2", "chlorophyll"]
+section = "1.5.2"
+pdf_page = [24]
+quote = "Evaluate and apply the OOI-provided HITL Data Annotations."
+status = "follows"
+direction = "The OOI annotations of the request are read; samples inside an annotation that carries OOI's exclusion flag are left out, and every other annotation on the samples is listed with the comparison."
+
+[[cite]]
+pages = ["profiler", "oxygen_dofsta", "nitrate"]
+section = "1.5.2"
+pdf_page = [24]
+quote = "Evaluate and apply the OOI-provided data quality flags."
+status = "partly"
+direction = "The QARTOD summary flags are applied: a profiler sample whose flag is fail (4) for the variable, its temperature, pressure or salinity is not used ([parameters.qartod] of cruises.toml). Suspect (3) is treated as pass (project decision, 2026-12-18). The data package flags fail samples (flag 5). The annotations, the cruise flags and the checks on each page are used as well."
+
+[[cite]]
+pages = ["pco2", "chlorophyll"]
+section = "1.5.2"
+pdf_page = [24]
+quote = "Evaluate and apply the OOI-provided data quality flags."
+status = "differs"
+direction = "The automated QARTOD flags are not read or applied on these pages. The annotations, the cruise flags and the checks on each page stand in for them."
+
+[[cite]]
+pages = ["bottles", "oxygen_winkler", "oxygen_cruises", "nitrate", "pco2", "chlorophyll"]
+section = "1.5.4"
+pdf_page = [26]
+quote = "End users should complete their own quality control on the calibration cast CTD and discrete sample data from OOI turn-around cruises."
+status = "follows"
+direction = "The discrete-summary flags are decoded bit by bit as the cruise READMEs define them. Samples flagged questionable or bad and Niskins with a problem bit are kept on display but left out of the statistics. The replicate flag only counts samples (single, duplicate, triplicate), so it does not exclude anything."
+
+# --- salinity --------------------------------------------------------------------------------------------------------------------------
+
+[[cite]]
+pages = ["bottles"]
+section = "1.5.4"
+pdf_page = [26]
+quote = "OOI-provided CTD data has not been corrected for alignment with discrete salt samples, so end users may want to make their own salinity corrections to the CTD data"
+status = "follows"
+direction = "This page compares the shipboard CTD salinity with the Autosal salinity of the same bottles, so that the shipboard CTD profile used as the reference for the profiler is checked against discrete salts first."
+
+[[cite]]
+pages = ["profiler", "oxygen_dofsta"]
+section = "1.5.4"
+pdf_page = [26]
+quote = "We recommend that comparisons incorporate full depth profiles, using associated temperature and salinity data in combination with depth to ensure alignment of water masses."
+status = "follows"
+direction = "The primary comparison aligns water masses by temperature: the profiler is compared with the shipboard CTD at equal temperature. Salinity uses the water below 140 m and oxygen below 60 m, because nearer the surface temperature does not identify the water. Where the match is unreliable (near-isothermal water) the same depths matched by depth are used instead and the page says so; the full-profile depth match stays available as a variant."
+
+[[cite]]
+pages = ["profiler"]
+section = "1.5.4"
+pdf_page = [26]
+quote = "In making these comparisons, it is important to account for sensor response time and resultant lag issues, which for some sensors will require correction prior to making these comparisons."
+status = "partly"
+direction = "Only upcasts are used and they are averaged in 1 m bins with a 5-bin running mean, which damps lag effects. No lag correction is applied to the profiler CTDPF."
+
+# --- oxygen ----------------------------------------------------------------------------------------------------------------------------
+
+[[cite]]
+pages = ["oxygen_winkler", "oxygen_cruises", "oxygen_dofsta"]
+section = "2.5.4"
+pdf_page = [42]
+quote = "End users who wish to use the full depth profile data from the CTD cast SBE43 sensor should use the discrete bottle sample data to calibrate the CTD oxygen data prior to analysis"
+status = "follows"
+direction = "The shipboard SBE43 is calibrated first: its gain is the median of Winkler ÷ shipboard CTD at the bottles. The profiler DOFSTA is then compared with that Winkler-calibrated shipboard CTD profile."
+
+[[cite]]
+pages = ["oxygen_winkler", "oxygen_cruises"]
+section = "2.5.4"
+pdf_page = [42]
+quote = "we caution users to avoid pinning an entire sensor drift correction on a single discrete data point."
+status = "follows"
+direction = "The shipboard CTD gain is the median over every usable bottle of the cast, and a graded check marks a run with fewer than three bottles as marginal (two) or failing (one)."
+
+[[cite]]
+pages = ["oxygen_dofsta"]
+section = "2.5.4"
+pdf_page = [43]
+quote = "This gain correction should be applied to the sensor data throughout the full deployment."
+status = "follows"
+direction = "The DOFSTA gain is reported per deployment (one cruise cast, T1) as the factor for the whole deployment; it is stored, not written into the OOI data."
+
+[[cite]]
+pages = ["oxygen_dofsta"]
+section = "2.4.1"
+pdf_page = [34]
+quote = "has previously been reported as 5-10% over a 100 day deployment (Nicholson et al., 2008)."
+status = "follows"
+direction = "This range sets the graded plausibility check on the gain: a departure from 1 under 5 % passes, 5-10 % is marginal, over 10 % fails."
+
+[[cite]]
+pages = ["oxygen_dofsta"]
+section = "2.5.3"
+pdf_page = [41]
+quote = "Oxygen data from moving platforms (gliders, profiler moorings, and AUVs) requires sensor response time corrections prior to further analysis."
+status = "differs"
+direction = "No response-time correction is applied yet. The SBE43F responds in 2-5 s (guide §2.4.2); only upcasts are used, in 1 m bins with a 5-bin running mean, so the remaining lag is a fraction of a bin, but it is not corrected."
+
+[[cite]]
+pages = ["oxygen_dofsta", "nitrate", "pco2"]
+section = "2.5.4"
+pdf_page = [43]
+quote = "If no additional data are available to assess drift over the course of the deployment, users should assume a linear sensor drift between the initial and final gain correction"
+status = "partly"
+direction = "Nitrate now has both points where the data allow: the cruise that recovers an instrument also compares that instrument's last profile with the bottles, and the Deployments page shows the change between start and end. The change is reported, not applied. Oxygen and pCO2 have the first point only."
+
+# --- nitrate ---------------------------------------------------------------------------------------------------------------------------
+
+[[cite]]
+pages = ["nitrate"]
+section = "3.6"
+pdf_page = [65]
+quote = "Plotting nitrate against temperature rather than depth is therefore recommended for identifying match-ups between discrete samples and sensor data from profiling assets"
+status = "follows"
+direction = "The primary comparison matches bottles to the SUNA profile by temperature; the depth match is kept as an alternative."
+
+[[cite]]
+pages = ["nitrate"]
+section = "3.4"
+pdf_page = [57]
+quote = "the initial in situ instrument concentration should be within ± 2 µM of the pre-deployment discrete sample concentration"
+status = "follows"
+direction = "The offset is tested against ±2 µmol/L, the accuracy band shaded in the chart."
+
+[[cite]]
+pages = ["nitrate"]
+section = "3.5.2"
+pdf_page = [61]
+quote = "Nitrate data end users are particularly recommended to implement a spike test"
+status = "follows"
+direction = "A running-median spike test is applied within each SUNA profile and the number of samples removed is reported."
+
+[[cite]]
+pages = ["nitrate"]
+section = "3.6"
+pdf_page = [66]
+quote = "the user should consider how to handle these data points uniformly within the analysis and explicitly state the chosen method."
+status = "follows"
+direction = "Negative SUNA values are kept unchanged, counted and reported with the run."
+
+[[cite]]
+pages = ["nitrate"]
+section = "3.5.3"
+pdf_page = [63]
+quote = "Offset adjustments are generally applied as step functions between data sets."
+status = "follows"
+direction = "The correction is one additive offset (bottle − SUNA, median over the matchups) for the deployment."
+
+# --- pCO2 ------------------------------------------------------------------------------------------------------------------------------
+
+[[cite]]
+pages = ["pco2"]
+section = "4.1"
+pdf_page = [72]
+quote = "The manufacturer-reported accuracy of the pCO2 measurement is ±3 µatm"
+status = "follows"
+direction = "±3 µatm is the accuracy band and the first part of the envelope the offset is tested against."
+
+[[cite]]
+pages = ["pco2"]
+section = "4.1"
+pdf_page = [72]
+quote = "and a response time of ~5 minutes."
+status = "follows"
+direction = "A sample is used only when the profiler moved at most 2 dbar in the 5 minutes before it, so the membrane had equilibrated with the water it is compared to."
+
+[[cite]]
+pages = ["pco2"]
+section = "4.5.3"
+pdf_page = [87, 88]
+quote = "When bottle pCO2 is directly measured, it is measured at one atm of atmospheric pressure and at ambient lab temperature, but the lab also reports values after recalculation using in situ temperature and pressure and thus can be directly compared to sensor pCO2."
+status = "partly"
+direction = "The lab's in situ pCO2 is used, then moved with PyCO2SYS from the shipboard CTD temperature at the bottle to the SAMI thermistor temperature of the matched samples, so a temperature difference between the two does not show as an offset. No pressure term is applied to either side."
+
+[[cite]]
+pages = ["pco2"]
+section = "4.5.3"
+pdf_page = [87]
+quote = "we recommend using carbonic acid dissociation coefficients K1 and K2 as calculated from Lueker et al. 2000, the HSO4 dissociation coefficient from Dickson, 1990, HF dissociation coefficient from Perez and Fraga 1987, total borate concentration as estimated from Lee et al. 2010, and using the total pH scale"
+status = "follows"
+direction = "PyCO2SYS is run with exactly these constants. Phosphate and silicate, reported in µmol/L, are converted to µmol/kg before they enter."
+
+[[cite]]
+pages = ["pco2"]
+section = "4.5.3"
+pdf_page = [87]
+quote = "a user should filter out any bottle samples that may be flagged as bad, and may want to filter bottle samples flagged as questionable."
+status = "follows"
+direction = "Both bad and questionable bottles are left out, as are lab-commented samples and Niskins with a problem bit; replicate rows of one Niskin are averaged."
+
+[[cite]]
+pages = ["pco2"]
+section = "4.5.3"
+pdf_page = [88]
+quote = "Offset corrections may not be warranted in cases where the discrete sample measurements (including their calculated uncertainty envelope propagated in CO2SYS calculations) overlaps with the envelope of variability measured by the sensor."
+status = "partly"
+direction = "A correction is called warranted only when the offset exceeds the sensor accuracy plus the standard deviation of the matched sensor samples. The bottle's own propagated uncertainty is not in the envelope, because the lab publishes no measurement uncertainty to propagate."
+
+[[cite]]
+pages = ["pco2"]
+section = "4.4.3"
+pdf_page = [82]
+quote = "If the DI water is inadequately flushed, this can lead to regular pCO2 spikes immediately following the blanks."
+status = "differs"
+direction = "Not screened: the sami_data_record stream holds seawater records only (record type 4), so blank times cannot be read from it. The median of the matched samples limits the weight of a single spike."
+
+# --- chlorophyll -----------------------------------------------------------------------------------------------------------------------
+
+[[cite]]
+pages = ["chlorophyll"]
+section = "5.5.4"
+pdf_page = [110]
+quote = "Once a dark has been estimated for a deployment, it should be subtracted from all chlorophyll-a fluorescence data."
+status = "follows"
+direction = "The in situ dark is subtracted from every sensor value before the bottles are compared and the gain is computed."
+
+[[cite]]
+pages = ["chlorophyll"]
+section = "5.5.4"
+pdf_page = [110]
+quote = "One recommendation is to take the median of the first five darks that are estimated for a sensor deployment"
+status = "partly"
+direction = "The dark is the median of the per-profile minima of the first five deep legs in the request window. The window is around the cruise cast, not at the start of the deployment, so these are the first five profiles of the window. Each minimum is taken over 1 m depth-bin medians: the guide's rule comes from floats reporting about one value per metre, while this fluorometer logs about one per second, and its lowest single values are noise and spikes (§5.5.2)."
+
+[[cite]]
+pages = ["chlorophyll"]
+section = "5.5.4"
+pdf_page = [110]
+quote = "shallower profiles can also be considered if they're well below the mixed layer and the user is confident that chlorophyll-a at the deepest depths measured is effectively zero."
+status = "follows"
+direction = "The shallow profiler reaches about 200 m, not 950 m. Its legs below 150 m are used, where the bottles show near-zero chlorophyll."
+
+[[cite]]
+pages = ["chlorophyll"]
+section = "5.5.5"
+pdf_page = [111]
+quote = "For fixed-depth mooring data, it is recommended that only night-time data should be used."
+status = "follows"
+direction = "Only night samples (sun more than 6° below the horizon) are compared, on the profiler as well. The profile NPQ correction of Xing et al. is not applied, so daytime samples are shown but not used."
+
+[[cite]]
+pages = ["chlorophyll"]
+section = "5.5.6"
+pdf_page = [112]
+quote = "to divide the chlorophyll-a concentration that the sensor calibration produces by factor 2."
+status = "partly"
+direction = "The gain is measured per window against the bottles and reported, not imposed. The factor-of-two level (gain 0.5) is drawn for comparison."
+
+[[cite]]
+pages = ["chlorophyll"]
+section = "5.5.6"
+pdf_page = [111]
+quote = "concentrations are determined from discrete water samples using High Performance Liquid Chromatography (HPLC) laboratory analysis"
+status = "differs"
+direction = "The RCA cruises do not analyse HPLC: the bottles are acetone-extracted chlorophyll read on a Turner TD-700 fluorometer (BCO-DMO 1001459), used here as the discrete analog."
+
+[[cite]]
+pages = ["chlorophyll"]
+section = "5.4.3"
+pdf_page = [103]
+quote = "sensor delay has not been documented in fluorometers"
+status = "follows"
+direction = "No response-time correction is applied to the fluorometer."
+
+[[cite]]
+pages = ["chlorophyll"]
+section = "5.5.2"
+pdf_page = [109]
+quote = "The test is failed if the absolute value of the difference is greater than 3 times the standard deviation over the time window."
+status = "differs"
+direction = "This spike test is not applied. Each bottle is compared with the median of the night samples around its depth, which a single spike does not move."

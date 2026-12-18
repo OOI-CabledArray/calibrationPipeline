@@ -1,0 +1,68 @@
+site_name: RCA shallow-profiler calibrations
+site_description: How salinity, oxygen and nitrate of the OOI Regional Cabled Array shallow profilers were checked and corrected against ship data
+site_url: https://ooi-cabledarray.github.io/calibrationPipeline/
+repo_url: https://github.com/OOI-CabledArray/calibrationPipeline
+repo_name: OOI-CabledArray/calibrationPipeline
+edit_uri: edit/main/manual/
+dev_addr: 127.0.0.1:8640
+docs_dir: manual
+strict: true
+exclude_docs: |
+  generated/
+
+validation:
+  anchors: warn
+
+theme:
+  name: material
+  font: false
+  logo: assets/icon.png
+  favicon: assets/icon.png
+  features: [navigation.sections, navigation.top, navigation.footer, content.action.edit, content.code.copy, search.highlight, toc.follow]
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      toggle: {icon: material/weather-night, name: Dark}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      toggle: {icon: material/weather-sunny, name: Light}
+
+extra_css: [assets/manual.css]
+extra_javascript:
+  - assets/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc: {permalink: true}
+  - pymdownx.arithmatex: {generic: true}
+  - pymdownx.blocks.caption
+  - pymdownx.highlight
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed: {alternate_style: true}
+  - pymdownx.snippets: {base_path: [manual/generated], check_paths: true}
+
+nav:
+  - Home: index.md
+  - Viewer:
+      - Get it running: viewer/start.md
+      - Page by page: viewer/pages.md
+      - Run your own files: viewer/your-files.md
+  - What was done:
+      - Steps shared by all three: methods/shared.md
+      - Salinity: methods/salinity.md
+      - Oxygen: methods/oxygen.md
+      - The 2021 ship oxygen fault: methods/oxygen-2021.md
+      - Nitrate: methods/nitrate.md
+  - Limits: limits.md
+  - Provenance: provenance.md
+  - References: references.md

@@ -1,0 +1,5 @@
+| Site | CTD (salinity) | Oxygen | Nitrate |
+| --- | --- | --- | --- |
+| Axial Base Shallow Profiler | `RS03AXPS-SF03A-2A-CTDPFA302` | `RS03AXPS-SF03A-2A-DOFSTA302` | `RS03AXPS-SF03A-4A-NUTNRA301` |
+| Slope Base Shallow Profiler | `RS01SBPS-SF01A-2A-CTDPFA102` | `RS01SBPS-SF01A-2A-DOFSTA102` | `RS01SBPS-SF01A-4A-NUTNRA101` |
+| Oregon Offshore Shallow Profiler | `CE04OSPS-SF01B-2A-CTDPFA107` | `CE04OSPS-SF01B-2A-DOFSTA107` | `CE04OSPS-SF01B-4A-NUTNRA102` |

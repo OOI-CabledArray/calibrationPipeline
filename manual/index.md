@@ -1,0 +1,47 @@
+# RCA shallow-profiler calibrations
+
+The salinity, oxygen and nitrate sensors on the three shallow profilers of the Ocean Observatories Initiative (OOI) Regional Cabled Array (RCA), checked against ship measurements from 2015 to 2025 and corrected where the ship data support it.
+
+- **To use the corrections:** download the [correction package](#the-correction-package).
+- **To look at the results:** [get the viewer running](viewer/start.md).
+- **To read the methods:** read [Salinity](methods/salinity.md), [Oxygen](methods/oxygen.md) and [Nitrate](methods/nitrate.md), then the [limits](limits.md).
+
+## The correction package
+
+Each [release](https://github.com/OOI-CabledArray/calibrationPipeline/releases/latest) of the public repository carries the corrections as one zip file, `rca_calibration_package_<version>.zip`. It unzips to a single folder:
+
+| File | Contents |
+|---|---|
+| `segments.csv` | One row per period of a deployment: store, variable, deployment, start, stop, flag, value and level, whether it is used, and the outcome of every check |
+| `calibrations.zarr` | The same table as a small Zarr store |
+| `rca_calibration.py` | `calibrate(ds, store=name)`: adds calibrated values, flags and levels to a dataset opened from `s3://ooi-data` |
+| `calibrations.csv` | One row per calibration, with its cruise, cast, spread and checks |
+| `calibration_files/` | The full record and table of each calibration |
+| `cube_check/` | The comparison with the served stores |
+| `README.md` | How to apply it, and what every flag and column means |
+| `manifest.json` | The code version and the SHA-256 of every file |
+
+The original data is never changed: each variable gains `_calibrated`, `_calibration_flag` and `_calibration_level` next to it. Use flags 1 and 2.
+
+## Results
+
+--8<-- "summary.md"
+
+- A correction is made only when it is larger than the comparison can resolve: 0.02 PSU for salinity, 2 % for oxygen, 2 µmol/L for nitrate.
+- A calibration that fails a critical check is withheld.
+- The original data is never changed. Corrected values are added next to them.
+
+![Bars showing which periods are corrected, unchanged, withheld or not calibrated](assets/plots/validity.png)
+/// figure-caption
+Every deployment by site and variable. White: no data in the served store.
+///
+
+## The three profilers
+
+--8<-- "sites.md"
+
+Each profiler carries its sensors up and down through roughly the upper 200 m several times a day. The array is described by [Kelley et al. (2014)](references.md#kelley2014), [Smith et al. (2018)](references.md#smith2018) and [Trowbridge et al. (2019)](references.md#trowbridge2019).
+
+## Why correct?
+
+Sensors left in the sea for a year drift and foul. OOI advises users to check them against the bottle samples and ship casts made when the instruments are swapped ([Palevsky et al., 2023](references.md#palevsky2023), §1.5.4). This project does that the same way for every deployment, and records every input and setting in a trackable and manageable way.

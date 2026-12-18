@@ -1,0 +1,764 @@
+{
+  "dateCreated": "2026-12-18T10:28:08+00:00",
+  "name": "RCA shallow-profiler fluorometer chlorophyll against cruise extracted chlorophyll",
+  "variableMeasured": "fluorometric_chlorophyll_a",
+  "rca:correctionKind": "multiplicative (reported, not applied)",
+  "rca:method": "Shallow-profiler chlorophyll fluorometers (FLORT) against the cruise extracted chlorophyll, per OOINet request window.\n\nBottles: Discrete_Chlorophyll of the OOI RCA discrete summaries (BCO-DMO dataset 1001459, 2015-2024; later cruises from the\nFinalSummaries). Method (BCO-DMO dataset description and cruise READMEs): acetone extraction on board, fluorometric detection on a\nTurner Designs TD-700 by the University of Washington Marine Chemistry Laboratory, JGOFS core-measurement protocols (UNESCO 1994);\ndetection limit 0.02 \u00b5g/L. Replicate rows of one Niskin are averaged. A bottle is used when its fluorescence flag carries\n\"acceptable\" and neither \"questionable\" nor \"bad\" (bits 2, 3, 4), and its Niskin has no problem bit; values below the\ndetection limit are kept but cannot enter the gain. Bottles are assigned to a site by position (cast start within\n`max_distance_km` of the fluorometer's median deployment position), not by the summary's target-asset label.\n\nSensor samples (OOINet L1 fluorometric_chlorophyll_a, the factory scale factor and dark counts applied):\n  - samples inside an OOI annotation with exclusion_flag are dropped (rca_sal.ooi_qc); QARTOD flags are not used;\n  - only night samples are compared: in daylight, non-photochemical quenching lowers the in situ fluorescence per unit\n    chlorophyll near the surface (Roesler et al. 2017), while the extracted bottle value is not affected; night is the sun below\n    `night_sun_elevation_deg` at the sample's time and the site position (NOAA solar-position approximation);\n  - depth from the co-located CTDPF pressure (EOS-80).\nIn situ dark (OOI BGC guide \u00a75.5.4): the minimum of each profile below `deep_dark_min_depth_m` (the profiler's deep leg, where\nthe bottles show near-zero chlorophyll), and the median of the first `dark_first_profiles` of those minima in the window; a\nprofile ends where the profiler leaves that depth or the samples stop for more than `profile_gap_min`. The minimum is taken over\nthe profile's 1 m depth-bin medians, not single samples: the guide's rule comes from floats that report about one value per\nmetre, while this fluorometer logs about one per second, whose lowest single values are noise and spikes. The dark is subtracted\nfrom every sensor value before the comparison.\nMatching: for each bottle, the night samples of the window within `depth_tol_m` of its depth; sensor value = their median minus\nthe dark. Gain: median of bottle / (sensor - dark) over pairs where both exceed `min_chl_ratio_ug_l`\n(chl_corrected = gain x (sensor - dark)). The factory calibration of these fluorometers is known to overestimate extracted\nchlorophyll by about a factor of two on average, with large regional and seasonal spread (Roesler et al. 2017), so the gain is\nreported per window, not imposed. Fluorescence per unit chlorophyll also varies with species, light history and nutrient state,\nso a gain from one cruise describes those days, not the deployment.",
+  "rca:parameters": {
+    "chlorophyll": {
+      "bco_dmo_dataset": 1001459,
+      "summaries_after": [
+        "github:FinalSummaries/Cabled-16_AT50-41_Discrete_Summary.csv"
+      ],
+      "last_year": 2025,
+      "detection_limit_ug_l": 0.02,
+      "max_distance_km": 5.0,
+      "max_depth_m": 230,
+      "reference_designators": [
+        "RS03AXPS-SF03A-3A-FLORTD301",
+        "RS01SBPS-SF01A-3A-FLORTD101",
+        "CE04OSPS-SF01B-3A-FLORTD104"
+      ],
+      "stream": "streamed/flort_d_data_record",
+      "half_window_h": 24,
+      "max_gap_days": 7,
+      "out_dir": "outputs/chlorophyll",
+      "night_sun_elevation_deg": -6,
+      "depth_tol_m": 2,
+      "min_chl_ratio_ug_l": 0.1,
+      "deep_dark_min_depth_m": 150,
+      "dark_first_profiles": 5,
+      "profile_gap_min": 30
+    }
+  },
+  "rca:references": [
+    "BCO-DMO dataset 1001459 (doi:10.26008/1912/bco-dmo.1001459.1), dataset description and cruise READMEs",
+    "UNESCO (1994) Protocols for the JGOFS core measurements, IOC Manuals and Guides 29",
+    "Roesler et al. (2017) Limnol. Oceanogr. Methods 15:572-585, doi:10.1002/lom3.10185",
+    "Palevsky, Clayton et al. (2023) OOI Biogeochemical Sensor Data: Best Practices & User Guide v1.1.1, doi:10.25607/OBP-1865.2"
+  ],
+  "rca:counts": {
+    "windows": 76,
+    "windows_compared": 65,
+    "windows_with_gain": 35,
+    "bottles": 661,
+    "bottles_at_sites": 623,
+    "bottles_usable": 646
+  },
+  "prov:wasGeneratedBy": {
+    "prov:startedAtTime": "2026-12-18T10:26:10+00:00",
+    "prov:endedAtTime": "2026-12-18T10:28:08+00:00",
+    "rca:codeFiles": [
+      {
+        "path": "rca_sal/chlorophyll.py",
+        "sha256": "405666c4452eb15608f998fc45c8907ee81ffaca23c5a519611a7d8ac6c994e4"
+      },
+      {
+        "path": "rca_sal/windows.py",
+        "sha256": "5e4eaed156bcc019f5a12006b68de11e76cc5110c57f7682fcd128187d33e3eb"
+      },
+      {
+        "path": "scripts/fetch_flort.py",
+        "sha256": "72d24df3a8b14d782f34a36d24c6f0fb2937fe114fab80428488938cf04400af"
+      },
+      {
+        "path": "scripts/run_chlorophyll.py",
+        "sha256": "495abe4be719a6de5fdbc67c7ee348be3d7b5c9b42d4c928c6e303714d086bd1"
+      }
+    ],
+    "rca:codeVersion": {
+      "git_commit": "d062956cc2f808488a61bc0faa1e24fdbe50c2ec",
+      "uncommitted_changes_in_code_or_config": false
+    },
+    "rca:runtime": {
+      "python": "3.12.10",
+      "pandas": "3.0.6",
+      "numpy": "2.5.3"
+    },
+    "prov:used": [
+      {
+        "path": "data/cache/github/534acc5458f8a7d02ad324a3c8f8d89eea806cb4/FinalSummaries/Cabled-16_AT50-41_Discrete_Summary.csv",
+        "sha256": "227fccc7695f1f9719e34b4dce8c16176f60e2989fa163e881b69a51ea482b8f",
+        "size": 173073
+      },
+      {
+        "path": "data/raw/carbon/bco-dmo/1001459/1001459_v1_ooi_regional_cabled_array_discrete_water_sampling_data.csv",
+        "sha256": "57c7068789284cd5fa84e181577db90add2b751419175a502111425dd863276c",
+        "size": 932419
+      },
+      {
+        "path": "data/raw/ooinet/20261130T192950190Z/RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_annotations.json",
+        "sha256": "bb616a5e37345a5f1e4b50886c5ff95afb8741003843741bf88316381685b6c6",
+        "size": 1288
+      },
+      {
+        "path": "data/raw/ooinet/20261130T192950190Z/deployment0001_RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_20150704T000000-20150705T235959.nc",
+        "sha256": "84164c16aeb7f12539d2496818845a19bd275edb481c5e73e4c3369384873aad",
+        "size": 41623638
+      },
+      {
+        "path": "data/raw/ooinet/20261130T194014854Z/RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_annotations.json",
+        "sha256": "4b43dc7856cf6790e1aa800201774ffe6e9420dfc6ed9bb7c023dd0b1783d7d8",
+        "size": 1379
+      },
+      {
+        "path": "data/raw/ooinet/20261130T194014854Z/deployment0001_RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_20150707T165616.969981-20150708T190645.624170.nc",
+        "sha256": "5592a818a7f154ebeb88010aacdd4705edcaaa67a6b61f2c82def5a2401868f8",
+        "size": 251662476
+      },
+      {
+        "path": "data/raw/ooinet/20261130T194430422Z/RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_annotations.json",
+        "sha256": "c714f494814b133e3f0e3d4c0896d65b040f05993f1e07247660c69ff5b9ebfd",
+        "size": 1926
+      },
+      {
+        "path": "data/raw/ooinet/20261130T194430422Z/deployment0002_RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_20150708T150929-20150709T204652.nc",
+        "sha256": "47dbf8a923432b61d2e81e03a59d548df51567659a2a48715027fef68803e7ee",
+        "size": 5703616
+      },
+      {
+        "path": "data/raw/ooinet/20261130T194614501Z/RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_annotations.json",
+        "sha256": "23a00c35fb5103986a3e3437b7ef6fd2917c1af6abb2a3058cce8d9d1f497ec6",
+        "size": 1521
+      },
+      {
+        "path": "data/raw/ooinet/20261130T194614501Z/deployment0002_RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_20150712T152534.940124-20150714T170352.975385.nc",
+        "sha256": "930860b5a089d3a6349b6e1a3e8a3571a663fac9eb4da64b87ad16fdbdbe36bd",
+        "size": 42921974
+      },
+      {
+        "path": "data/raw/ooinet/20261130T194800812Z/RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_annotations.json",
+        "sha256": "72debd95870e47711ee154b76a610d23f35785293bfea65be719ca227d07bd6c",
+        "size": 1520
+      },
+      {
+        "path": "data/raw/ooinet/20261130T194800812Z/deployment0002_RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_20150715T222606-20150717T204859.nc",
+        "sha256": "a281628aec716037807c70d1f56d3fa11d577a0f1873b6ea16488ecb75bd1100",
+        "size": 11410949
+      },
+      {
+        "path": "data/raw/ooinet/20261130T194945877Z/RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_annotations.json",
+        "sha256": "72debd95870e47711ee154b76a610d23f35785293bfea65be719ca227d07bd6c",
+        "size": 1520
+      },
+      {
+        "path": "data/raw/ooinet/20261130T194945877Z/deployment0002_RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_20150722T063750-20150724T063746.nc",
+        "sha256": "631f3c3201d4342cdb2c7c34c1b677bdd8be49ba231f53c4326049d0580d277c",
+        "size": 12635308
+      },
+      {
+        "path": "data/raw/ooinet/20261130T195030870Z/RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_annotations.json",
+        "sha256": "23a00c35fb5103986a3e3437b7ef6fd2917c1af6abb2a3058cce8d9d1f497ec6",
+        "size": 1521
+      },
+      {
+        "path": "data/raw/ooinet/20261130T195030870Z/deployment0002_RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_20150727T080355.141959-20150729T080354.402138.nc",
+        "sha256": "852a6e6bde5fbffef85bc8fb8d60bbf41b54c9f353d9c1f27520a0cf2bf2225e",
+        "size": 42462164
+      },
+      {
+        "path": "data/raw/ooinet/20261130T195217676Z/CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_annotations.json",
+        "sha256": "2a3e809161c71991c718d9b6ba9daafa63f73aca4617669d93e6621308db6913",
+        "size": 1369
+      },
+      {
+        "path": "data/raw/ooinet/20261130T195217676Z/deployment0002_CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_20150803T150323-20150805T022058.nc",
+        "sha256": "fae493fcc6a508582a2c20dea1a63884c92208dd644ba014507442139b184c4b",
+        "size": 8479568
+      },
+      {
+        "path": "data/raw/ooinet/20261130T195404886Z/RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_annotations.json",
+        "sha256": "72debd95870e47711ee154b76a610d23f35785293bfea65be719ca227d07bd6c",
+        "size": 1520
+      },
+      {
+        "path": "data/raw/ooinet/20261130T195404886Z/deployment0002_RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_20160715T171449.123937-20160716T111049.961263.nc",
+        "sha256": "df12e6a1561c435d7be53dc505ad85f03304fb6961e19792a2f9c0feed37d119",
+        "size": 16314181
+      },
+      {
+        "path": "data/raw/ooinet/20261130T195549786Z/RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_annotations.json",
+        "sha256": "2d60e92ad53d6e215efe3d5a2b6e05a3ef756f70a8d1ab7260bda35cd4f258f4",
+        "size": 1926
+      },
+      {
+        "path": "data/raw/ooinet/20261130T195549786Z/deployment0003_RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_20160718T174616.306845-20160719T194434.564172.nc",
+        "sha256": "febd3aaedca92277b26e0b6fee0e3536fe9eeb4e9dd4f045869df3b3bcbf180a",
+        "size": 23135024
+      },
+      {
+        "path": "data/raw/ooinet/20261130T195734903Z/RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_annotations.json",
+        "sha256": "a0f6bc504bb3de6354e5a5f93bac4975b47c7c7b6f60f914d92f6f82eb3c7d45",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T195734903Z/deployment0003_RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_20160727T182419.945513-20160729T182418.284152.nc",
+        "sha256": "78f5cd4f684945e0a318f911caa655a4b83952932e82397ad636ac2963adccb1",
+        "size": 43223877
+      },
+      {
+        "path": "data/raw/ooinet/20261130T195921506Z/CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_annotations.json",
+        "sha256": "3797159c9d8191692eec9e2140037c180442d7c321c5078585b465b2ae339130",
+        "size": 2017
+      },
+      {
+        "path": "data/raw/ooinet/20261130T195921506Z/deployment0003_CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_20160806T065042.458170-20160808T065042.030284.nc",
+        "sha256": "fad7bb274b51a0e919f8680d1af4f7f5ed96c74259b54412daaddfdf1349bbad",
+        "size": 43332652
+      },
+      {
+        "path": "data/raw/ooinet/20261130T200027541Z/CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_annotations.json",
+        "sha256": "c3cb727bd89e6a0f06cebd798abbda70c3f97d31b88a56b07bc431f691548fa9",
+        "size": 2976
+      },
+      {
+        "path": "data/raw/ooinet/20261130T200027541Z/deployment0003_CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_20170726T000000.672957-20170727T235620.172734.nc",
+        "sha256": "829fdfc9be26d00b621189e0499e13f20916f7047c3a2eaf7e28f4efe9024ca1",
+        "size": 42898524
+      },
+      {
+        "path": "data/raw/ooinet/20261130T200214491Z/RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_annotations.json",
+        "sha256": "f635b18d3d27bf01a9654213130ade4e27a62e2e5010e63145049d67445a0853",
+        "size": 1866
+      },
+      {
+        "path": "data/raw/ooinet/20261130T200214491Z/deployment0003_RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_20170729T110122.930708-20170730T133120.690730.nc",
+        "sha256": "44c7f92d2d7f0b58c8e07503a7998a8091666f8cd4db7543860e6f48d8c87b87",
+        "size": 24349741
+      },
+      {
+        "path": "data/raw/ooinet/20261130T200359996Z/CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_annotations.json",
+        "sha256": "45216dafb9df0eb8def3c19a6fbb5f0ae0925d86abc5bd27ab7df23fe59df22b",
+        "size": 1432
+      },
+      {
+        "path": "data/raw/ooinet/20261130T200359996Z/deployment0004_CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_20170805T164728.618162-20170807T080430.569787.nc",
+        "sha256": "046fc541a6ed474b0de5f825e5ca5aed11ca150b136164ee195eaf851bd13b5e",
+        "size": 35563508
+      },
+      {
+        "path": "data/raw/ooinet/20261130T200545995Z/RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_annotations.json",
+        "sha256": "a0f6bc504bb3de6354e5a5f93bac4975b47c7c7b6f60f914d92f6f82eb3c7d45",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T200545995Z/deployment0004_RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_20170812T200118.461710-20170814T200117.751569.nc",
+        "sha256": "1b6146385b8755d77c7f8b0274b809786b01e95ac6340d945e0c4274118f7228",
+        "size": 43395830
+      },
+      {
+        "path": "data/raw/ooinet/20261130T200733755Z/RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_annotations.json",
+        "sha256": "022bcb3ba338b85019b29100d0d848fb4cda082962bef8de45bb7879fd4e8e95",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T200733755Z/deployment0004_RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_20170816T081713.807084-20170818T081712.741283.nc",
+        "sha256": "b89a142cfa73747ebc301e1fd1bab47aa1617c0001f1270b1afce4182b042703",
+        "size": 43435734
+      },
+      {
+        "path": "data/raw/ooinet/20261130T200920405Z/RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_annotations.json",
+        "sha256": "022bcb3ba338b85019b29100d0d848fb4cda082962bef8de45bb7879fd4e8e95",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T200920405Z/deployment0005_RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_20180625T202304.014909-20180627T202303.325683.nc",
+        "sha256": "6054972f93738523c7409759ce1e9b927b3f0fcb02865fca10af804488d67a9a",
+        "size": 43447294
+      },
+      {
+        "path": "data/raw/ooinet/20261130T201106817Z/RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_annotations.json",
+        "sha256": "a0f6bc504bb3de6354e5a5f93bac4975b47c7c7b6f60f914d92f6f82eb3c7d45",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T201106817Z/deployment0004_RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_20180630T202959.984109-20180702T202959.165794.nc",
+        "sha256": "96a872453e7dc18237952545f8dfb5e804538d0a49fbbc73c01c868843fb4bc7",
+        "size": 43561245
+      },
+      {
+        "path": "data/raw/ooinet/20261130T201253242Z/RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_annotations.json",
+        "sha256": "022bcb3ba338b85019b29100d0d848fb4cda082962bef8de45bb7879fd4e8e95",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T201253242Z/deployment0006_RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_20180710T165737.555713-20180711T224339.299989.nc",
+        "sha256": "eeb8820a57328c720376101acde9fab72b822eddb943339ec086498cb88454ae",
+        "size": 26710128
+      },
+      {
+        "path": "data/raw/ooinet/20261130T201439117Z/CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_annotations.json",
+        "sha256": "b8869b525ebcb4c07e41ddf85dd6386c548788c53360cfae477ac9e44fc15251",
+        "size": 1731
+      },
+      {
+        "path": "data/raw/ooinet/20261130T201439117Z/deployment0005_CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_20180717T154232.850090-20180718T223857.759156.nc",
+        "sha256": "8fb27c4ffa43f981cf9ef48bee2d7adeb8c78aaceb441ccdb2e6fd588ae69f70",
+        "size": 28043469
+      },
+      {
+        "path": "data/raw/ooinet/20261130T201626248Z/CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_annotations.json",
+        "sha256": "658a174e4fa21ea0043613e50e681619d20777b3560e78966c44d07b95e0f6a4",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T201626248Z/deployment0005_CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_20180722T232004.753346-20180724T232003.727830.nc",
+        "sha256": "efe1dd7efa76b96c131ffdacaf0bb229c1fc220b8bbf4ad7562e4e699650fa92",
+        "size": 43128409
+      },
+      {
+        "path": "data/raw/ooinet/20261130T201712054Z/RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_annotations.json",
+        "sha256": "022bcb3ba338b85019b29100d0d848fb4cda082962bef8de45bb7879fd4e8e95",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T201712054Z/deployment0006_RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_20180724T174723.807344-20180726T174722.907028.nc",
+        "sha256": "69f0957c7c27a3d440012fda6f06d344cc337dd0284b04278904552b419bfd81",
+        "size": 43158302
+      },
+      {
+        "path": "data/raw/ooinet/20261130T201858548Z/RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_annotations.json",
+        "sha256": "022bcb3ba338b85019b29100d0d848fb4cda082962bef8de45bb7879fd4e8e95",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T201858548Z/deployment0006_RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_20190612T052600.580716-20190614T051241.816166.nc",
+        "sha256": "a8f838214fbab4f19b25e02e19120d149e9f5da7b6c4c8f1e5028f0842663163",
+        "size": 43414385
+      },
+      {
+        "path": "data/raw/ooinet/20261130T202045091Z/CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_annotations.json",
+        "sha256": "658a174e4fa21ea0043613e50e681619d20777b3560e78966c44d07b95e0f6a4",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T202045091Z/deployment0005_CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_20190612T213814.995771-20190613T214921.769317.nc",
+        "sha256": "6f58c4858666bb90156cb7fe012044bc1d4effffbe3a4486feae27d630ee4b56",
+        "size": 22077745
+      },
+      {
+        "path": "data/raw/ooinet/20261130T202129613Z/RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_annotations.json",
+        "sha256": "022bcb3ba338b85019b29100d0d848fb4cda082962bef8de45bb7879fd4e8e95",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T202129613Z/deployment0007_RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_20190614T231019.399109-20190616T224759.080986.nc",
+        "sha256": "e5c6483bef6002a603259be644e02e30f077045f58cd56e57f32d9924c5ade8f",
+        "size": 42219382
+      },
+      {
+        "path": "data/raw/ooinet/20261130T202316051Z/RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_annotations.json",
+        "sha256": "a0f6bc504bb3de6354e5a5f93bac4975b47c7c7b6f60f914d92f6f82eb3c7d45",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T202316051Z/deployment0005_RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_20190616T222750.908016-20190618T222750.403261.nc",
+        "sha256": "b5b7b0b5b25e6f53e215cb3decac19efcbcbdc2bc896e16cebf36924e911e191",
+        "size": 42359935
+      },
+      {
+        "path": "data/raw/ooinet/20261130T202502432Z/RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_annotations.json",
+        "sha256": "5ed57027c5f0ada752b673be984ec2685af7f121a3b452fb285341d712f451a1",
+        "size": 1532
+      },
+      {
+        "path": "data/raw/ooinet/20261130T202502432Z/deployment0007_RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_20190626T193818.788049-20190628T193817.298983.nc",
+        "sha256": "1dc911c1f20945ecf657b733d519dbbd6ca25b43105a538d144b1520063bf5aa",
+        "size": 43145732
+      },
+      {
+        "path": "data/raw/ooinet/20261130T202648844Z/CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_annotations.json",
+        "sha256": "658a174e4fa21ea0043613e50e681619d20777b3560e78966c44d07b95e0f6a4",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T202648844Z/deployment0006_CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_20190627T173126.069680-20190629T173126.044141.nc",
+        "sha256": "b43f34db42e66a9916f1329dd5c370812703345b9366312ea92468204735c12c",
+        "size": 43073604
+      },
+      {
+        "path": "data/raw/ooinet/20261130T202815348Z/RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_annotations.json",
+        "sha256": "a0f6bc504bb3de6354e5a5f93bac4975b47c7c7b6f60f914d92f6f82eb3c7d45",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T202815348Z/deployment0005_RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_20190706T062244.409415-20190708T081559.926945.nc",
+        "sha256": "2f5dc7c3baa94d5b74ee58f42bed6b1368bf1113dde27f75f66cf8ef14504625",
+        "size": 44357685
+      },
+      {
+        "path": "data/raw/ooinet/20261130T202921475Z/RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_annotations.json",
+        "sha256": "a0f6bc504bb3de6354e5a5f93bac4975b47c7c7b6f60f914d92f6f82eb3c7d45",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T202921475Z/deployment0006_RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_20200807T215332.142038-20200809T233617.997320.nc",
+        "sha256": "8037e1e244ca8a18841b2ef8541a1a5d1af9199fa876c9276054db755fd53204",
+        "size": 43610143
+      },
+      {
+        "path": "data/raw/ooinet/20261130T203107879Z/RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_annotations.json",
+        "sha256": "022bcb3ba338b85019b29100d0d848fb4cda082962bef8de45bb7879fd4e8e95",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T203107879Z/deployment0008_RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_20200810T042821.961601-20200812T042821.741926.nc",
+        "sha256": "c69dcd26647b9d19ba1fda603ba6942ae973d616db4e260301f72ba534da33a1",
+        "size": 42972840
+      },
+      {
+        "path": "data/raw/ooinet/20261130T203254217Z/CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_annotations.json",
+        "sha256": "658a174e4fa21ea0043613e50e681619d20777b3560e78966c44d07b95e0f6a4",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T203254217Z/deployment0007_CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_20200810T233917.975187-20200812T233917.448781.nc",
+        "sha256": "d8e8556a872dd4dbdf144769951701a126bbf8fe96efff64d17cb65819a07db5",
+        "size": 43185029
+      },
+      {
+        "path": "data/raw/ooinet/20261130T203340158Z/RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_annotations.json",
+        "sha256": "a0f6bc504bb3de6354e5a5f93bac4975b47c7c7b6f60f914d92f6f82eb3c7d45",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T203340158Z/deployment0006_RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_20210801T012600.390084-20210803T012139.578622.nc",
+        "sha256": "d48a9c6842ef610158ca69e4b0bb4acdbc1174ec4ec5ba8d2440bc9f9ecdb644",
+        "size": 42460219
+      },
+      {
+        "path": "data/raw/ooinet/20261130T203526496Z/RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_annotations.json",
+        "sha256": "022bcb3ba338b85019b29100d0d848fb4cda082962bef8de45bb7879fd4e8e95",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T203526496Z/deployment0008_RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_20210802T202000.424339-20210804T190840.987132.nc",
+        "sha256": "fb043134b8b6f0eb487d3ae4ef780d56a286f72cb274c0fb37c6b7c35af81f8f",
+        "size": 42244880
+      },
+      {
+        "path": "data/raw/ooinet/20261130T203713030Z/RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_annotations.json",
+        "sha256": "a0f6bc504bb3de6354e5a5f93bac4975b47c7c7b6f60f914d92f6f82eb3c7d45",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T203713030Z/deployment0007_RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_20210804T181206.639012-20210806T175959.402977.nc",
+        "sha256": "daf1883737ffa079495edecd662f1bc3ac6941a5879be770c24e1703060b3eb9",
+        "size": 42731900
+      },
+      {
+        "path": "data/raw/ooinet/20261130T203859772Z/CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_annotations.json",
+        "sha256": "658a174e4fa21ea0043613e50e681619d20777b3560e78966c44d07b95e0f6a4",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T203859772Z/deployment0008_CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_20210825T091644.668379-20210827T091643.496569.nc",
+        "sha256": "ec56adeaf7fe1db49e93385e3c2b1f144e13e640b5fcfc57f1f806f58abd9e62",
+        "size": 42987390
+      },
+      {
+        "path": "data/raw/ooinet/20261130T204046092Z/RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_annotations.json",
+        "sha256": "a0f6bc504bb3de6354e5a5f93bac4975b47c7c7b6f60f914d92f6f82eb3c7d45",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T204046092Z/deployment0007_RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_20210831T050307.943500-20210902T050306.834718.nc",
+        "sha256": "15f5ecba674f260c2c9e8de460765d1a0a41d0f4d6550dd846f9ce154b4f4c8d",
+        "size": 41960058
+      },
+      {
+        "path": "data/raw/ooinet/20261130T204233194Z/RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_annotations.json",
+        "sha256": "a0f6bc504bb3de6354e5a5f93bac4975b47c7c7b6f60f914d92f6f82eb3c7d45",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T204233194Z/deployment0008_RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_20220813T005939.894907-20220815T005659.037512.nc",
+        "sha256": "621767bd50b79bc05cd987905ef735321bc388b8c142f4441471ca65f1b67a68",
+        "size": 36811630
+      },
+      {
+        "path": "data/raw/ooinet/20261130T204419638Z/RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_annotations.json",
+        "sha256": "022bcb3ba338b85019b29100d0d848fb4cda082962bef8de45bb7879fd4e8e95",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T204419638Z/deployment0009_RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_20220820T175401.870105-20220822T175359.992236.nc",
+        "sha256": "2bfee41b258b11b026c9891043143a279fb986eef814b2fa4f5a5ee4d5511865",
+        "size": 29180530
+      },
+      {
+        "path": "data/raw/ooinet/20261130T204605204Z/CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_annotations.json",
+        "sha256": "658a174e4fa21ea0043613e50e681619d20777b3560e78966c44d07b95e0f6a4",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T204605204Z/deployment0009_CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_20220822T104106.273689-20220824T104105.683404.nc",
+        "sha256": "af8742d6f99f9aa60e82ffb4ba8cda7614e61ed8a53fbdbdb8113fc4a05b0f70",
+        "size": 42751868
+      },
+      {
+        "path": "data/raw/ooinet/20261130T204751988Z/CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_annotations.json",
+        "sha256": "4c571b795bff523d8212d0dead1006062a959978c35fe65eec0fa2c2fe9454a5",
+        "size": 1416
+      },
+      {
+        "path": "data/raw/ooinet/20261130T204751988Z/deployment0009_CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_20220825T135726.285929-20220827T002955.677510.nc",
+        "sha256": "ceec0064afd37888d6cdcf4a6cda22e7efe2669d83644e1327d2d922c3491584",
+        "size": 31290246
+      },
+      {
+        "path": "data/raw/ooinet/20261130T204837145Z/RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_annotations.json",
+        "sha256": "022bcb3ba338b85019b29100d0d848fb4cda082962bef8de45bb7879fd4e8e95",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T204837145Z/deployment0009_RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_20220826T073133.487207-20220828T073132.422882.nc",
+        "sha256": "25c0dfd35d3d71ef5a7f0b940e7384931e2df8d1a35fb9f3f32e5f62d72a3112",
+        "size": 42902402
+      },
+      {
+        "path": "data/raw/ooinet/20261130T205023809Z/RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_annotations.json",
+        "sha256": "a0f6bc504bb3de6354e5a5f93bac4975b47c7c7b6f60f914d92f6f82eb3c7d45",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T205023809Z/deployment0008_RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_20220827T172638.293348-20220829T172637.235660.nc",
+        "sha256": "98cf43f1a1366788fc57f4a9852f8611a0fa1c797ce1a8cb887b3f03712b1cbe",
+        "size": 42749246
+      },
+      {
+        "path": "data/raw/ooinet/20261130T205210522Z/CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_annotations.json",
+        "sha256": "22661d8476ae57656f057ada3e20fa25c27c8005510f34add4368ee3b55c49b1",
+        "size": 1416
+      },
+      {
+        "path": "data/raw/ooinet/20261130T205210522Z/deployment0010_CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_20220906T214315.121037-20220908T190000.027551.nc",
+        "sha256": "9e732626a4a59483d78e1aefec7351e349c9af9cc309cc92e2847f71e1b663e4",
+        "size": 39938951
+      },
+      {
+        "path": "data/raw/ooinet/20261130T205356874Z/RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_annotations.json",
+        "sha256": "022bcb3ba338b85019b29100d0d848fb4cda082962bef8de45bb7879fd4e8e95",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T205356874Z/deployment0010_RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_20220915T162250.115719-20220916T223654.975110.nc",
+        "sha256": "df05583922c94ef25b425b57cc5aa3cbef19e885a106dd82246133bdafdcf23e",
+        "size": 27385838
+      },
+      {
+        "path": "data/raw/ooinet/20261130T205441618Z/CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_annotations.json",
+        "sha256": "54b803fc8fc3207e8109e2744a376e6b4f74530d24db38c99871474fc2612a59",
+        "size": 1527
+      },
+      {
+        "path": "data/raw/ooinet/20261130T205441618Z/deployment0010_CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_20230814T064020.256925-20230815T130059.384529.nc",
+        "sha256": "23271d1401c6f8512ad78bcdf8363b6bf5185221f63f9f17190c73651fc95834",
+        "size": 25315290
+      },
+      {
+        "path": "data/raw/ooinet/20261130T205525563Z/RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_annotations.json",
+        "sha256": "470c541919e24fc2f44ad28cd12f40fb352cd8c0debf13d8bee524786177da37",
+        "size": 1342
+      },
+      {
+        "path": "data/raw/ooinet/20261130T205525563Z/deployment0010_RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_20230815T225346.040434-20230817T012359.700507.nc",
+        "sha256": "5cdcb4bac2fd335c08072d41ec3266640c46df9192a73df2fbdca9df7312ced2",
+        "size": 21252312
+      },
+      {
+        "path": "data/raw/ooinet/20261130T205609147Z/RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_annotations.json",
+        "sha256": "aba2892c18a88b5e8f820f2d28c28801b89d5a7882bf051bf9f46ba0cb572cac",
+        "size": 1614
+      },
+      {
+        "path": "data/raw/ooinet/20261130T205609147Z/deployment0008_RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_20230824T112903.112893-20230825T130844.273953.nc",
+        "sha256": "b4cc05b24981acfef68840126fbadfe6275ee3c67b1ab494993817852c044739",
+        "size": 23335580
+      },
+      {
+        "path": "data/raw/ooinet/20261130T205755070Z/RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_annotations.json",
+        "sha256": "a0f6bc504bb3de6354e5a5f93bac4975b47c7c7b6f60f914d92f6f82eb3c7d45",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T205755070Z/deployment0009_RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_20230902T044144.026303-20230904T044142.098479.nc",
+        "sha256": "7a5240026d63cc67ec34a61da8e49f819e2e4534eff086fcfe0174110a578d66",
+        "size": 43162302
+      },
+      {
+        "path": "data/raw/ooinet/20261130T205941730Z/RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_annotations.json",
+        "sha256": "8b80252a0440455dfd8bc8efee0d036fd01ae8cdddabb400f8f1c4c82c8c0c61",
+        "size": 1352
+      },
+      {
+        "path": "data/raw/ooinet/20261130T205941730Z/deployment0011_RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_20230910T193613.039208-20230912T192309.799132.nc",
+        "sha256": "392f8c5a67b3c2a3f845e0ebac713007c663a35a253e7cb7ec08c6dc0ebec4cf",
+        "size": 25986815
+      },
+      {
+        "path": "data/raw/ooinet/20261130T210127612Z/RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_annotations.json",
+        "sha256": "a0f6bc504bb3de6354e5a5f93bac4975b47c7c7b6f60f914d92f6f82eb3c7d45",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T210127612Z/deployment0009_RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_20230911T230940.509209-20230913T230939.653280.nc",
+        "sha256": "d2189b21c679d23b34a0a4161ab1d8751fb5b0d2f89c92dd2f100c23bce24543",
+        "size": 42970520
+      },
+      {
+        "path": "data/raw/ooinet/20261130T210314464Z/CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_annotations.json",
+        "sha256": "ed32c6fd2ff710c522d8a7049183f0fceba8d04cb0596ed868435718a554ccd8",
+        "size": 2046
+      },
+      {
+        "path": "data/raw/ooinet/20261130T210314464Z/deployment0011_CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_20240806T171500.282741-20240808T171323.391677.nc",
+        "sha256": "d50f4a554c9ccb830b23281f97f034b07c92f01e1bf7d1cd77d3b324585a02e0",
+        "size": 42431961
+      },
+      {
+        "path": "data/raw/ooinet/20261130T210500815Z/RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_annotations.json",
+        "sha256": "9a30dabdec0967668d424b73737c41713aaeae0e606cf2624064cad115f22a42",
+        "size": 1493
+      },
+      {
+        "path": "data/raw/ooinet/20261130T210500815Z/deployment0011_RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_20240807T063500.368651-20240809T063046.067516.nc",
+        "sha256": "c3ef1f6aa1c9d310d2164ee4599bb2c930f8514c0fc1b7d8348e6a29acc4c10c",
+        "size": 42110634
+      },
+      {
+        "path": "data/raw/ooinet/20261130T210647209Z/CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_annotations.json",
+        "sha256": "658a174e4fa21ea0043613e50e681619d20777b3560e78966c44d07b95e0f6a4",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T210647209Z/deployment0012_CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_20240809T130215.742731-20240811T123259.635212.nc",
+        "sha256": "11e6d6291457cce7f3aa573fe1008c760300f3bc8d349c9381ad43bfae81596b",
+        "size": 36378379
+      },
+      {
+        "path": "data/raw/ooinet/20261130T210833648Z/RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_annotations.json",
+        "sha256": "387f9a1d4a10e3070a35af4b89e190a38ae88f7188b0d8f7228e7038fa1929a5",
+        "size": 23
+      },
+      {
+        "path": "data/raw/ooinet/20261130T210833648Z/deployment0012_RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_20240809T203414.826753-20240811T161103.313575.nc",
+        "sha256": "8d920846b82b258b96240f32aaadc5da2936edac48c731b40de4425f0784ba0f",
+        "size": 19865435
+      },
+      {
+        "path": "data/raw/ooinet/20261130T211018712Z/RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_annotations.json",
+        "sha256": "387f9a1d4a10e3070a35af4b89e190a38ae88f7188b0d8f7228e7038fa1929a5",
+        "size": 23
+      },
+      {
+        "path": "data/raw/ooinet/20261130T211018712Z/deployment0010_RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_20240812T170502.092586-20240814T023313.501368.nc",
+        "sha256": "e4481c4702982d8edd22d3ec387da24c8bdf197f17e34b2afd294747c89d8c59",
+        "size": 28812393
+      },
+      {
+        "path": "data/raw/ooinet/20261130T211206946Z/RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_annotations.json",
+        "sha256": "387f9a1d4a10e3070a35af4b89e190a38ae88f7188b0d8f7228e7038fa1929a5",
+        "size": 23
+      },
+      {
+        "path": "data/raw/ooinet/20261130T211206946Z/deployment0012_RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_20240822T091646.845763-20240824T091645.497726.nc",
+        "sha256": "b7b727eb492ed28799cacff42f7682421a526e39e48b2271159e91ba1387d56d",
+        "size": 43106097
+      },
+      {
+        "path": "data/raw/ooinet/20261130T211353696Z/CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_annotations.json",
+        "sha256": "658a174e4fa21ea0043613e50e681619d20777b3560e78966c44d07b95e0f6a4",
+        "size": 882
+      },
+      {
+        "path": "data/raw/ooinet/20261130T211353696Z/deployment0012_CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_20240827T032833.715449-20240829T032832.980564.nc",
+        "sha256": "5c76f915c8632f3deff23e300c407d7f97f3a028cc6eedde3d9fa2a40371b2a2",
+        "size": 42925146
+      },
+      {
+        "path": "data/raw/ooinet/20261130T211439632Z/RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_annotations.json",
+        "sha256": "f730d6139e0a7ab8fccea98ad5a3b57356ee78f6f76e01db8c076921f01d3b44",
+        "size": 784
+      },
+      {
+        "path": "data/raw/ooinet/20261130T211439632Z/deployment0010_RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_20240830T150300.470733-20240830T223602.980091.nc",
+        "sha256": "ddd0cedbdf57a5e0c99675b96f12c118e8a7477cf93734e2c15b56a4c0711b0f",
+        "size": 7526731
+      },
+      {
+        "path": "data/raw/ooinet/20261130T211523238Z/CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_annotations.json",
+        "sha256": "387f9a1d4a10e3070a35af4b89e190a38ae88f7188b0d8f7228e7038fa1929a5",
+        "size": 23
+      },
+      {
+        "path": "data/raw/ooinet/20261130T211523238Z/deployment0012_CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_20250802T214001.004300-20250804T213959.398350.nc",
+        "sha256": "82d6b9bc263283d9efe4482bbfe76612d5add33895c7a50e05435e3aeea9f2ac",
+        "size": 42998498
+      },
+      {
+        "path": "data/raw/ooinet/20261130T211649739Z/RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_annotations.json",
+        "sha256": "387f9a1d4a10e3070a35af4b89e190a38ae88f7188b0d8f7228e7038fa1929a5",
+        "size": 23
+      },
+      {
+        "path": "data/raw/ooinet/20261130T211649739Z/deployment0012_RS01SBPS-SF01A-3A-FLORTD101-streamed-flort_d_data_record_20250803T143000.499757-20250805T142748.435494.nc",
+        "sha256": "dc9b318d2064d12e18e35877c98f668384a9fa4e7feb36d77a6fce70fadb8c60",
+        "size": 42795577
+      },
+      {
+        "path": "data/raw/ooinet/20261130T211755976Z/CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_annotations.json",
+        "sha256": "387f9a1d4a10e3070a35af4b89e190a38ae88f7188b0d8f7228e7038fa1929a5",
+        "size": 23
+      },
+      {
+        "path": "data/raw/ooinet/20261130T211755976Z/deployment0013_CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_20250805T161129.014144-20250807T143459.342164.nc",
+        "sha256": "07ba43e75afa49969fd1bc96f0cedd8659dac2658424867c63eeea09a4356a6f",
+        "size": 41012143
+      },
+      {
+        "path": "data/raw/ooinet/20261130T211842824Z/RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_annotations.json",
+        "sha256": "5cad634470715b3d0a52e7afea7d44527a4f439a78f69e68ff3fabf36f85e0e5",
+        "size": 568
+      },
+      {
+        "path": "data/raw/ooinet/20261130T211842824Z/deployment0011_RS03AXPS-SF03A-3A-FLORTD301-streamed-flort_d_data_record_20250817T154331.155447-20250819T154330.818990.nc",
+        "sha256": "74e7369fd57672de8c7494aba04e95306b699cd6fc9a1d73fb72345ff579833d",
+        "size": 43181564
+      },
+      {
+        "path": "data/raw/ooinet/20261130T212029479Z/CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_annotations.json",
+        "sha256": "387f9a1d4a10e3070a35af4b89e190a38ae88f7188b0d8f7228e7038fa1929a5",
+        "size": 23
+      },
+      {
+        "path": "data/raw/ooinet/20261130T212029479Z/deployment0013_CE04OSPS-SF01B-3A-FLORTD104-streamed-flort_d_data_record_20250825T201408.151800-20250827T201407.319694.nc",
+        "sha256": "c947de40756853190f7807bfe29fea9d1126f5892eadae7a6e3204a22171fb72",
+        "size": 43052481
+      },
+      {
+        "path": "data/raw/ooinet/chlorophyll_flort_requests.json",
+        "sha256": "4f4f72a1ccab39c3345b291e9e25cb68a6ae5ad229ba89aed584f9972df547e9",
+        "size": 69734
+      }
+    ]
+  },
+  "rca:outputs": [
+    {
+      "name": "bottles.csv",
+      "sha256": "56ee972ea6742751eea0ddf4d1d639b14cdfea81d975c614b34d63b6693711ee"
+    },
+    {
+      "name": "matchups.csv",
+      "sha256": "7968c80ad0df2fb184934ea08508c854ccb39475ba07778214185b9b69afa5bb"
+    },
+    {
+      "name": "sensor_profiles.csv",
+      "sha256": "c0c3fd07bfe11a9667648781716e45ff258ec8c89b10bc892b28bec72910b6a0"
+    },
+    {
+      "name": "windows.csv",
+      "sha256": "204a4fceb734cdea32401ac2b4158f896c5f89a30750bd0a42b23d9cec8e0662"
+    }
+  ]
+}

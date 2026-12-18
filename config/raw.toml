@@ -1,0 +1,30 @@
+# Raw sensor data pulled from the public OOI Zarr stores (scripts/raw_index.py, scripts/get_raw.py, viewer page "Raw data from OOI").
+# The repository does not hold the OOINet files the runs read; outputs/raw_index.json describes each one (stream, deployment,
+# time window, sample count and value statistics), and get_raw.py pulls the same window from the Zarr store and compares.
+index = "outputs/raw_index.json"
+out_dir = "data/raw/zarr"
+bucket = "ooi-data"                       # https://ooi-data.s3.us-west-2.amazonaws.com, anonymous read
+fill_below = -9.0e6                       # OOI fill values are -9999999 and lower
+
+# "close" rather than "differs": OOI reprocessing changes some values in the last digits
+[close]
+tolerance = 1.0e-6                        # relative, min / max / mean
+samples_tolerance = 0.0                   # sample counts must be equal
+
+# variables compared (statistics in the index) and pulled, per stream type; each one's _qartod_results is pulled too
+[variables]
+ctdpf_sbe43_sample = ["sea_water_practical_salinity", "sea_water_temperature", "sea_water_pressure", "corrected_dissolved_oxygen"]
+do_fast_sample = ["corrected_dissolved_oxygen"]
+nutnr_a_sample = ["salinity_corrected_nitrate", "nitrate_concentration", "sea_water_practical_salinity", "sea_water_temperature", "int_ctd_pressure"]
+flort_d_data_record = ["fluorometric_chlorophyll_a", "int_ctd_pressure"]
+pco2w_a_sami_data_record = ["pco2_seawater", "int_ctd_pressure"]
+ctdpf_optode_sample = ["sea_water_practical_salinity", "sea_water_temperature", "sea_water_pressure"]
+
+# streams with no Zarr store: the variable is read from another stream of the same site and node
+[replace.do_fast_sample]
+stream = "ctdpf_sbe43_sample"             # OOI merges the DOFSTA oxygen into the profiler CTD stream
+instrument = "CTDPFA"
+tolerance = 0.001                         # relative, min / max / mean: "close" rather than "differs"
+also_pull = ["sea_water_pressure"]        # not compared; the DOFSTA file names its pressure int_ctd_pressure
+samples_tolerance = 0.01                  # relative sample count; the CTD stream has oxygen at its own sample times
+why = "The DOFSTA stream has no Zarr store. OOI merges its oxygen into the profiler CTD stream as corrected_dissolved_oxygen, read from there."

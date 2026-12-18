@@ -1,0 +1,84 @@
+{
+  "dateCreated": "2026-12-18T10:39:38+00:00",
+  "name": "Calibrated samples against the served Zarr stores, and deep-water salinity by deployment",
+  "rca:stores": [
+    {
+      "url": "https://ooi-data.s3.us-west-2.amazonaws.com/RS03AXPS-SF03A-2A-CTDPFA302-streamed-ctdpf_sbe43_sample",
+      "title": "Data produced by Stream Engine version 1.20.22 for RS03AXPS-SF03A-2A-CTDPFA302-streamed-ctdpf_sbe43_sample",
+      "history": "2026-12-17T10:28:18.232123 generated from Stream Engine",
+      "attributes_sha256": "6df56ed9da8f43439c29e9d49c96ff819c9fa0d75cdf51c0fc19380a64386ef6"
+    },
+    {
+      "url": "https://ooi-data.s3.us-west-2.amazonaws.com/RS01SBPS-SF01A-2A-CTDPFA102-streamed-ctdpf_sbe43_sample",
+      "title": "Data produced by Stream Engine version 1.20.20 for RS01SBPS-SF01A-2A-CTDPFA102-streamed-ctdpf_sbe43_sample",
+      "history": "2026-08-17T10:15:09.887586 generated from Stream Engine",
+      "attributes_sha256": "c9af5baa3e60d1bb73fb9c06fb68d98f0722129a323370ae662f891696a0cfba"
+    },
+    {
+      "url": "https://ooi-data.s3.us-west-2.amazonaws.com/CE04OSPS-SF01B-2A-CTDPFA107-streamed-ctdpf_sbe43_sample",
+      "title": "Data produced by Stream Engine version 1.20.20 for CE04OSPS-SF01B-2A-CTDPFA107-streamed-ctdpf_sbe43_sample",
+      "history": "2026-08-04T10:09:15.122664 generated from Stream Engine",
+      "attributes_sha256": "4282d74991792253487c417ae17bc00e40ecc3c5ddbc7b16e8bd830d162b4942"
+    },
+    {
+      "url": "https://ooi-data.s3.us-west-2.amazonaws.com/RS03AXPS-SF03A-4A-NUTNRA301-streamed-nutnr_a_sample",
+      "title": "Data produced by Stream Engine version 1.20.22 for RS03AXPS-SF03A-4A-NUTNRA301-streamed-nutnr_a_sample",
+      "history": "2026-12-17T10:30:47.311744 generated from Stream Engine",
+      "attributes_sha256": "a37dc43e5708dcedc79ac56c0b13e27a57ff55a87ba36564503ca041079b4386"
+    },
+    {
+      "url": "https://ooi-data.s3.us-west-2.amazonaws.com/RS01SBPS-SF01A-4A-NUTNRA101-streamed-nutnr_a_sample",
+      "title": "Data produced by Stream Engine version 1.20.22 for RS01SBPS-SF01A-4A-NUTNRA101-streamed-nutnr_a_sample",
+      "history": "2026-11-17T22:06:32.644115 generated from Stream Engine",
+      "attributes_sha256": "7f9a4b99f4a3f0f412a79487e6836919bb6b01c8040d66b0f28eddd36671e326"
+    },
+    {
+      "url": "https://ooi-data.s3.us-west-2.amazonaws.com/CE04OSPS-SF01B-4A-NUTNRA102-streamed-nutnr_a_sample",
+      "title": "Data produced by Stream Engine version 1.20.22 for CE04OSPS-SF01B-4A-NUTNRA102-streamed-nutnr_a_sample",
+      "history": "2026-11-24T17:34:45.545392 generated from Stream Engine",
+      "attributes_sha256": "bc1137413a61135618cf3e6c98f466499e58d3d16650a4cc588b41a929635e64"
+    }
+  ],
+  "prov:wasGeneratedBy": {
+    "prov:startedAtTime": "2026-12-18T10:30:13+00:00",
+    "prov:endedAtTime": "2026-12-18T10:39:38+00:00",
+    "rca:codeFiles": [
+      {
+        "path": "scripts/cube_check.py",
+        "sha256": "0297820ae23057126a2e61c56059d2197b6bc2c4e6cb004abdedf4ad98636913"
+      },
+      {
+        "path": "config/package.toml",
+        "sha256": "8bd83177a1e6f186388257347df0788b4f668a0f43f296f0f4067d1941481817"
+      }
+    ],
+    "rca:codeVersion": {
+      "git_commit": "d062956cc2f808488a61bc0faa1e24fdbe50c2ec",
+      "uncommitted_changes_in_code_or_config": false
+    },
+    "rca:runtime": {
+      "python": "3.12.10",
+      "pandas": "3.0.6",
+      "numpy": "2.5.3"
+    },
+    "prov:used": []
+  },
+  "rca:outputs": [
+    {
+      "name": "conductivity_drops.csv",
+      "sha256": "abc7183de08c730e6e74394184702016176ddea9c24e642dc37d37abb3a89c90"
+    },
+    {
+      "name": "deep_daily.csv",
+      "sha256": "d766e6693d1fefa44d8a8b14a282b6cdd4660a9740247d82b91d7fa2369a2d38"
+    },
+    {
+      "name": "deployments.csv",
+      "sha256": "c0d4cb5906aaa81096487c7df8c6e2e2a13299d43ff1b136d5881793b1b906b8"
+    },
+    {
+      "name": "sample_match.csv",
+      "sha256": "48bcbb2e6e46db63b6577c913f623419bd9356d4c53d0a990cbca63c38b634de"
+    }
+  ]
+}

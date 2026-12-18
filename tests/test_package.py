@@ -1,0 +1,154 @@
+"""data package periods and application."""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+import xarray as xr
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "package")]
+
+import build_package as bp  # noqa: E402
+import cube_check  # noqa: E402
+import rca_calibration as rc  # noqa: E402
+
+T = pd.Timestamp
+STORE = "RS03AXPS-SF03A-2A-CTDPFA302-streamed-ctdpf_sbe43_sample"
+BUILT = ROOT / "data_package"
+
+
+def test_split_covers_the_deployment_once_and_joins_reasons():
+    cut = lambda a, b, why: {"start": T(a), "stop": T(b), "flag": 4, "reason": why}  # noqa: E731
+    p = bp.split(T("2020-01-01"), T("2020-02-01"), {"flag": 2, "reason": ""},
+                 [cut("2020-01-05", "2020-01-10", "a"), cut("2020-01-08", "2020-01-12", "b"), cut("2020-01-30", "2021-01-01", "c"), cut("2019-01-01", "2019-02-01", "d")])
+    assert [(x["flag"], x["reason"]) for x in p] == [(2, ""), (4, "a"), (4, "a; b"), (4, "b"), (2, ""), (4, "c")]
+    assert p[0]["start"] == T("2020-01-01") and p[-1]["stop"] == T("2020-02-01")
+    assert all(a["stop"] == b["start"] for a, b in zip(p, p[1:]))
+
+
+def test_conductivity_drops_need_length_depth_and_the_low_side():
+    deep = cube_check.package_config()["deep_check"]
+    day = pd.date_range("2020-01-01", periods=60)
+    a = pd.Series(0.0, index=range(60))
+    a[10:15], a[30:32], a[40:50] = -0.5, -0.5, 0.5        # long and low; too short; high
+    d = cube_check.drops(pd.DataFrame({"deployment": 1, "day": day, "anomaly_psu": a}), deep)
+    assert len(d) == 1 and d.iloc[0]["start"] == day[10] and d.iloc[0]["stop"] == day[15]
+
+
+def test_oxygen_uses_annotations_filed_under_the_ctd_and_the_exceptions():
+    note = lambda i, flag, par: {"id": i, "qcFlag": flag, "parameters": par, "beginDT": 0, "endDT": None, "annotation": ""}  # noqa: E731
+    spec = cube_check.package_config()["variables"]
+    saved = {"annotations": {"RS03AXPS-SF03A-2A-CTDPFA302": [note(1, "suspect", [8111]), note(2, "suspect", [13]), note(3, None, []), note(6636, "suspect", [8111])],
+                             "RS03AXPS-SF03A-2A-DOFSTA302": [note(4, "fail", [])], "RS01SBPS-SF01A-2A-DOFSTA102": [note(5, "fail", [])]}}
+    rules = cube_check.package_config()["validity"]
+    ids = lambda v: [a["id"] for a in bp.annotations(saved, "RS03AXPS", spec[v], v, rules)]  # noqa: E731
+    assert ids("oxygen") == [1, 4] and ids("salinity") == [2]
+
+
+@pytest.fixture
+def package(tmp_path):
+    rows = [("sea_water_practical_salinity", 1, "2020-01-01", "2020-01-03", 2, "add", 0.5, 2, "1", None),
+            ("sea_water_practical_salinity", 1, "2020-01-03", "2020-01-05", 4, "add", None, 2, "1", None),
+            ("sea_water_practical_salinity", 2, "2020-01-05", "2020-01-07", 1, "add", None, 1, "1", None),
+            ("corrected_dissolved_oxygen", 1, "2020-01-01", "2020-01-05", 2, "multiply", 2.0, 3, "umol kg-1", None),
+            ("salinity_corrected_nitrate", 1, "2020-01-01", "2020-01-05", 3, "add", None, 4, "umol L-1", "1.20.22")]
+    pd.DataFrame(rows, columns="zarr_variable deployment start_utc stop_utc flag method value level data_units stream_engine_min".split()).assign(
+        store=STORE, package="test").to_csv(tmp_path / "segments.csv", index=False)
+    return tmp_path
+
+
+def data(version="1.20.22"):
+    n = 8                                                   # one sample a day
+    return xr.Dataset({"sea_water_practical_salinity": ("time", np.full(n, 33.0), {"units": "1"}), "corrected_dissolved_oxygen": ("time", np.full(n, 100.0), {"units": "umol kg-1"}),
+                       "deployment": ("time", [1, 1, 1, 1, 2, 2, 2, 2])}, coords={"time": pd.date_range("2020-01-01T12:00", periods=n)},
+                      attrs={"source": STORE, "title": f"Data produced by Stream Engine version {version} for x"})
+
+
+@pytest.mark.parametrize("chunks", [None, {"time": 3}])
+def test_calibrate_applies_by_deployment_and_time(package, chunks):
+    ds = data()
+    if chunks:
+        pytest.importorskip("dask")
+        ds = ds.chunk(chunks)
+        ds["deployment"] = ds["deployment"].chunk({"time": 5})
+    out = rc.calibrate(ds, package=package).compute()
+    s = "sea_water_practical_salinity"
+    assert out[f"{s}_calibration_flag"].values.tolist() == [2, 2, 4, 4, 1, 1, 0, 0]
+    np.testing.assert_allclose(out[f"{s}_calibrated"], [33.5, 33.5, np.nan, np.nan, 33, 33, np.nan, np.nan])
+    np.testing.assert_allclose(out["corrected_dissolved_oxygen_calibrated"], [200] * 4 + [np.nan] * 4)
+    assert out[f"{s}_calibration_level"].values.tolist() == [2, 2, 2, 2, 1, 1, 0, 0]
+    xr.testing.assert_identical(out[s], ds[s].compute())
+
+
+def test_calibrate_refuses_other_units_stores_and_nitrate_versions(package):
+    ds = data()
+    ds["corrected_dissolved_oxygen"].attrs["units"] = "ml/l"
+    with pytest.raises(ValueError, match="calibration is for"):
+        rc.calibrate(ds, package=package)
+    with pytest.raises(ValueError, match="no calibrations"):
+        rc.calibrate(data(), store="other", package=package)
+    nitrate = data("1.20.21").rename(corrected_dissolved_oxygen="salinity_corrected_nitrate")
+    nitrate["salinity_corrected_nitrate"].attrs["units"] = "umol L-1"
+    with pytest.raises(ValueError, match="1.20.22"):
+        rc.calibrate(nitrate, package=package)
+
+
+@pytest.mark.skipif(not (BUILT / "manifest.json").is_file(), reason="no package built")
+class TestBuilt:
+    seg = property(lambda self: rc.segments(BUILT))
+    cal = property(lambda self: pd.read_csv(BUILT / "calibrations.csv"))
+
+    def test_manifest_lists_every_file_with_its_hash(self):
+        m = json.loads((BUILT / "manifest.json").read_text(encoding="utf8"))
+        on_disk = {f.relative_to(BUILT).as_posix() for f in BUILT.rglob("*") if f.is_file() and "__pycache__" not in f.parts} - {"manifest.json"}
+        assert on_disk == {f["path"] for f in m["files"]}
+        assert all(bp.sha256_file(BUILT / f["path"]) == f["sha256"] for f in m["files"])
+        assert m["code"]["uncommitted_changes_in_code_or_config"] is False
+
+    def test_periods_do_not_overlap_and_only_corrected_ones_have_a_value(self):
+        for _, g in self.seg.groupby(["store", "zarr_variable"]):
+            g = g.sort_values("start_utc")
+            assert (g["start_utc"] < g["stop_utc"]).all() and (g["stop_utc"].iloc[:-1].values <= g["start_utc"].iloc[1:].values).all()
+        assert (self.seg["value"].notna() == (self.seg["flag"] == 2)).all()
+        assert self.seg.loc[self.seg["flag"].isin([0, 3, 4]), "reason"].notna().all()
+
+    def test_values_are_those_of_the_records(self):
+        cal, seg = self.cal, self.seg
+        for r in cal.itertuples():
+            rec = json.loads((BUILT / "calibration_files" / r.run / r.variable / "calibration_record.json").read_text(encoding="utf8"))
+            p = next(v for v in rec["rca:variants"] if v["variant_id"] == rec["rca:primaryVariant"])
+            column, sign = bp.VALUE[r.variable]
+            assert rec["@id"] == r.record_id and r.value == pytest.approx(sign * p[column], abs=1e-12)
+        used = seg[seg["flag"] == 2].merge(cal, on=["record_id", "store", "zarr_variable", "deployment"], suffixes=("", "_cal"))
+        assert len(used) == (seg["flag"] == 2).sum() and np.allclose(used["value"], used["value_cal"], rtol=0, atol=1e-12)
+        assert used["decision"].isin(["valid", "valid in a window"]).all() and (used["level"] < 4).all()
+
+    def test_zarr_store_holds_the_table(self):
+        zarr = pytest.importorskip("zarr")
+        assert zarr.open_group(BUILT / "calibrations.zarr", mode="r").metadata.zarr_format == 2
+        z, seg = xr.open_zarr(BUILT / "calibrations.zarr").load(), self.seg
+        assert (z["flag"].values == seg["flag"].values).all() and (z["store"].values == seg["store"].values).all()
+        np.testing.assert_allclose(z["value"], seg["value"])
+        assert (abs(z["start"].values - seg["start_utc"].values) < np.timedelta64(1, "ms")).all()
+
+
+def test_calibrate_can_ignore_stores_without_calibrations(package):
+    ds = data()
+    assert rc.calibrate(ds, store="other", package=package, if_missing="ignore") is ds
+    with pytest.raises(ValueError, match="if_missing"):
+        rc.calibrate(ds, package=package, if_missing="skip")
+
+
+def test_calibrated_variables_list_the_periods_they_used(package):
+    out = rc.calibrate(data().isel(time=slice(0, 3)), package=package)
+    seg = json.loads(out["sea_water_practical_salinity_calibrated"].attrs["calibration_segments"])
+    assert [(x["deployment"], x["flag"], x["value"]) for x in seg] == [(1, 2, 0.5), (1, 4, None)]
+    assert seg[0]["start_utc"] == "2020-01-01T00:00:00.000000Z"
+
+
+def test_version_comes_from_the_manifest(tmp_path):
+    (tmp_path / "manifest.json").write_text(json.dumps({"version": "9.9.9"}), encoding="utf8")
+    assert rc.version(tmp_path) == "9.9.9" and rc.version(tmp_path / "none") is None

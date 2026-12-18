@@ -1,0 +1,7 @@
+# No line-ending conversion: provenance records store the SHA-256 of the exact bytes of every file.
+* -text
+*.nc binary
+*.parquet binary
+
+# NetCDF files above the 100 MB GitHub file limit are stored with Git LFS.
+outputs/2020-RS01SBPS/oxygen/ctd_o2_profiles.csv filter=lfs diff=lfs merge=lfs -text
