@@ -4,20 +4,20 @@
     "prov": "http://www.w3.org/ns/prov#",
     "rca": "urn:rca-salinity:term/"
   },
-  "@id": "urn:uuid:810edb85-c73e-5d1b-a826-1854496f45ad",
+  "@id": "urn:uuid:b96c3c2c-e64e-5fa3-90e4-8440eee9fc12",
   "@type": [
     "Dataset",
     "prov:Entity"
   ],
   "name": "RCA SUNA nitrate validation, Cabled-15 AT50-29 (2024), Slope Base Shallow Profiler",
-  "dateCreated": "2026-12-18T10:25:11+00:00",
+  "dateCreated": "2026-12-19T03:14:04+00:00",
   "variableMeasured": "salinity_corrected_nitrate",
   "rca:correctionKind": "additive",
   "rca:site": "RS01SBPS",
   "prov:wasGeneratedBy": {
     "@type": "prov:Activity",
-    "prov:startedAtTime": "2026-12-18T10:25:06+00:00",
-    "prov:endedAtTime": "2026-12-18T10:25:11+00:00",
+    "prov:startedAtTime": "2026-12-19T03:14:00+00:00",
+    "prov:endedAtTime": "2026-12-19T03:14:04+00:00",
     "prov:wasAssociatedWith": {
       "@type": [
         "SoftwareApplication",
@@ -57,7 +57,7 @@
         },
         {
           "path": "rca_sal/deployments.py",
-          "sha256": "40c1b39daef5f5c1c7f3f889eb72630252008ac30cc3af15cd3a80640ddc501c",
+          "sha256": "ee0ad6e34c8878510bd5821029c5235dfde1bbfbc7996ab5fc123bf86cc541de",
           "role": "code"
         },
         {
@@ -86,6 +86,11 @@
           "role": "code"
         },
         {
+          "path": "rca_sal/ledger.py",
+          "sha256": "ccf80fdab1f969e9568b1f0dd75b9972be284214011a95c1d80b4c82eebb5941",
+          "role": "code"
+        },
+        {
           "path": "rca_sal/lineage.py",
           "sha256": "e0028f55bb16c4a73c085b44bf383f4c44735fe0de35e103d9701b82d108a141",
           "role": "code"
@@ -107,7 +112,7 @@
         },
         {
           "path": "rca_sal/oxygen.py",
-          "sha256": "f265ce780e1a13be2f90e27220da75b2e676f9be65d5eea0898283e3e4c1b1c7",
+          "sha256": "0944ea1131ba318285c1a30a723724c88d6602d882c9c62dc2f0cb623217464c",
           "role": "code"
         },
         {
@@ -117,7 +122,7 @@
         },
         {
           "path": "rca_sal/pipeline.py",
-          "sha256": "bb771e4d160d9b50be5cc151d3e9f127c5fbeec5074aa9b610db16c608731887",
+          "sha256": "4a3a16b15f0d6b060a5dfb337bfe0a94332881a1d6dfc2b52d55195328ebaa3d",
           "role": "code"
         },
         {
@@ -127,7 +132,7 @@
         },
         {
           "path": "rca_sal/pipeline_o2.py",
-          "sha256": "856123e006221365c01b3752d752a62133ec760368c1a7d55d8ed268e4a72ec9",
+          "sha256": "aa6cf1c216e40a0fb24a4ac8b3a8c145d03780b4db0136b04ff71d1b53cd1d15",
           "role": "code"
         },
         {
@@ -171,8 +176,13 @@
           "role": "code"
         },
         {
+          "path": "rca_sal/zarr_raw.py",
+          "sha256": "2fc11acf44fca471bc6968ff25bc06fb5f0b30e683fd95ef7f655ceaedb4bd9c",
+          "role": "code"
+        },
+        {
           "path": "config/cruises.toml",
-          "sha256": "1e1b98149b99fd8453dbe06e1bb87c3a8ea7e4ccdfe08b50091b1ac778ae62a5",
+          "sha256": "edc9578aeb3652cbcc7684c590edd5f160917fa42c7958e5ea0495b37bd24933",
           "role": "config"
         },
         {
@@ -182,7 +192,7 @@
         }
       ],
       "rca:codeVersion": {
-        "git_commit": "d062956cc2f808488a61bc0faa1e24fdbe50c2ec",
+        "git_commit": "3f85ca1e16a39ed03a2581dfb27e4bed40d95aea",
         "uncommitted_changes_in_code_or_config": false
       },
       "rca:runtime": {
@@ -792,7 +802,7 @@
   "rca:outputs": [
     {
       "name": "bottle_matchups.csv",
-      "sha256": "514d35bb284c25871a4cc70cd3544773a4c084cd4a7e34f3210fb430d9ac12c2",
+      "sha256": "7a0fbc1deabfdb9968d0c57c0afdb2263fc80351cdf86759afb5e292b1623146",
       "contentSize": 8481
     },
     {
@@ -802,7 +812,7 @@
     },
     {
       "name": "calibration_table.csv",
-      "sha256": "9bf10d67b8f8444de6327b0d89c7d71f4db1eb746ecbc99a3031fdf338110c9d",
+      "sha256": "22033e8161e7abb3f9d080d95a4ce6dc95f4043d272155f5885f79830a44d651",
       "contentSize": 7583
     },
     {
@@ -812,12 +822,12 @@
     },
     {
       "name": "sensor_profiles.csv",
-      "sha256": "5043f4f4c7b5c5397cd49a8683a0308d9adac2d881e570d5c5ba956602a54450",
+      "sha256": "629d888a34423d32f14c0f4211c1a740d98ea6c01d59559067cc3b6f57ccdda0",
       "contentSize": 26735
     },
     {
       "name": "sensor_samples.csv",
-      "sha256": "7f9c9816f78148f23fe5ea43fc82c88128edc9f07eb413b9a4c7e983b66ebb7d",
+      "sha256": "c6d5455863cea6cda351f6e5f7ddc07fb8c3ef8b9c20752f96b09b95fef16eda",
       "contentSize": 2212613
     }
   ]

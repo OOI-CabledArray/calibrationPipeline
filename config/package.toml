@@ -1,7 +1,7 @@
 # Data package of the shallow-profiler calibrations (scripts/fetch_annotations.py, scripts/cube_check.py, scripts/build_package.py).
 # Values come from outputs/; this file holds the rules and the reviewed decisions, each with its reason.
 name = "rca_shallow_profiler_calibrations"
-version = "1.2.0"
+version = "1.3.0"
 out_dir = "data_package"
 annotations = "data/raw/reference/ooi_annotations.json"
 check_dir = "outputs/cube_check"
@@ -27,15 +27,13 @@ zarr_variable = "sea_water_practical_salinity"
 method = "add"
 units = "PSU"
 data_units = "1"                          # as the store writes it
-annotated_under = ["CTDPFA"]             # OOI annotations: instruments and parameter ids that concern the variable
-parameter_ids = [13]
+parameter_ids = [13]                     # OOI preload ids of the variable
 
 [variables.oxygen]
 store = "ctd"
 zarr_variable = "corrected_dissolved_oxygen"
 method = "multiply"
 units = "umol kg-1"
-annotated_under = ["DOFSTA", "CTDPFA"]
 parameter_ids = [2310, 3777, 8111]
 
 [variables.nitrate]
@@ -43,7 +41,6 @@ store = "nitrate"
 zarr_variable = "salinity_corrected_nitrate"
 method = "add"
 units = "umol L-1"
-annotated_under = ["NUTNRA"]
 parameter_ids = [18]
 
 [deep_check]                             # sensor salinity in the deepest water, compared at equal temperature between all deployments
@@ -62,24 +59,27 @@ drop_max_gap_d = 3
 
 [validity]
 drop_variables = ["salinity", "nitrate"] # nitrate uses the CTD salinity; oxygen changes by less than its accuracy
-annotation_flags = ["suspect", "fail"]
 hold_levels = [4]                        # "not recommended" in the deployment summary
 # a nitrate offset known at both ends of a deployment holds until the change between them, taken as linear, exceeds this
 drift_limit_um = 2.0
 
-# annotations that do not limit a calibration
-[[validity.annotation_exceptions]]
-ids = [572, 1370, 4716]
-variables = ["nitrate"]
-reason = "concerns the onboard L1 nitrate; the annotation states that the L2 product used here is unaffected"
-[[validity.annotation_exceptions]]
-ids = [6636, 6637, 1064]
+# which OOI annotations limit a calibration: the reviewed decisions of the RCA-CRESST products (one per annotation)
+[ledger]
+repository = "https://github.com/ooi-data/rca-cicoes-cresst"
+commit = "3b358044416c2e4a76a9b0ac741af5aa2b353426"   # 2026-12-18
+path = "annotations/ledger.csv"
+sha256 = "28d75184382013dbda8e788824716f6ce1227f2d33ff1ed9dbd2a27ebabaa6d4"
+file = "data/raw/reference/cresst_ledger.csv"
+# a salinity mask the ledger extends to products computed from salinity also limits these variables;
+# not oxygen: the salinity error changes it by less than the sensor's accuracy (as for conductivity drops)
+inherit_from_salinity = ["nitrate"]
+
+# decisions that differ from the ledger
+[[ledger.overrides]]
+ids = [5375, 5422, 5571, 6895]
 variables = ["oxygen"]
-reason = "reports a calibration error of the sensor, which the gain measured here corrects"
-[[validity.annotation_exceptions]]
-ids = [5673, 5750]
-variables = ["salinity", "oxygen", "nitrate"]
-reason = "the platform was pulled deeper by currents; not a sensor fault"
+decision = "mask"
+reason = "the ledger ignores DOFSTA annotations as not a product instrument, but on the shallow profilers the DOFSTA is the SBE 43 whose voltage the CTD stream turns into corrected_dissolved_oxygen"
 
 # reviewed decisions, 2026-12-15
 [[holds]]

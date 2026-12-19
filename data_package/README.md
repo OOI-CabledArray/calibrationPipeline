@@ -33,7 +33,7 @@ A store with no calibrations raises an error, so a mistyped name is not missed. 
 | 1 | compared with ship data, no correction needed | the original value |
 | 2 | corrected | corrected value |
 | 3 | a calibration exists but is withheld; the reason is in `segments.csv` | NaN |
-| 4 | the sensor failed, drifted or was flagged by OOI in this period | NaN |
+| 4 | the sensor failed or drifted in this period, or an OOI annotation masks it (see below) | NaN |
 | 5 | inside a calibrated period, but OOI's QARTOD summary flag for this sample is *fail* (4) | NaN |
 
 ## Corrections
@@ -52,6 +52,7 @@ A store with no calibrations raises an error, so a mistyped name is not missed. 
 - **Nitrate** offsets are for OOI's L2 nitrate from Stream Engine 1.20.22 or later. `calibrate` refuses older data. Do not use them on RCA's own `dissolved_nitrate`.
 - Oxygen is not flagged during conductivity drops, because the salinity error changes it by less than the sensor's accuracy in most of them.
 - The deep-water check that finds conductivity drops cannot resolve changes below about 0.03 PSU, and is weaker at Axial Base.
+- **OOI annotations** limit a calibration only where the reviewed decision ledger of the [RCA-CRESST products](https://github.com/ooi-data/rca-cicoes-cresst) masks the variable, so the package and those products mask the same windows. `manifest.json` gives the ledger commit and SHA-256; `package.toml` lists the few decisions that differ, with reasons. A salinity mask also limits nitrate, but not oxygen. `annotation_decisions.csv` gives the decision on every annotation.
 - OOI's QARTOD summary flags: a sample flagged *fail* is not used in any calibration and gets flag 5. *Suspect* is treated as pass. Flag 5 needs the store's `X_qartod_results` variable; without it the flag is never set.
 
 ## Files
@@ -64,6 +65,7 @@ A store with no calibrations raises an error, so a mistyped name is not missed. 
 | `calibration_files/` | the full record and table of each calibration: inputs with SHA-256 and source, code version, all variants |
 | `cube_check/` | every calibrated sample compared with the served stores; conductivity drops |
 | `ooi_annotations.json` | the OOI annotations used, as downloaded |
+| `annotation_decisions.csv` | each annotation, the ledger's decision and reason, and which variables it limits |
 | `package.toml`, `cruises.toml` | the rules, reviewed decisions and run configuration |
 | `manifest.json` | code commit and the SHA-256 of every file |
 

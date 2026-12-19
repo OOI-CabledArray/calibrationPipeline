@@ -17,10 +17,11 @@ Nitrate skips the ship CTD: the sensor is compared with the bottles directly.
 
 | Data | Source |
 |---|---|
-| Profiler salinity, oxygen, nitrate | OOINet, requested as NetCDF |
+| Profiler salinity and nitrate | OOINet, requested as NetCDF |
+| Profiler oxygen | the public OOI Zarr store of the profiler CTD (`s3://ooi-data`), over the time windows of OOINet requests |
 | Ship CTD casts, bottle salinity, Winkler oxygen, bottle nitrate | [discreteSummaries](https://github.com/OOI-CabledArray/discreteSummaries)|
 | Start, peak and end time of each profile | [profileIndices](https://github.com/OOI-CabledArray/profileIndices)|
-| Known instrument problems | OOI's annotations |
+| Known instrument problems | OOI's annotations, with the reviewed decisions of the [RCA-CRESST annotation ledger](https://github.com/ooi-data/rca-cicoes-cresst) |
 
 
 ## Match the same water

@@ -50,6 +50,8 @@ Each pulled window is compared with the file the run read:
 
 The DOFSTA oxygen stream has no Zarr store. Its windows are read from the profiler CTD stream of the same site, where OOI merges the DOFSTA oxygen as `corrected_dissolved_oxygen`. That stream holds oxygen at every CTD sample, so it has slightly more samples than the DOFSTA file.
 
+The oxygen runs read these Zarr windows, not the OOINet files (`source = "zarr"` under `[parameters.oxygen]` in `cruises.toml`): pull them with `python scripts/get_raw.py --instrument DOFSTA` before running oxygen.
+
 The pulled data is the data as OOI serves it today. OOI reprocesses its data, so it is not byte-for-byte the file the run read, and its SHA-256 differs.
 
 ## Run it again
@@ -67,7 +69,7 @@ python scripts/cube_check.py
 python scripts/build_package.py
 ```
 
-- `fetch_annotations.py` needs an OOINet account, in the environment variables `OOI_API_USERNAME` and `OOI_API_TOKEN`.
+- `fetch_annotations.py` needs an OOINet account, in the environment variables `OOI_API_USERNAME` and `OOI_API_TOKEN`. It also downloads the RCA-CRESST annotation ledger at the commit `config/package.toml` pins, and checks its SHA-256; `--only-ledger` does just that, without an account.
 - `cube_check.py` reads a large amount of data from the public stores.
 - `build_package.py` refuses results made with uncommitted code.
 

@@ -12,7 +12,7 @@ CFG = ROOT / "config" / "cruises.toml"
 O = Y25["oxygen"]
 
 
-ALL_PATHS = {**{r: resolve_spec(Y25["inputs"][r]) for r in U.SALINITY_ROLES}, **{r: resolve_spec(O["inputs"][r]) for r in U.OXYGEN_ROLES}}
+ALL_PATHS = {**{r: resolve_spec(Y25["inputs"][r]) for r in U.SALINITY_ROLES}, **{r: resolve_spec(O["inputs"].get(r) or O["replaced_ooinet_files"]) for r in U.OXYGEN_ROLES}}
 have_files = all(p.is_file() for p in ALL_PATHS.values())
 need_files = pytest.mark.skipif(not have_files, reason="cruise input files not reachable")
 META = {"year": 2025, "cast": Y25["cast"], "cruise": Y25["cruise"], "ship_cruise_id": Y25["ship_cruise_id"]}
@@ -35,7 +35,7 @@ def test_uploaded_run_reproduces_repository_numbers(ws):
     pick = lambda rec, v: next(x for x in rec["rca:variants"] if x["variant_id"] == v)  # noqa: E731
     assert pick(res.records["salinity"], "nearest_upcast_depSM")["offset_psu"] == pytest.approx(pick(repo_s, "nearest_upcast_depSM")["offset_psu"], abs=1e-12)
     # upload default bottles are workbook's
-    assert pick(res.records["oxygen"], "nearest_upcast_depSM")["dofsta_gain"] == pytest.approx(pick(repo_o, "nearest_upcast_depSM_workbook")["dofsta_gain"], abs=1e-12)
+    assert pick(res.records["oxygen"], "nearest_upcast_depSM")["dofsta_gain"] == pytest.approx(pick(repo_o, "nearest_upcast_depSM_workbook")["dofsta_gain"], abs=1e-4)  # uploads read ooinet, repo reads zarr
     assert all(p["selection"] == "first_upcasts" and p["n_upcasts"] == 6 for p in map(primary, res.records.values()))   # same rule without a profile index
     # notebook-window variants are left out
     assert "notebook_window_ascending_prDM" not in {v["variant_id"] for v in res.records["salinity"]["rca:variants"]}

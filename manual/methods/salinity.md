@@ -40,7 +40,7 @@ The deep-water check of the same deployment.
 
 ![Salinity offset applied to every deployment period](../assets/plots/salinity_corrections.png)
 /// figure-caption
-Every deployment period in the package v 1.2.0 (`segments.csv`). Each bar spans one period and sits at the measured value; its colour is the package flag, and only flag 2 changes the data. Grey columns have no calibration (flag 0). Dotted lines mark deployment starts, with the deployment number. Blank time is time with no data in the store.
+Every deployment period in the package v 1.3.0 (`segments.csv`). Each bar spans one period and sits at the measured value; its colour is the package flag, and only flag 2 changes the data. Grey columns have no calibration (flag 0). Dotted lines mark deployment starts, with the deployment number. Blank time is time with no data in the store.
 ///
 
 **By site and year.** Most deployments need no correction: 20 of the 31 calibrations are used unchanged, inside ±0.02 PSU. Six are applied. Axial Base reads slightly low in 2020 and 2025 (+0.021 and +0.023 PSU). Oregon Offshore reads high in 2021 and 2023 (−0.045 and −0.030 PSU), and Slope Base in 2022 (−0.032 PSU). The largest value, +0.23 PSU at Slope Base in 2025, is applied only from 22 August to 7 September 2025 as noted above. Five are withheld: Axial Base 2019, Slope Base 2021 and 2023, and Oregon Offshore 2022 and 2025. Every first deployment has no calibration, neither does Oregon Offshore deployment 2 (2015). Oregon Offshore deployment 10 (September 2022 to May 2023) has none for any variable: the 2022 cruise calibrated deployment 9, which lasted only 16 days before it.

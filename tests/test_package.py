@@ -38,14 +38,30 @@ def test_conductivity_drops_need_length_depth_and_the_low_side():
     assert len(d) == 1 and d.iloc[0]["start"] == day[10] and d.iloc[0]["stop"] == day[15]
 
 
-def test_oxygen_uses_annotations_filed_under_the_ctd_and_the_exceptions():
-    note = lambda i, flag, par: {"id": i, "qcFlag": flag, "parameters": par, "beginDT": 0, "endDT": None, "annotation": ""}  # noqa: E731
+def test_annotations_follow_the_ledger_with_overrides():
+    from rca_sal import ledger
+    note = lambda i, sensor, par: {"id": i, "subsite": "RS03AXPS", "node": "SF03A", "sensor": sensor, "qcFlag": "suspect", "parameters": par,  # noqa: E731
+                                   "beginDT": 0, "endDT": None, "annotation": f"note {i}"}
+    notes = [note(1, "2A-CTDPFA302", [3777]), note(2, "2A-CTDPFA302", [13]), note(3, "2A-CTDPFA302", []),
+             note(4, "2A-DOFSTA302", []), note(5, "2A-CTDPFA302", []), note(6, "4A-NUTNRA301", [])]
+    sal = "['sea_water_practical_salinity', 'corrected_dissolved_oxygen', 'salinity_corrected_nitrate']"
+    rows = [(1, "mask", "['corrected_dissolved_oxygen']", "official"), (2, "mask", sal, "official+inherited"), (3, "mask", sal, "llm+inherited"),
+            (4, "ignore", "", ""), (5, "ignore", "", ""), (6, "mask", "['nitrate_concentration']", "llm")]
+    led = pd.DataFrame([{"id": i, "subsite": "RS03AXPS", "decision": d, "parameters_affected": p, "parameters_source": src, "rationale": "",
+                         "decided_by": "human", "status": "applied", "reviewed_by": "", "content_hash": ledger.content_hash(notes[i - 1])}
+                        for i, d, p, src in rows]).set_index("id")
+    cfg = {"commit": "0" * 40, "inherit_from_salinity": ["nitrate"], "overrides": [{"ids": [4], "variables": ["oxygen"], "decision": "mask", "reason": "r"}]}
     spec = cube_check.package_config()["variables"]
-    saved = {"annotations": {"RS03AXPS-SF03A-2A-CTDPFA302": [note(1, "suspect", [8111]), note(2, "suspect", [13]), note(3, None, []), note(6636, "suspect", [8111])],
-                             "RS03AXPS-SF03A-2A-DOFSTA302": [note(4, "fail", [])], "RS01SBPS-SF01A-2A-DOFSTA102": [note(5, "fail", [])]}}
-    rules = cube_check.package_config()["validity"]
-    ids = lambda v: [a["id"] for a in bp.annotations(saved, "RS03AXPS", spec[v], v, rules)]  # noqa: E731
-    assert ids("oxygen") == [1, 4] and ids("salinity") == [2]
+    saved = {"annotations": {"RS03AXPS-SF03A-2A-CTDPFA302": notes, "RS01SBPS-SF01A-2A-CTDPFA102": [note(9, "x", [])]}}
+    ids = lambda v: sorted(a["id"] for a in bp.annotations(saved, "RS03AXPS", spec[v], v, led, cfg))  # noqa: E731
+    # nitrate inherits salinity masks, oxygen not
+    assert ids("salinity") == [2, 3] and ids("oxygen") == [1, 3, 4] and ids("nitrate") == [2, 3]
+    led.loc[5, "status"] = "proposed"
+    with pytest.raises(ValueError):
+        bp.annotations(saved, "RS03AXPS", spec["oxygen"], "oxygen", led, cfg)
+    with pytest.raises(KeyError):
+        bp.annotations(saved, "RS03AXPS", spec["oxygen"], "oxygen", led.drop(index=5), cfg)
+    assert ledger.decide({**notes[0], "annotation": "edited"}, "oxygen", spec["oxygen"], led, cfg)["edited_by_ooi"]
 
 
 @pytest.fixture

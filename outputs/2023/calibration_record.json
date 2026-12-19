@@ -4,20 +4,20 @@
     "prov": "http://www.w3.org/ns/prov#",
     "rca": "urn:rca-salinity:term/"
   },
-  "@id": "urn:uuid:4a6f06bf-4f76-5ea0-97f3-952c85f52762",
+  "@id": "urn:uuid:c20ce80c-b4b0-5413-8c8c-fa645542bfae",
   "@type": [
     "Dataset",
     "prov:Entity"
   ],
   "name": "RCA CTDPFA salinity calibration, Cabled-14 TN422 (2023)",
-  "dateCreated": "2026-12-18T10:24:01+00:00",
+  "dateCreated": "2026-12-19T03:13:13+00:00",
   "variableMeasured": "sea_water_practical_salinity",
   "rca:correctionKind": "additive",
   "rca:site": "RS03AXPS",
   "prov:wasGeneratedBy": {
     "@type": "prov:Activity",
-    "prov:startedAtTime": "2026-12-18T10:23:57+00:00",
-    "prov:endedAtTime": "2026-12-18T10:24:01+00:00",
+    "prov:startedAtTime": "2026-12-19T03:13:10+00:00",
+    "prov:endedAtTime": "2026-12-19T03:13:13+00:00",
     "prov:wasAssociatedWith": {
       "@type": [
         "SoftwareApplication",
@@ -57,7 +57,7 @@
         },
         {
           "path": "rca_sal/deployments.py",
-          "sha256": "40c1b39daef5f5c1c7f3f889eb72630252008ac30cc3af15cd3a80640ddc501c",
+          "sha256": "ee0ad6e34c8878510bd5821029c5235dfde1bbfbc7996ab5fc123bf86cc541de",
           "role": "code"
         },
         {
@@ -86,6 +86,11 @@
           "role": "code"
         },
         {
+          "path": "rca_sal/ledger.py",
+          "sha256": "ccf80fdab1f969e9568b1f0dd75b9972be284214011a95c1d80b4c82eebb5941",
+          "role": "code"
+        },
+        {
           "path": "rca_sal/lineage.py",
           "sha256": "e0028f55bb16c4a73c085b44bf383f4c44735fe0de35e103d9701b82d108a141",
           "role": "code"
@@ -107,7 +112,7 @@
         },
         {
           "path": "rca_sal/oxygen.py",
-          "sha256": "f265ce780e1a13be2f90e27220da75b2e676f9be65d5eea0898283e3e4c1b1c7",
+          "sha256": "0944ea1131ba318285c1a30a723724c88d6602d882c9c62dc2f0cb623217464c",
           "role": "code"
         },
         {
@@ -117,7 +122,7 @@
         },
         {
           "path": "rca_sal/pipeline.py",
-          "sha256": "bb771e4d160d9b50be5cc151d3e9f127c5fbeec5074aa9b610db16c608731887",
+          "sha256": "4a3a16b15f0d6b060a5dfb337bfe0a94332881a1d6dfc2b52d55195328ebaa3d",
           "role": "code"
         },
         {
@@ -127,7 +132,7 @@
         },
         {
           "path": "rca_sal/pipeline_o2.py",
-          "sha256": "856123e006221365c01b3752d752a62133ec760368c1a7d55d8ed268e4a72ec9",
+          "sha256": "aa6cf1c216e40a0fb24a4ac8b3a8c145d03780b4db0136b04ff71d1b53cd1d15",
           "role": "code"
         },
         {
@@ -171,8 +176,13 @@
           "role": "code"
         },
         {
+          "path": "rca_sal/zarr_raw.py",
+          "sha256": "2fc11acf44fca471bc6968ff25bc06fb5f0b30e683fd95ef7f655ceaedb4bd9c",
+          "role": "code"
+        },
+        {
           "path": "config/cruises.toml",
-          "sha256": "1e1b98149b99fd8453dbe06e1bb87c3a8ea7e4ccdfe08b50091b1ac778ae62a5",
+          "sha256": "edc9578aeb3652cbcc7684c590edd5f160917fa42c7958e5ea0495b37bd24933",
           "role": "config"
         },
         {
@@ -182,7 +192,7 @@
         }
       ],
       "rca:codeVersion": {
-        "git_commit": "d062956cc2f808488a61bc0faa1e24fdbe50c2ec",
+        "git_commit": "3f85ca1e16a39ed03a2581dfb27e4bed40d95aea",
         "uncommitted_changes_in_code_or_config": false
       },
       "rca:runtime": {
@@ -599,6 +609,8 @@
       },
       "oxygen": {
         "correction_kind": "multiplicative",
+        "source": "zarr",
+        "zarr_dir": "data/raw/zarr",
         "winkler_bad_flags": [
           3.0,
           4.0
@@ -1968,32 +1980,32 @@
   "rca:outputs": [
     {
       "name": "binned_profiles.csv",
-      "sha256": "c3c3aad7a636abbc4f9444fba62f42fd0c46d140419e5ef1b3b635c62225129d",
+      "sha256": "d271a514fd2d32506edfd47c9739dc0c79c55df84c42d2efe093f9c269654640",
       "contentSize": 1663646
     },
     {
       "name": "bottle_check.csv",
-      "sha256": "bf31e971ed16b0224c0565213aadb05a36bc5b98657799188348b15c3485a489",
+      "sha256": "ba86d8fd807374a162444cf56ef9ef82a9483e442332161786ead69e42b99fab",
       "contentSize": 3514
     },
     {
       "name": "calibration_table.csv",
-      "sha256": "571121f68d51b3b68020ca607fc3b5e4713f89c8fe9006a2842c36aba8c4627e",
+      "sha256": "281e9d700019c1cb806d8315f5169d3a2da979da6cf957a130a5c58e817cc52a",
       "contentSize": 21220
     },
     {
       "name": "calibration_table.parquet",
-      "sha256": "b3be53986da0e66170ce050b77281cf54a6d2ff8f40f7331afe3033104b93087",
+      "sha256": "5d562b603ac3930e242456276d7ea84b9ebb77185d29a36de9adb6bcdcdb0bbd",
       "contentSize": 32434
     },
     {
       "name": "reference_ctd_profile.csv",
-      "sha256": "2ea6f829e40a4cd3d74a90414f20e9010c528a1b99eacf6196ef6c3ddebf7457",
+      "sha256": "0149cc9f863a81011b2e3739030477e26b87fd44e860f03437effccd0495bd74",
       "contentSize": 2262968
     },
     {
       "name": "upcasts.csv",
-      "sha256": "ea58064db905a6507cc75d59a65ff7acd36c7d401a49c99eb3790df44756b85f",
+      "sha256": "58411bb993e6231259e831aa491d83fa79f8e20f237ef258ce129fe0d3ff1e8e",
       "contentSize": 1603
     }
   ]

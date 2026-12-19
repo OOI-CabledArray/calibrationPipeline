@@ -224,6 +224,26 @@ def within_profiler_range(winkler: pd.DataFrame, deepest_m: float) -> pd.DataFra
     return winkler[winkler["depth_m"] <= deepest_m].reset_index(drop=True)
 
 
+def read_oxygen_zarr(paths, qartod=(), fail=None) -> pd.DataFrame:
+    """zarr oxygen windows to tidy table."""
+    import xarray as xr
+    from .ooi_qc import qartod_fail
+    o2, frames = "corrected_dissolved_oxygen", []
+    for path in [paths] if isinstance(paths, (str, Path)) else paths:
+        with xr.open_dataset(path) as ds:
+            if missing := [v for v in (o2, "sea_water_pressure", "sea_water_temperature") if v not in ds] + (["latitude"] if "geospatial_lat_min" not in ds.attrs else []):
+                raise KeyError(f"{Path(path).name} has no {missing}: pull it again with scripts/get_raw.py --instrument DOFSTA --force")
+            frames.append(pd.DataFrame({"time": pd.to_datetime(ds["time"].values, utc=True), "o2_umolkg": ds[o2].values.astype(float),
+                                        "temperature_c": ds["sea_water_temperature"].values.astype(float),
+                                        # ooi depth: unesco 1983 from pressure, latitude
+                                        "depth_m": eos80.depth_from_pressure(ds["sea_water_pressure"].values.astype(float), float(ds.attrs["geospatial_lat_min"])),
+                                        **({"qartod_fail": qartod_fail(ds, qartod, fail)} if qartod else {})}))
+            units = ds[o2].attrs.get("units")
+    d = pd.concat(frames, ignore_index=True).sort_values("time", ignore_index=True)
+    d.attrs["units"] = units
+    return d
+
+
 def read_dofsta_nc(paths, qartod=(), fail=None) -> pd.DataFrame:
     """dofsta netcdf to tidy table."""
     o2 = "corrected_dissolved_oxygen"

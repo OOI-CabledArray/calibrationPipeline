@@ -1,5 +1,5 @@
 {
- "dateCreated": "2026-12-18T22:23:35+00:00",
+ "dateCreated": "2026-12-19T02:59:12+00:00",
  "description": "Raw OOINet files the runs read, with what is needed to pull and compare the same data from the OOI Zarr stores.",
  "store_url": "https://ooi-data.s3.us-west-2.amazonaws.com",
  "files": [
@@ -3454,6 +3454,42 @@
      "min": 77.4678656230055,
      "max": 296.0047190047432,
      "mean": 161.0108075644166
+    }
+   }
+  },
+  {
+   "file": "deployment0004_RS03AXPS-SF03A-2A-DOFSTA302-streamed-do_fast_sample_20180701T091104.460838-20180702T202959.363422.nc",
+   "path": "data/raw/ooinet/20261106T104215395Z/deployment0004_RS03AXPS-SF03A-2A-DOFSTA302-streamed-do_fast_sample_20180701T091104.460838-20180702T202959.363422.nc",
+   "sha256": "ea8e92b0410022e155eb1d8e89ee4bf25a104607b56761be191ba57ec4771fce",
+   "bytes": 23882843,
+   "used_by": [
+    "2018/oxygen"
+   ],
+   "run_keys": [
+    "2018"
+   ],
+   "site": "RS03AXPS",
+   "ref_des": "RS03AXPS-SF03A-2A-DOFSTA302",
+   "instrument": "DOFSTA",
+   "stream": "RS03AXPS-SF03A-2A-DOFSTA302-streamed-do_fast_sample",
+   "store": "RS03AXPS-SF03A-2A-CTDPFA302-streamed-ctdpf_sbe43_sample",
+   "store_note": "The DOFSTA stream has no Zarr store. OOI merges its oxygen into the profiler CTD stream as corrected_dissolved_oxygen, read from there.",
+   "deployment": 4,
+   "deployments_in_file": [
+    4
+   ],
+   "t_first": 3739425064.4608383,
+   "t_last": 3739552199.363422,
+   "first": "2018-07-01T09:11:04.460",
+   "last": "2018-07-02T20:29:59.363",
+   "year": 2018,
+   "n_samples": 127133,
+   "variables": {
+    "corrected_dissolved_oxygen": {
+     "n": 127133,
+     "min": 151.3359893101473,
+     "max": 280.9213052151314,
+     "mean": 192.20258159114272
     }
    }
   },

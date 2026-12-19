@@ -11,6 +11,7 @@ import xarray as xr
 
 from _common import ROOT, now, parser
 from cube_check import package_config
+from rca_sal import ledger as ledger_mod
 from rca_sal.lineage import sha256_file
 from rca_sal.ooi_qc import code_version
 
@@ -104,7 +105,7 @@ def limits(run: dict, notes: list[dict], drops: pd.DataFrame, drift: dict, pkg: 
         if (u["site"], u["deployment"]) == (site, dep) and v in u["variables"]:
             cuts.append({"start": utc(u["stop"]), "stop": far, "flag": OUTSIDE, "reason": u["reason"]})
     for a in notes:
-        cuts.append({"start": a["start"], "stop": a["stop"], "flag": OUTSIDE, "reason": f"OOI annotation {a['id']} ({a['flag']})"})
+        cuts.append({"start": a["start"], "stop": a["stop"], "flag": OUTSIDE, "reason": f"OOI annotation {a['id']} ({a['flag']}; {a['how']}: mask)"})
     if (x := drift.get((run["refdes"], dep))) and abs(x["change"]) > rules["drift_limit_um"] and v == "nitrate":
         t0, t1 = utc(x["start"]["time_utc"]), utc(x["end"]["time_utc"])
         cuts.append({"start": t0 + (t1 - t0) * (rules["drift_limit_um"] / abs(x["change"])), "stop": far, "flag": OUTSIDE,
@@ -112,22 +113,55 @@ def limits(run: dict, notes: list[dict], drops: pd.DataFrame, drift: dict, pkg: 
     return cuts
 
 
-def annotations(saved: dict, site: str, spec: dict, variable: str, rules: dict) -> list[dict]:
-    """suspect and fail annotations of variable."""
-    skip = {i for x in rules["annotation_exceptions"] if variable in x["variables"] for i in x["ids"]}
-    found = {a["id"]: a for rd, notes in saved["annotations"].items() if rd.startswith(site) and any(s in rd for s in spec["annotated_under"]) for a in notes}
+def site_annotations(saved: dict, site: str) -> list[dict]:
+    """annotations saved for a site."""
+    return list({a["id"]: a for rd, notes in saved["annotations"].items() if rd.startswith(site) for a in notes}.values())
+
+
+def annotations(saved: dict, site: str, spec: dict, variable: str, led: pd.DataFrame, cfg: dict) -> list[dict]:
+    """annotations the ledger lets limit variable."""
     out = []
-    for a in found.values():
-        if a["qcFlag"] in rules["annotation_flags"] and a["id"] not in skip and (not a["parameters"] or set(a["parameters"]) & set(spec["parameter_ids"])):
+    for a in site_annotations(saved, site):
+        d = ledger_mod.decide(a, variable, spec, led, cfg)
+        if d["limits"]:
             stop = pd.Timestamp.max.floor("D") if a["endDT"] is None else pd.Timestamp(a["endDT"], unit="ms")
-            out.append({"id": a["id"], "flag": a["qcFlag"], "start": pd.Timestamp(a["beginDT"], unit="ms"), "stop": stop, "text": a["annotation"]})
+            how = "override" if d["source"] == "override" else "ledger"
+            out.append({"id": a["id"], "flag": a["qcFlag"] or "note", "start": pd.Timestamp(a["beginDT"], unit="ms"), "stop": stop,
+                        "text": a["annotation"], "how": how})
     return out
+
+
+def decisions(saved: dict, pkg: dict, led: pd.DataFrame) -> pd.DataFrame:
+    """every annotation with its decision per variable."""
+    rows = []
+    for site in pkg["cube"]["stores"]["ctd"]:
+        for a in sorted(site_annotations(saved, site), key=lambda x: x["id"]):
+            row = led.loc[a["id"]] if a["id"] in led.index else None
+            base = {"annotation_id": a["id"], "subsite": site, "node": a.get("node"), "sensor": a.get("sensor"), "qc_flag": a["qcFlag"],
+                    "begin_utc": iso(pd.Timestamp(a["beginDT"], unit="ms")), "end_utc": None if a["endDT"] is None else iso(pd.Timestamp(a["endDT"], unit="ms"))}
+            per = {v: ledger_mod.decide(a, v, spec, led, pkg["ledger"]) for v, spec in pkg["variables"].items()}
+            rows.append({**base, **{f"limits_{v}": d["limits"] for v, d in per.items()},
+                         "ledger_decision": row["decision"], "ledger_parameters": row["parameters_affected"], "ledger_parameters_source": row["parameters_source"],
+                         "ledger_decided_by": row["decided_by"], "ledger_reviewed_by": row["reviewed_by"], "ledger_rationale": row["rationale"],
+                         "edited_by_ooi_since": any(d["edited_by_ooi"] for d in per.values()),
+                         "override": "; ".join(dict.fromkeys(f"{v}: {d['note']}" for v, d in per.items() if d["source"] == "override")),
+                         "note": "; ".join(f"{v}: {d['note']}" for v, d in per.items() if d["note"] and d["source"] != "override")})
+    return pd.DataFrame(rows)
 
 
 def build(a) -> int:
     pkg, outputs = package_config(), Path(a.out)
     rules, check = pkg["validity"], ROOT / pkg["check_dir"]
     saved = json.loads((ROOT / pkg["annotations"]).read_text(encoding="utf8"))
+    led = ledger_mod.load(pkg["ledger"], ROOT / pkg["ledger"]["file"])
+    try:
+        notes_table = decisions(saved, pkg, led)
+    except (KeyError, ValueError) as e:
+        print(f"not built: {e}", file=sys.stderr)
+        return 1
+    if n := int(notes_table["edited_by_ooi_since"].sum()):
+        print(f"note: OOI edited {n} annotation(s) after the ledger decision: "
+              f"{notes_table.loc[notes_table['edited_by_ooi_since'], 'annotation_id'].tolist()}", file=sys.stderr)
     match, cube_dep, daily, drops = (pd.read_csv(check / f"{n}.csv") for n in ("sample_match", "deployments", "deep_daily", "conductivity_drops"))
     for t, cols in ((cube_dep, ("first", "last")), (daily, ("day",)), (drops, ("start", "stop"))):
         for c in cols:
@@ -152,7 +186,7 @@ def build(a) -> int:
         key, value, level = (v, e["run"]), sign * p[column], e["status"]["level"]
         t = utc(p.get("t1_mean_profiler_time_utc") or p["profile_mean_time_utc"])
         why = "; ".join(e["status"]["set_by"]) if level in rules["hold_levels"] else holds.get(key, {}).get("reason", "")
-        notes = annotations(saved, r["site"], pkg["variables"][v], v, rules)
+        notes = annotations(saved, r["site"], pkg["variables"][v], v, led, pkg["ledger"])
         row = {"run": e["run"], "variable": v, "reference_designator": r["refdes"], "store": pkg["cube"]["stores"][pkg["variables"][v]["store"]][r["site"]],
                "zarr_variable": pkg["variables"][v]["zarr_variable"], "deployment": e["deployment"], "point": e["point"], "method": pkg["variables"][v]["method"],
                "value": value, "value_units": "1" if v == "oxygen" else pkg["variables"][v]["units"], "correction_needed": e["correction_needed"],
@@ -197,7 +231,7 @@ def build(a) -> int:
     seg["level"] = seg["level"].fillna(0).astype(int)
     seg = seg[["package", "store", "zarr_variable", "deployment", "start_utc", "stop_utc", "flag", "method", "value", "level", "data_units",
                "stream_engine_min", "run", "record_id", "reason", "used", "level_set_by_checks", *sorted(c for c in seg if c.startswith("check_"))]]
-    write(Path(a.package_dir or ROOT / pkg["out_dir"]), pkg, package, commit, pd.DataFrame(table), seg, runs, saved, check, a.trial)
+    write(Path(a.package_dir or ROOT / pkg["out_dir"]), pkg, package, commit, pd.DataFrame(table), seg, runs, saved, check, a.trial, notes_table)
     print(pd.DataFrame(table).groupby(["variable", "decision"]).size().to_string())
     print(seg.groupby(["zarr_variable", "flag"]).size().to_string())
     return 0
@@ -208,7 +242,8 @@ def table_value(flag: int, found):
     return found[1]["value"] if flag == CORRECTED else None
 
 
-def write(out: Path, pkg: dict, package: str, commit: dict, table: pd.DataFrame, seg: pd.DataFrame, runs: list[dict], saved: dict, check: Path, trial: bool) -> None:
+def write(out: Path, pkg: dict, package: str, commit: dict, table: pd.DataFrame, seg: pd.DataFrame, runs: list[dict], saved: dict, check: Path, trial: bool,
+          notes_table: pd.DataFrame) -> None:
     author = subprocess.run(["git", "config", "user.name"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     new = out.with_name(out.name + ".new")
     shutil.rmtree(new, ignore_errors=True)
@@ -232,6 +267,7 @@ def write(out: Path, pkg: dict, package: str, commit: dict, table: pd.DataFrame,
             shutil.copyfile(r["folder"] / name, to / name)
     shutil.copytree(check, new / "cube_check")
     (new / "ooi_annotations.json").write_text(json.dumps(saved, indent=1), encoding="utf8")
+    notes_table.to_csv(new / "annotation_decisions.csv", index=False)
     for f in ("package/rca_calibration.py", "package/README.md", "config/package.toml", "config/cruises.toml"):
         shutil.copyfile(ROOT / f, new / Path(f).name)
     files = [{"path": f.relative_to(new).as_posix(), "bytes": f.stat().st_size, "sha256": sha256_file(f)} for f in sorted(new.rglob("*")) if f.is_file()]
@@ -240,7 +276,8 @@ def write(out: Path, pkg: dict, package: str, commit: dict, table: pd.DataFrame,
         raise SystemExit(f"e-mail address or local path in {leak}")
     (new / "manifest.json").write_text(json.dumps(
         {"name": pkg["name"], "version": pkg["version"], "creator": author, "created_utc": now(), "repository": "https://github.com/OOI-CabledArray/calibrationPipeline",
-         "code": commit, "n_calibrations": len(table), "n_segments": len(seg), "files": files}, indent=1), encoding="utf8")
+         "code": commit, "annotation_ledger": {k: pkg["ledger"][k] for k in ("repository", "commit", "path", "sha256")} | {"url": ledger_mod.url(pkg["ledger"])},
+         "n_calibrations": len(table), "n_segments": len(seg), "files": files}, indent=1), encoding="utf8")
     if out.exists():
         shutil.rmtree(out)
     new.rename(out)

@@ -25,6 +25,6 @@ ctdpf_optode_sample = ["sea_water_practical_salinity", "sea_water_temperature", 
 stream = "ctdpf_sbe43_sample"             # OOI merges the DOFSTA oxygen into the profiler CTD stream
 instrument = "CTDPFA"
 tolerance = 0.001                         # relative, min / max / mean: "close" rather than "differs"
-also_pull = ["sea_water_pressure"]        # not compared; the DOFSTA file names its pressure int_ctd_pressure
+also_pull = ["sea_water_pressure", "sea_water_temperature"]   # not compared; the oxygen runs need them
 samples_tolerance = 0.01                  # relative sample count; the CTD stream has oxygen at its own sample times
 why = "The DOFSTA stream has no Zarr store. OOI merges its oxygen into the profiler CTD stream as corrected_dissolved_oxygen, read from there."

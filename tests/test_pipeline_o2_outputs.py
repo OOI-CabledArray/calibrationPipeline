@@ -25,7 +25,7 @@ def out(tmp_path_factory):
 def test_inputs_and_outputs_hash_match_disk(out):
     rec = record(out)
     roles = {u["rca:role"] for u in rec["prov:wasGeneratedBy"]["prov:used"]}
-    assert roles >= {"winkler_xls", "discrete_summary_csv", "profile_index_csv", "dofsta_nc", "reference_cnv", "reference_btl", "ooinet_status"}
+    assert roles >= {"winkler_xls", "discrete_summary_csv", "profile_index_csv", "oxygen_zarr", "reference_cnv", "reference_btl", "ooinet_status"}
     for u in rec["prov:wasGeneratedBy"]["prov:used"]:
         p = recorded_file(u["contentUrl"])
         if p is None:
@@ -43,7 +43,7 @@ def test_table_has_provenance_and_both_t1_times(out):
     t = pd.read_csv(out / "calibration_table.csv")
     pq = pd.read_parquet(out / "calibration_table.parquet")
     np.testing.assert_allclose(t["dofsta_gain"], pq["dofsta_gain"], rtol=1e-12)
-    for c in ("record_id", "dofsta_nc_sha256", "winkler_xls_sha256", "discrete_summary_csv_sha256", "reference_cnv_sha256", "config_sha256",
+    for c in ("record_id", "oxygen_zarr_sha256", "winkler_xls_sha256", "discrete_summary_csv_sha256", "reference_cnv_sha256", "config_sha256",
               "ooinet_request_id"):
         assert t[c].notna().all()
     prim = t[t.role == "primary"].iloc[0]

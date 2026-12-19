@@ -12,6 +12,8 @@ O = Y25["oxygen"]
 
 
 def p(role):
+    if role == "dofsta_nc" and role not in O["inputs"]:
+        return resolve_spec(O["replaced_ooinet_files"])
     return resolve_spec(O["inputs"][role] if role in O["inputs"] else Y25["inputs"][role])
 
 
@@ -153,3 +155,30 @@ def test_remove_analog_offset_refuses_misaligned_scans():
     ctd = pd.DataFrame({"sbeox0V": [1.0, 2.0], "sbeox0ML/L": [1.0, 2.0], "oxsolML/L": 1.0, "t090C": 5.0, "prDM": 1.0})
     with pytest.raises(ValueError, match="does not match"):
         ox.remove_analog_offset(ctd, np.array([[2.0, 1.0], [0.1, 0.1]]), sensors)
+
+
+def test_zarr_oxygen_source_replaces_the_ooinet_files():
+    from rca_sal.pipeline import oxygen_source
+    f = "data/raw/ooinet/r/deployment0004_CE04OSPS-SF01B-2A-DOFSTA107-streamed-do_fast_sample_20170804T2-20170807T2.nc"
+    par = {"source": "zarr", "zarr_dir": "data/raw/zarr"}
+    assert oxygen_source({"dofsta_nc": f}, f, par)["oxygen_zarr"] == "data/raw/zarr/CE04OSPS/DOFSTA/" + f.rsplit("/", 1)[1]
+    assert oxygen_source({"dofsta_nc": [f]}, [f], par)["oxygen_zarr"] == ["data/raw/zarr/CE04OSPS/DOFSTA/" + f.rsplit("/", 1)[1]]
+    assert "oxygen_zarr" not in oxygen_source({"dofsta_nc": f}, f, {"source": "ooinet"})
+
+
+def test_zarr_oxygen_reader_computes_depth_and_drops_nothing(tmp_path):
+    import numpy as np
+    import xarray as xr
+    from rca_sal import eos80, oxygen
+    t = np.array(["2020-01-01T00:00", "2020-01-01T00:01"], dtype="datetime64[ns]")
+    ds = xr.Dataset({"corrected_dissolved_oxygen": ("time", [200.0, 210.0], {"units": "umol kg-1"}), "sea_water_pressure": ("time", [100.0, 150.0]),
+                     "sea_water_temperature": ("time", [8.0, 7.5]), "corrected_dissolved_oxygen_qartod_results": ("time", np.array([1, 4], "uint8"))},
+                    coords={"time": t}, attrs={"geospatial_lat_min": 45.0})
+    ds.to_netcdf(tmp_path / "w.nc")
+    d = oxygen.read_oxygen_zarr(tmp_path / "w.nc", ["corrected_dissolved_oxygen"], 4)
+    assert d["depth_m"].tolist() == eos80.depth_from_pressure(np.array([100.0, 150.0]), 45.0).tolist()
+    assert d["qartod_fail"].tolist() == [False, True] and d.attrs["units"] == "umol kg-1"
+    ds.attrs = {}
+    ds.to_netcdf(tmp_path / "x.nc")
+    with pytest.raises(KeyError):
+        oxygen.read_oxygen_zarr(tmp_path / "x.nc")

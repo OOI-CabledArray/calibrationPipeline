@@ -15,7 +15,8 @@ EPOCH = pd.Timestamp("1900-01-01")
 FILL = -9e6
 MATCHES = {"nutnr_nc": [("salinity_corrected_nitrate", "salinity_corrected_nitrate"), ("sea_water_practical_salinity", "sea_water_practical_salinity")],
            "profiler_nc": [("sea_water_practical_salinity", "sea_water_practical_salinity")],
-           "dofsta_nc": [("corrected_dissolved_oxygen", "corrected_dissolved_oxygen")]}
+           "dofsta_nc": [("corrected_dissolved_oxygen", "corrected_dissolved_oxygen")],
+           "oxygen_zarr": [("corrected_dissolved_oxygen", "corrected_dissolved_oxygen")]}
 
 
 def package_config() -> dict:
@@ -142,7 +143,7 @@ def main(argv=None) -> int:
         for site, name in names.items():
             if a.site and site not in a.site:
                 continue
-            roles = ("nutnr_nc",) if kind == "nitrate" else ("profiler_nc", "dofsta_nc")
+            roles = ("nutnr_nc",) if kind == "nitrate" else ("profiler_nc", "dofsta_nc", "oxygen_zarr")
             mine = [FileMatch(p, r, runs) for r in roles for p, runs in files.get(site, {}).get(r, {}).items()]
             lim, med = scan(cube, name, mine, deep if kind == "ctd" else None)
             limits.append(lim)

@@ -86,3 +86,11 @@ def test_last_digit_changes_are_close_not_same():
     assert Z.compare(r, got, {"tolerance": 1e-6, "samples_tolerance": 0.0})[0] == "close"
     got["n_samples"] = 999
     assert Z.compare(r, got, {"tolerance": 1e-6, "samples_tolerance": 0.0})[0] == "differs"
+
+
+def test_pulled_time_is_seconds_since_1900(tmp_path):
+    g, t, sal = group()
+    res = Z.pull(tmp_path, CFG, row(t, sal, 5, 300), Z.Store("b", "A", g))
+    with xr.open_dataset(tmp_path / res["path"], decode_times=False) as d:
+        assert d["time"].attrs["units"].startswith("seconds since 1900-01-01")
+        np.testing.assert_allclose(d["time"].values, t[5:300])

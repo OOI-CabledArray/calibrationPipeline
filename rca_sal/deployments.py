@@ -34,7 +34,7 @@ def _deployment(rec: dict, role: str, configured, p: pd.Series) -> int | None:
         return int(p["deployment"])
     t = None if pd.isna(p.get("t1_mean_profiler_time_utc")) else pd.Timestamp(p["t1_mean_profiler_time_utc"]).tz_convert(None)
     files = [(int(m.group(1)), _SPAN.search(u["name"])) for u in rec["prov:wasGeneratedBy"]["prov:used"]
-             if u.get("rca:role") == role and (m := _DEP.search(u.get("name", "")))]
+             if u.get("rca:role") in (role if isinstance(role, tuple) else (role,)) and (m := _DEP.search(u.get("name", "")))]
     for n, span in files:
         if len(files) == 1 or (span and t is not None and pd.Timestamp(span.group(1)) <= t <= pd.Timestamp(span.group(2))):
             return n
@@ -323,7 +323,7 @@ def runs(cfg: dict):
 
 
 # variable to summary entry, role, column
-VARIABLES = {"salinity": (_salinity_entry, "profiler_nc", "offset_psu", "PSU"), "oxygen": (_oxygen_entry, "dofsta_nc", "dofsta_gain", ""),
+VARIABLES = {"salinity": (_salinity_entry, "profiler_nc", "offset_psu", "PSU"), "oxygen": (_oxygen_entry, ("oxygen_zarr", "dofsta_nc"), "dofsta_gain", ""),
              "nitrate": (_nitrate_entry, "nutnr_nc", "offset_um", "umol/L")}
 
 

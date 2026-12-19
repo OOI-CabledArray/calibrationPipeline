@@ -49,7 +49,9 @@ def _complete(cfg: dict) -> dict:
                 if cnv := inp.get("reference_cnv"):
                     index = "github[profile_indices]:" + cfg["profile_index"]["file"].format(site=site, year=year)
                     inp = {**inp, "reference_btl": cnv.removesuffix(".cnv") + ".btl", "profile_index_csv": index, **inp}
-                if nc := inp.get({"salinity": "profiler_nc", "oxygen": "dofsta_nc", "nitrate": "nutnr_nc"}[var]):
+                if (nc := inp.get({"salinity": "profiler_nc", "oxygen": "dofsta_nc", "nitrate": "nutnr_nc"}[var])) and var == "oxygen":
+                    inp = oxygen_source(inp, nc, cfg["parameters"]["oxygen"])
+                if nc:
                     files = nc if isinstance(nc, list) else [nc]
                     folders = list(dict.fromkeys(f.rsplit("/", 1)[0] for f in files))
                     name = re.sub(r"_[\dT.]+-[\dT.]+\.nc$", "", files[0].rsplit("/", 1)[1])            # ooinet file name pattern
@@ -59,11 +61,24 @@ def _complete(cfg: dict) -> dict:
                         t["ooinet_more_request_dirs"] = folders[1:]
                     inp = {**inp, "ooinet_status": f"{folders[0]}/status.json", "ooinet_annotations": notes if folders[1:] else notes[0],
                            "ooinet_provenance": f"{folders[0]}/{name}_aggregate_provenance.json", **inp}
+                    if "oxygen_zarr" in inp:
+                        t["replaced_ooinet_files"] = inp.pop("dofsta_nc")
                 t["inputs"] = inp
                 if "variants" in t:
                     t["variants"] = [common[var] | {k: x for by in ("select", "match", "bottles") for k, x in common.get(v.get(by), {}).items()} | v
                                      for v in t["variants"]]
     return cfg
+
+
+def oxygen_source(inp: dict, nc, par: dict) -> dict:
+    """zarr windows in place of ooinet files."""
+    if par.get("source", "ooinet") == "ooinet" or "oxygen_zarr" in inp:
+        return inp
+    files = nc if isinstance(nc, list) else [nc]
+    # same layout as rca_sal.zarr_raw.out_path
+    names = [f.rsplit("/", 1)[1] for f in files]
+    zarr = [f"{par['zarr_dir']}/{re.match(r'deployment\d+_([A-Z0-9]{8})-', n)[1]}/DOFSTA/{n}" for n in names]
+    return {**inp, "oxygen_zarr": zarr if isinstance(nc, list) else zarr[0]}
 
 
 def qartod_note(n_qartod: int, what: str, q: dict, var: str) -> dict:
@@ -107,7 +122,8 @@ def ctd_cast_times(hdr: dict, btl: pd.DataFrame) -> dict:
 
 
 SALINITY_REQUIRED = ("profiler_nc", "reference_cnv", "reference_btl")
-OXYGEN_REQUIRED = ("dofsta_nc", "reference_cnv", "reference_btl")
+OXYGEN_REQUIRED = ("reference_cnv", "reference_btl")            # and dofsta_nc or oxygen_zarr
+OXYGEN_DATA_ROLES = ("oxygen_zarr", "dofsta_nc")
 OXYGEN_BOTTLE_ROLES = ("discrete_summary_csv", "winkler_xls")    # discrete summary or lab workbook
 SALINITY_BOTTLE_SOURCES = (("autosal_xlsx", "cast_log_xlsm"), ("discrete_summary_csv",))    # lab workbooks or discrete summary
 

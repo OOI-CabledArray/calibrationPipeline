@@ -179,10 +179,13 @@ def pull(root: Path, cfg: dict, row: dict, store: Store, every: bool = False) ->
     pulled = datetime.now(timezone.utc).isoformat(timespec="seconds")
     ds.attrs = {"source": store.url, "source_title": str(store.attrs.get("title", "")), "source_history": str(store.attrs.get("history", "")),
                 "pulled_utc": pulled, "replaces_file": row["file"], "replaces_sha256": row["sha256"], "deployment": row["deployment"],
-                "note": row.get("store_note") or "", "check": outcome, "check_detail": detail}
+                "note": row.get("store_note") or "", "check": outcome, "check_detail": detail,
+                **{k: store.attrs[k] for k in ("geospatial_lat_min", "geospatial_lon_min") if k in store.attrs}}
     p = out_path(root, cfg, row)
     p.parent.mkdir(parents=True, exist_ok=True)
-    ds.to_netcdf(p, engine="netcdf4", encoding={c: {"zlib": True, "complevel": 4} for c in cols})
+    # ooi time convention, as ooinet files
+    time = {"units": "seconds since 1900-01-01 00:00:00", "dtype": "float64", "calendar": "gregorian"}
+    ds.to_netcdf(p, engine="netcdf4", encoding={"time": time, **{c: {"zlib": True, "complevel": 4} for c in cols}})
     result = {"outcome": outcome, "detail": detail, "largest_relative_difference": worst, "n_samples": got["n_samples"],
               "variables": variables, "store": store.url, "store_history": str(store.attrs.get("history", "")), "pulled_utc": pulled,
               "path": (p.relative_to(root) if p.is_relative_to(root) else p).as_posix(), "bytes": p.stat().st_size}

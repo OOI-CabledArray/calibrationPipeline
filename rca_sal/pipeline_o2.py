@@ -9,7 +9,7 @@ import pandas as pd
 from . import calibrate as cal
 from . import oxygen as ox
 from . import ooi_qc, profiler, seabird
-from .pipeline import OXYGEN_BOTTLE_ROLES, OXYGEN_REQUIRED, PROJECT_ROOT, MissingInputError, Run, deployment_at, flag, qartod_note, require_roles
+from .pipeline import OXYGEN_BOTTLE_ROLES, OXYGEN_DATA_ROLES, OXYGEN_REQUIRED, PROJECT_ROOT, MissingInputError, Run, deployment_at, flag, qartod_note, require_roles
 
 
 def _summary_flags(wink: pd.DataFrame) -> list[dict]:
@@ -30,6 +30,8 @@ def run_year_oxygen(year: int, config_path: str | Path, out_root: str | Path, ro
     shared = ("reference_cnv", "reference_btl", "discrete_summary_csv", "profile_index_csv")
     inputs = {k: run.ycfg["inputs"][k] for k in shared if k in run.ycfg["inputs"]} | ocfg["inputs"]
     require_roles(inputs, OXYGEN_REQUIRED)
+    role = next((r for r in OXYGEN_DATA_ROLES if r in inputs), OXYGEN_DATA_ROLES[-1])
+    require_roles(inputs, (role,))
     if not any(r in inputs for r in OXYGEN_BOTTLE_ROLES):
         raise MissingInputError([{"role": " or ".join(OXYGEN_BOTTLE_ROLES), "path": "(not configured for this year)"}])
     P = run.load(inputs, [*(("reference_hex", "reference_xmlcon") if ocfg.get("ctd_o2_offset_reference") else ()),
@@ -80,7 +82,11 @@ def run_year_oxygen(year: int, config_path: str | Path, out_root: str | Path, ro
         run.flag("warning", "winkler_flagged", f"{int(bad.sum())} Winkler row(s) carry a bad bottle flag; excluded from every variant except the exact reproduction.")
 
     q = run.par["qartod"]
-    d, n_qartod = ooi_qc.drop_qartod_fail(ox.read_dofsta_nc(P("dofsta_nc"), q["oxygen"], q["fail"]))
+    read = ox.read_oxygen_zarr if role == "oxygen_zarr" else ox.read_dofsta_nc
+    d, n_qartod = ooi_qc.drop_qartod_fail(read(P(role), q["oxygen"], q["fail"]))
+    if role == "oxygen_zarr":
+        run.flag("info", "oxygen_from_zarr", "Profiler oxygen is corrected_dissolved_oxygen of the public Zarr store the package applies to (the profiler CTD stream, "
+                 "where OOI merges the DOFSTA), over the window of the OOINet DOFSTA file; depth is computed from its pressure and the store's latitude.")
     if n_qartod:
         run.flags.append(qartod_note(n_qartod, "DOFSTA", q, "oxygen"))
     units = d.attrs.get("units")
@@ -135,7 +141,7 @@ def run_year_oxygen(year: int, config_path: str | Path, out_root: str | Path, ro
         }, series.assign(corrected=series["raw"] * res.value), wtab, ctd_prof
 
     rows, (profiles, wtab, ctd_profiles) = run.run_variants(d, labelled, summ, pindex, "DOFSTA", "dofsta_gain_iqr", one, workbook="workbook" in winks)
-    cols, primary = run.stamp("dofsta_nc", *OXYGEN_BOTTLE_ROLES, "reference_cnv"), next(r for r in rows if r["role"] == "primary")
+    cols, primary = run.stamp(role, *OXYGEN_BOTTLE_ROLES, "reference_cnv"), next(r for r in rows if r["role"] == "primary")
     return run.write(
         "RCA DOFSTA oxygen gain", "corrected_dissolved_oxygen", rows,
         {"calibration_table": pd.DataFrame(rows).assign(**cols), "binned_profiles": profiles.assign(**cols), "winkler_check": wtab.assign(**run.id),

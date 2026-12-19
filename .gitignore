@@ -99,7 +99,10 @@ data/raw/ooinet/carbon_ph_requests.json
 data/raw/reference/OOI-BGC-Sensor-Data-Best-Practices-v1.1.1.pdf
 
 # --- raw data pulled from the OOI Zarr stores (scripts/get_raw.py) ---
-data/raw/zarr/
+# pulled zarr windows: only the oxygen runs' inputs are tracked
+data/raw/zarr/**
+!data/raw/zarr/**/
+!data/raw/zarr/*/DOFSTA/*.nc
 
 # --- raw data is not published: fetch it with scripts/get_raw.py ---
 data/raw/

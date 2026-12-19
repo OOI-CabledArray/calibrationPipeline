@@ -68,6 +68,19 @@ def used_files(out: Path) -> dict:
     return {u: {**e, "used_by": sorted(e["used_by"])} for u, e in found.items()}
 
 
+def oxygen_windows(config: Path) -> dict:
+    """ooinet files whose windows oxygen reads."""
+    from rca_sal.pipeline import load_config
+    cfg, found = load_config(config), {}
+    default = cfg["sites"]["default"]
+    for year, base in cfg["years"].items():
+        for site, run in ((default, base), *base.get("sites", {}).items()):
+            nc = run.get("oxygen", {}).get("replaced_ooinet_files")
+            for url in ([nc] if isinstance(nc, str) else nc or []):
+                found.setdefault(url, {"used_by": set(), "sha256": None})["used_by"].add(f"{year if site == default else f'{year}-{site}'}/oxygen")
+    return found
+
+
 def entry(url: str, use: dict, cfg: dict) -> dict:
     m = NAME.match(url.rsplit("/", 1)[1])
     if not m:
@@ -96,6 +109,9 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     cfg = load_raw_config()
     files = used_files(Path(a.outputs))
+    for url, use in oxygen_windows(Path(a.config)).items():
+        e = files.setdefault(url, {"used_by": [], "sha256": None})
+        e["used_by"] = sorted(set(e["used_by"]) | use["used_by"])
     missing = [u for u in files if not (ROOT / u).is_file()]
     if missing:
         print(f"{len(missing)} raw file(s) are not on this computer, e.g. {missing[0]}; run this where the raw data is.")

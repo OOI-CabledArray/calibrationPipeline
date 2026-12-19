@@ -1,4 +1,4 @@
-"""save annotations of package instruments."""
+"""save annotations and the decision ledger."""
 import json
 import tomllib
 import urllib.parse
@@ -6,14 +6,21 @@ import urllib.parse
 import pandas as pd
 
 from _common import ROOT, load_config, now, parser
-from rca_sal import ooinet
+from rca_sal import ledger, ooinet
 
 URL = "https://ooinet.oceanobservatories.org/api/m2m/12580/anno/find?"
 
 
 def main(argv=None) -> int:
-    cfg = load_config(parser(__doc__).parse_args(argv).config)
+    ap = parser(__doc__)
+    ap.add_argument("--only-ledger", action="store_true", help="fetch only the ledger (no OOINet account needed)")
+    a = ap.parse_args(argv)
+    cfg = load_config(a.config)
     pkg = tomllib.loads((ROOT / "config" / "package.toml").read_text(encoding="utf8"))
+    sha = ledger.fetch(pkg["ledger"], ROOT / pkg["ledger"]["file"])
+    print(f"ledger {pkg['ledger']['commit'][:7]}: sha256 {sha[:12]}", flush=True)
+    if a.only_ledger:
+        return 0
     begin, end = (int(t.timestamp() * 1000) for t in (pd.Timestamp("2014-01-01", tz="UTC"), pd.Timestamp.now(tz="UTC")))
     out = {}
     for site in (s for s in cfg["sites"].values() if isinstance(s, dict)):
