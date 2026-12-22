@@ -4,7 +4,7 @@ Checks the OOI Cabled Array shallow profilers against ship data, 2015-2025. The 
 
 ## Start
 
-Needs Python 3.12.
+Needs Python 3.12 or newer, and [Git LFS](https://git-lfs.com) installed before cloning.
 
 ```
 python -m venv .venv
@@ -35,6 +35,7 @@ To rebuild it from committed code:
 
 ```
 pip install -r requirements-dev.txt
+python scripts/get_raw.py --instrument DOFSTA
 python scripts/run_all.py
 python scripts/fetch_annotations.py
 python scripts/cube_check.py

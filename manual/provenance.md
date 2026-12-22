@@ -56,13 +56,19 @@ The pulled data is the data as OOI serves it today. OOI reprocesses its data, so
 
 ## Run it again
 
-The runs read the raw OOINet files in `data/raw/ooinet/`, which the public repository does not include. Request them again with the `fetch_*.py` scripts (an OOINet account is needed). Because OOI reprocesses its data, a new request may not match the SHA-256 in the records, and results can differ slightly.
+The public repository does not include the raw data the runs read:
+
+- **Salinity and nitrate** read OOINet files in `data/raw/ooinet/`. Request them again with the `fetch_*.py` scripts (an OOINet account is needed).
+- **Oxygen** reads windows of the public Zarr stores in `data/raw/zarr/`. `get_raw.py` pulls them, without an account.
+
+Because OOI reprocesses its data, new data may not match the SHA-256 in the records, and results can differ. After a pull, check for windows marked `differs`.
 
 ```
 git lfs install
 git clone https://github.com/OOI-CabledArray/calibrationPipeline.git
 cd calibrationPipeline
 pip install -r requirements-dev.txt
+python scripts/get_raw.py --instrument DOFSTA
 python scripts/run_all.py
 python scripts/fetch_annotations.py
 python scripts/cube_check.py

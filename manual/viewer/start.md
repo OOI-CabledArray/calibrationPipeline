@@ -4,17 +4,19 @@ The viewer is a [Streamlit](https://docs.streamlit.io) app that opens in your we
 
 ## You need
 
-- [Python 3.12](https://www.python.org/downloads/)
+- [Python 3.12](https://www.python.org/downloads/) or newer
 - [Git](https://git-scm.com/downloads), version 2.27 or later
+- [Git LFS](https://git-lfs.com), for one large result file. Git for Windows includes it; on macOS and Linux install it separately
 
 ## 1. Get the code and results
 
-The repository also holds many gigabytes of raw data. These commands fetch only what the viewer reads, about 600 MB.
+These commands fetch only what the viewer reads and the script that pulls raw data. The raw sensor data is not in the repository; to look at it, see [Raw data](../provenance.md#raw-data).
 
 ```
+git lfs install
 git clone --filter=blob:none --sparse https://github.com/OOI-CabledArray/calibrationPipeline.git
 cd calibrationPipeline
-git sparse-checkout set app_pages assets config outputs rca_sal .streamlit
+git sparse-checkout set app_pages assets config outputs rca_sal scripts .streamlit
 ```
 
 To rerun the calibrations as well, see [Provenance](../provenance.md#run-it-again).
@@ -62,6 +64,8 @@ The viewer. Pages are on the left; the run (year and site) is chosen in the same
 |---|---|
 | `Port 8501 is not available` | Add `--server.port 8502` to the start command and open that port |
 | `No module named streamlit` | Step 2 used a different Python. Start with the one in `.venv` |
+| The 2020 Slope Base oxygen pages show an error | Git LFS was missing when you cloned. Install it, then run `git lfs install` and `git lfs pull` |
+| `No module named zarr` on a raw data pull | Run the install line of step 2 again |
 | No runs in the **Run** list | The `outputs` folder is missing. Run the `git sparse-checkout` line again |
 
 ## Share it on your network

@@ -28,13 +28,15 @@ dependencies = [
     "xlrd",
     "pyarrow",
     "certifi",
+    "zarr>=3",                          # raw data pulled from the OOI Zarr stores
+    "s3fs",
     "PyCO2SYS>=1.8,<2",                 # carbonate-system calculations of the bottle samples (guide §4.5.3)
 ]
 
 [project.optional-dependencies]
 viewer = ["streamlit>=1.65,<2", "plotly>=5.24"]
-package = ["zarr>=3", "s3fs", "dask"]      # scripts/cube_check.py and scripts/build_package.py
-dev = ["pytest", "pyyaml", "zarr>=3", "dask", "streamlit>=1.65,<2", "plotly>=5.24"]
+package = ["dask"]                         # scripts/cube_check.py and scripts/build_package.py
+dev = ["pytest", "pyyaml", "dask", "streamlit>=1.65,<2", "plotly>=5.24"]
 
 [tool.setuptools]
 packages = ["rca_sal"]
