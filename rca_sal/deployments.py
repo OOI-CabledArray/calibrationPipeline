@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from .pipeline import run_key, site_year
+from .pipeline import DATA_ROLES, run_key, site_year
 
 _DEP = re.compile(r"deployment(\d{4})_")
 _SPAN = re.compile(r"_(\d{8}T\d{6}(?:\.\d+)?)-(\d{8}T\d{6}(?:\.\d+)?)\.nc$")
@@ -323,8 +323,8 @@ def runs(cfg: dict):
 
 
 # variable to summary entry, role, column
-VARIABLES = {"salinity": (_salinity_entry, "profiler_nc", "offset_psu", "PSU"), "oxygen": (_oxygen_entry, ("oxygen_zarr", "dofsta_nc"), "dofsta_gain", ""),
-             "nitrate": (_nitrate_entry, "nutnr_nc", "offset_um", "umol/L")}
+VARIABLES = {"salinity": (_salinity_entry, DATA_ROLES["salinity"], "offset_psu", "PSU"), "oxygen": (_oxygen_entry, DATA_ROLES["oxygen"], "dofsta_gain", ""),
+             "nitrate": (_nitrate_entry, DATA_ROLES["nitrate"], "offset_um", "umol/L")}
 
 
 def _points(rec: dict, tab: pd.DataFrame, var: str, run: str) -> list[dict]:
@@ -370,7 +370,7 @@ def summarize(cfg: dict, outputs: str | Path) -> dict:
         if missp.is_file() or rec is None:                   # optional reason the run cannot be made
             miss = [m["role"] for m in json.loads(missp.read_text(encoding="utf8"))["missing"]] if missp.is_file() else None
             reason = own.get("reason") or (f"missing input: {', '.join(miss)}" if miss is not None else
-                                           "pipeline not run" if "profiler_nc" in ycfg.get("inputs", {}) else "profiler data not requested yet")
+                                           "pipeline not run" if any(r in ycfg.get("inputs", {}) for r in DATA_ROLES["salinity"]) else "profiler data not requested yet")
             d |= {"calibrated": False, **({"calibration": "not run", "reason": reason} if miss is None else {"calibration": "missing input", "missing": miss}),
                   "status": {"level": None, "label": "not assessed", "reason": reason}}
             continue

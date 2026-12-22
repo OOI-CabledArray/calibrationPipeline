@@ -10,6 +10,7 @@ import pandas as pd
 import xarray as xr
 
 from _common import ROOT, parser, write_run
+from rca_sal.pipeline import DATA_ROLES
 
 EPOCH = pd.Timestamp("1900-01-01")
 FILL = -9e6
@@ -17,6 +18,7 @@ MATCHES = {"nutnr_nc": [("salinity_corrected_nitrate", "salinity_corrected_nitra
            "profiler_nc": [("sea_water_practical_salinity", "sea_water_practical_salinity")],
            "dofsta_nc": [("corrected_dissolved_oxygen", "corrected_dissolved_oxygen")],
            "oxygen_zarr": [("corrected_dissolved_oxygen", "corrected_dissolved_oxygen")]}
+MATCHES |= {"nitrate_zarr": MATCHES["nutnr_nc"], "salinity_zarr": MATCHES["profiler_nc"]}
 
 
 def package_config() -> dict:
@@ -131,19 +133,57 @@ def drops(daily: pd.DataFrame, deep: dict) -> pd.DataFrame:
     return pd.DataFrame(out, columns=["deployment", "start", "stop", "n_days", "median_psu"])
 
 
+def window_matches(saved: pd.DataFrame, files: dict) -> pd.DataFrame:
+    """saved matches carried to identical zarr windows."""
+    out, by_name = [], {(r["file"].rsplit("/", 1)[1], r["variable"]): r for r in saved.to_dict("records")}
+    for roles in files.values():
+        for role, paths in roles.items():
+            for path, runs in paths.items():
+                window = FileMatch(path, role, runs)
+                for c in window.values:
+                    old = by_name[(path.rsplit("/", 1)[1], c)]
+                    diff = old["max_abs_difference"]
+                    if old["file"] != path:
+                        f = FileMatch(old["file"], role, runs)
+                        same = len(f.t) == len(window.t) and np.abs(f.t - window.t).max() < 1e-5 and (f.dep == window.dep).all()
+                        if not same or (np.isfinite(f.values[c]) != np.isfinite(window.values[c])).any():
+                            raise ValueError(f"{path} does not hold the samples of {old['file']}")
+                        diff = max(diff, float(np.nanmax(np.abs(f.values[c] - window.values[c]))))
+                    out.append(old | {"runs": " ".join(runs), "file": path, "max_abs_difference": diff})
+    return pd.DataFrame(out, columns=saved.columns)
+
+
+def keep_scan(folder: Path, files: dict, started) -> pd.DataFrame:
+    """new windows against the saved store scan."""
+    tables = {n: pd.read_csv(folder / f"{n}.csv", float_precision="round_trip") for n in ("sample_match", "deployments", "deep_daily", "conductivity_drops")}
+    old = json.loads((folder / "cube_check_record.json").read_text(encoding="utf8"))
+    tables["sample_match"] = window_matches(tables["sample_match"], files)
+    scanned = old.get("rca:storesScanned", old["dateCreated"])
+    write_run(folder, "cube_check", tables, started, ["scripts/cube_check.py", "config/package.toml"], [],
+              {"name": old["name"], "rca:storesScanned": scanned, "rca:stores": old["rca:stores"],
+               "rca:note": f"The stores were scanned on {scanned[:10]}. Each Zarr window a run reads was then compared, sample by sample, with the OOINet file "
+                           "that scan had matched to the store; max_abs_difference is the larger of the two."})
+    return tables["sample_match"]
+
+
 def main(argv=None) -> int:
     ap = parser(__doc__, ROOT / "outputs")
     ap.add_argument("--site", action="append", help="only these sites (a trial: pass another --check-dir)")
     ap.add_argument("--check-dir")
+    ap.add_argument("--keep-scan", action="store_true", help="read no store: match the runs' Zarr windows through the saved scan")
     a = ap.parse_args(argv)
     started, pkg = datetime.now(timezone.utc), package_config()
     cube, deep, files = pkg["cube"], pkg["deep_check"], input_files(Path(a.out))
+    if a.keep_scan:
+        m = keep_scan(Path(a.check_dir or ROOT / pkg["check_dir"]), files, started)
+        print(m.groupby("variable").agg({"file": "size", "n_file_samples": "sum", "n_in_store": "sum", "max_abs_difference": "max"}).to_string())
+        return 0
     match, limits, daily, low, stores = [], [], [], [], []
     for kind, names in cube["stores"].items():
         for site, name in names.items():
             if a.site and site not in a.site:
                 continue
-            roles = ("nutnr_nc",) if kind == "nitrate" else ("profiler_nc", "dofsta_nc", "oxygen_zarr")
+            roles = DATA_ROLES["nitrate"] if kind == "nitrate" else DATA_ROLES["salinity"] + DATA_ROLES["oxygen"]
             mine = [FileMatch(p, r, runs) for r in roles for p, runs in files.get(site, {}).get(r, {}).items()]
             lim, med = scan(cube, name, mine, deep if kind == "ctd" else None)
             limits.append(lim)

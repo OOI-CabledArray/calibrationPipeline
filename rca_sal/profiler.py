@@ -1,6 +1,7 @@
 """profiler ctd loading and upcasts."""
 from __future__ import annotations
 
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -8,6 +9,7 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
+from rca_sal import eos80, pss78
 from rca_sal.ooi_qc import qartod_fail
 
 # ooinet names to pipeline names
@@ -38,11 +40,36 @@ def _tidy(df: pd.DataFrame) -> pd.DataFrame:
     return out.sort_values("time").reset_index(drop=True)
 
 
+STORE_FILL_BELOW = -9.0e6             # fill values in the stores
+
+
+def complete_window(ds: xr.Dataset, name: str) -> xr.Dataset:
+    """add depth, position, conductivity to window."""
+    pressure = next((v for v in ("int_ctd_pressure", "sea_water_pressure") if v in ds), None)
+    if pressure is None or not {"geospatial_lat_min", "geospatial_lon_min"} <= set(ds.attrs):
+        raise KeyError(f"{name} has no pressure or store position: pull it again with scripts/get_raw.py --force")
+    ds = ds.assign({v: ds[v].copy(data=np.where(ds[v].values > STORE_FILL_BELOW, ds[v].values, np.nan)) for v in ds.data_vars if ds[v].dtype.kind == "f"})
+    lat, lon = (float(ds.attrs[k]) for k in ("geospatial_lat_min", "geospatial_lon_min"))
+    add = {"depth": eos80.depth_from_pressure(ds[pressure].values, lat), "lat": np.full(ds.sizes["time"], lat), "lon": np.full(ds.sizes["time"], lon)}
+    s, t = "sea_water_practical_salinity", "sea_water_temperature"
+    if pressure == "sea_water_pressure" and s in ds and "sea_water_electrical_conductivity" not in ds:
+        # ooi salinity is pss-78 of conductivity
+        add["sea_water_electrical_conductivity"] = pss78.conductivity_from_salinity(ds[s].values, ds[t].values, ds[pressure].values)
+    return ds.assign({k: ("time", v) for k, v in add.items()})
+
+
+@contextmanager
+def open_sensor(path: str | Path):
+    """ooinet file or pulled zarr window."""
+    with xr.open_dataset(path) as ds:
+        yield complete_window(ds, Path(path).name) if "replaces_file" in ds.attrs else ds
+
+
 def read_files(files, required=(), units_of: str | None = None, qartod=(), fail=None, **columns) -> pd.DataFrame:
     """time, columns and file name."""
     frames, units = [], set()
     for path in [files] if isinstance(files, (str, Path)) else files:
-        with xr.open_dataset(path) as ds:
+        with open_sensor(path) as ds:
             if missing := [v for v in required if v not in ds]:
                 raise KeyError(f"{Path(path).name} has no {missing}")
             frames.append(pd.DataFrame({"time": pd.to_datetime(ds["time"].values, utc=True), "file": Path(path).name,
@@ -57,7 +84,7 @@ def read_files(files, required=(), units_of: str | None = None, qartod=(), fail=
 
 
 def read_ooinet_nc(path: str | Path, qartod=(), fail=None) -> pd.DataFrame:
-    with xr.open_dataset(path) as ds:
+    with open_sensor(path) as ds:
         dim = ds["depth"].dims[0]          # 'obs' in some files, 'time' in others
         keep = [v for v in ds.variables if ds[v].dims == (dim,)]
         df = ds[keep].to_dataframe().reset_index()
@@ -67,7 +94,7 @@ def read_ooinet_nc(path: str | Path, qartod=(), fail=None) -> pd.DataFrame:
 
 
 def read_profiler(paths, qartod=(), fail=None) -> pd.DataFrame:
-    """one table from ooinet files."""
+    """one table from the profiler files."""
     paths = [paths] if isinstance(paths, (str, Path)) else list(paths)
     if all(str(p).lower().endswith(".nc") for p in paths):
         return pd.concat([read_ooinet_nc(p, qartod, fail) for p in paths], ignore_index=True).sort_values("time").reset_index(drop=True)

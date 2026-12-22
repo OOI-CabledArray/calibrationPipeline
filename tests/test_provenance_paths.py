@@ -62,4 +62,4 @@ def test_github_inputs_are_named_by_url_and_repository_files_by_path():
     used = {u["rca:role"]: u["contentUrl"] for u in record("2025")["prov:wasGeneratedBy"]["prov:used"]}
     assert used["autosal_xlsx"].startswith(RAW) and used["profile_index_csv"].startswith(RAW)
     assert used["reference_cnv"].startswith(RAW) and used["discrete_summary_csv"].startswith(RAW)
-    assert used["profiler_nc"].startswith("data/raw/ooinet/") and used["ooinet_status"].startswith("data/raw/ooinet/")
+    assert used["salinity_zarr"].startswith("data/raw/zarr/") and used["ooinet_status"].startswith("data/raw/ooinet/")

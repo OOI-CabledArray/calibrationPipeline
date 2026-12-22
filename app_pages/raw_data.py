@@ -15,7 +15,7 @@ GROUPS = {"chlorophyll": "Chlorophyll", "carbon/pco2": "pCO2", "seafloor": "Seaf
 
 st.title("Raw data from OOI")
 st.caption("The repository holds the calibration outputs, not the raw sensor files. Pull the data a run used from the public "
-           "OOI Zarr stores to look at it here. Each pulled window is compared with the file the run read: the sample count "
+           "OOI Zarr stores to look at it here. Each pulled window is compared with the OOINet file of the same time: the sample count "
            "and the minimum, maximum and mean of every variable, as recorded in `outputs/raw_index.json`.")
 
 cfg = Z.load_config(ROOT)
@@ -39,7 +39,7 @@ STATUS = {"same": "same as the file", "close": "close to the file", "differs": "
 tab = pd.DataFrame([{"instrument": r["instrument"], "used by": " ".join(r["used_by"]), "deployment": r["deployment"],
                      "first": r["first"][:19], "last": r["last"][:19], "samples in file": r["n_samples"],
                      "pulled": STATUS.get(checks.get(r["file"], {}).get("outcome"), "not yet") if r["file"] in pulled or r["file"] in checks else "not yet",
-                     "difference": checks.get(r["file"], {}).get("detail", ""), "Zarr store": r["store"], "file the run read": r["file"]}
+                     "difference": checks.get(r["file"], {}).get("detail", ""), "Zarr store": r["store"], "OOINet file": r["file"]}
                     for r in rows])
 L.table(tab, "Raw files of the selection with deployment, time window, sample count and pull status",
         {"samples in file": st.column_config.NumberColumn(format="localized")})
@@ -76,7 +76,7 @@ r = st.selectbox("Window", have, key="raw_window",
 p = Z.out_path(ROOT, cfg, r)
 df = load(str(p), p.stat().st_mtime)
 c = checks[r["file"]]
-L.answer(f"{c['n_samples']:,} samples in the store window, {r['n_samples']:,} in the file the run read: "
+L.answer(f"{c['n_samples']:,} samples in the store window, {r['n_samples']:,} in the OOINet file: "
          + ("the same values." if c["outcome"] == "same" else c["detail"] + "."), ok=c["outcome"] == "same")
 var = st.selectbox("Variable", [v for v in r["variables"] if v in df], key="raw_var")
 depth = next((v for v in ("sea_water_pressure", "int_ctd_pressure") if v in df and v != var), None)
@@ -94,9 +94,9 @@ L.show(fig, f"{var} of the pulled window against time" + (" and against pressure
 if step > 1:
     st.caption(f"Every {step}th sample is drawn.")
 
-comp = pd.DataFrame([{"variable": v, "statistic": s, "file the run read": want.get(s), "OOI Zarr store": c["variables"].get(v, {}).get(s)}
+comp = pd.DataFrame([{"variable": v, "statistic": s, "OOINet file": want.get(s), "OOI Zarr store": c["variables"].get(v, {}).get(s)}
                      for v, want in r["variables"].items() for s in ("n", "min", "max", "mean")])
-comp["difference"] = pd.to_numeric(comp["OOI Zarr store"], errors="coerce") - pd.to_numeric(comp["file the run read"], errors="coerce")
-L.table(comp, "Statistics of each variable in the file the run read and in the pulled window")
+comp["difference"] = pd.to_numeric(comp["OOI Zarr store"], errors="coerce") - pd.to_numeric(comp["OOINet file"], errors="coerce")
+L.table(comp, "Statistics of each variable in the OOINet file and in the pulled window")
 st.caption(f"Store: {c['store']} · {c['store_history']} · pulled {c['pulled_utc']} · `{c['path']}`"
            + (f" · replaces the run's file {r['file']} (SHA-256 {r['sha256'][:12]}…)" if r["sha256"] else ""))

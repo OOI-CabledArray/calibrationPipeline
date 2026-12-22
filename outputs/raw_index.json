@@ -1,6 +1,6 @@
 {
- "dateCreated": "2026-12-19T02:59:12+00:00",
- "description": "Raw OOINet files the runs read, with what is needed to pull and compare the same data from the OOI Zarr stores.",
+ "dateCreated": "2026-12-22T21:26:51+00:00",
+ "description": "Raw OOINet files the runs name, with what is needed to pull and compare the same data from the OOI Zarr stores.",
  "store_url": "https://ooi-data.s3.us-west-2.amazonaws.com",
  "files": [
   {
@@ -3454,6 +3454,60 @@
      "min": 77.4678656230055,
      "max": 296.0047190047432,
      "mean": 161.0108075644166
+    }
+   }
+  },
+  {
+   "file": "deployment0004_RS03AXPS-SF03A-2A-CTDPFA302-streamed-ctdpf_sbe43_sample_20180701T091104.460838-20180702T202959.363422.nc",
+   "path": "data/raw/ooinet/20261106T104132148Z/deployment0004_RS03AXPS-SF03A-2A-CTDPFA302-streamed-ctdpf_sbe43_sample_20180701T091104.460838-20180702T202959.363422.nc",
+   "sha256": "096a817ab39587915cdbff9165be1f5efd5e7e2e95fa79f2f63fb55e67f4ab4e",
+   "bytes": 37620039,
+   "used_by": [
+    "2018/salinity"
+   ],
+   "run_keys": [
+    "2018"
+   ],
+   "site": "RS03AXPS",
+   "ref_des": "RS03AXPS-SF03A-2A-CTDPFA302",
+   "instrument": "CTDPFA",
+   "stream": "RS03AXPS-SF03A-2A-CTDPFA302-streamed-ctdpf_sbe43_sample",
+   "store": "RS03AXPS-SF03A-2A-CTDPFA302-streamed-ctdpf_sbe43_sample",
+   "store_note": null,
+   "deployment": 4,
+   "deployments_in_file": [
+    4
+   ],
+   "t_first": 3739425064.4608383,
+   "t_last": 3739552199.363422,
+   "first": "2018-07-01T09:11:04.460",
+   "last": "2018-07-02T20:29:59.363",
+   "year": 2018,
+   "n_samples": 127133,
+   "variables": {
+    "sea_water_practical_salinity": {
+     "n": 127133,
+     "min": 31.860599620652255,
+     "max": 33.927999617793425,
+     "mean": 33.46261383017849
+    },
+    "sea_water_temperature": {
+     "n": 127133,
+     "min": 7.438170827456929,
+     "max": 14.681053299203086,
+     "mean": 8.503664590962014
+    },
+    "sea_water_pressure": {
+     "n": 127133,
+     "min": 3.942847737782868,
+     "max": 191.7059066309184,
+     "mean": 144.87542522164983
+    },
+    "corrected_dissolved_oxygen": {
+     "n": 127133,
+     "min": 151.3359893101473,
+     "max": 280.9213052151314,
+     "mean": 192.20258159114272
     }
    }
   },

@@ -9,9 +9,9 @@ import pandas as pd
 
 from . import nitrate as no3
 from . import ooi_qc
-from .pipeline import PROJECT_ROOT, MissingInputError, Run, cruise_meta, deployment_at, qartod_note
+from .pipeline import PROJECT_ROOT, MissingInputError, Run, cruise_meta, data_role, deployment_at, qartod_note
 
-NITRATE_REQUIRED = ("nutnr_nc", "discrete_summary_csv")
+NITRATE_REQUIRED = ("discrete_summary_csv",)            # and one data role
 
 
 def _variant(vid: str, role: str, match_by: str, pid: int, d: pd.DataFrame, prof: pd.DataFrame, bottles: pd.DataFrame, par: dict,
@@ -50,7 +50,8 @@ def _variant(vid: str, role: str, match_by: str, pid: int, d: pd.DataFrame, prof
 def run_year_nitrate(year: int, config_path: str | Path, out_root: str | Path, root: Path = PROJECT_ROOT, site: str | None = None) -> dict:
     run = Run("nitrate", year, config_path, out_root, root, site)
     ycfg, par, cast, refdes = run.ycfg, run.cfg["nitrate"], run.cast, run.refdes
-    P = run.load({k: v for k, v in ycfg["inputs"].items() if k == "discrete_summary_csv"} | run.own["inputs"], NITRATE_REQUIRED)
+    role = data_role(run.own["inputs"], "nitrate")
+    P = run.load({k: v for k, v in ycfg["inputs"].items() if k == "discrete_summary_csv"} | run.own["inputs"], (role, *NITRATE_REQUIRED))
 
     bottles = no3.read_discrete_nitrate(P("discrete_summary_csv"), cast)
     cast_start, cast_end = bottles["time_utc"].min(), bottles["time_utc"].max()
@@ -63,7 +64,10 @@ def run_year_nitrate(year: int, config_path: str | Path, out_root: str | Path, r
         run.flag("warning", "nitrate_flag_missing", f"{n} discrete nitrate value(s) of cast {cast} have no nutrient flag in the discrete summary; they are used as unflagged.")
 
     q = run.par["qartod"]
-    d, n_qartod = ooi_qc.drop_qartod_fail(no3.read_nutnr_nc(P("nutnr_nc"), q["nitrate"], q["fail"]))
+    d, n_qartod = ooi_qc.drop_qartod_fail(no3.read_nutnr_nc(P(role), q["nitrate"], q["fail"]))
+    if role == "nitrate_zarr":
+        run.flag("info", "nitrate_from_zarr", "Sensor nitrate and its merged CTD values are those of the public Zarr store the package applies to, over the window of the "
+                 "OOINet SUNA file; depth is computed from the merged pressure and the store's latitude.")
     if n_qartod:
         run.flags.append(qartod_note(n_qartod, "SUNA", q, "nitrate"))
     if d.attrs.get("units") != "umol L-1":
@@ -125,7 +129,7 @@ def run_year_nitrate(year: int, config_path: str | Path, out_root: str | Path, r
     rid = {"record_id": run.id["record_id"]}
     return run.write(
         "RCA SUNA nitrate validation", "salinity_corrected_nitrate", rows,
-        {"calibration_table": pd.DataFrame(rows).assign(**run.id, **{f"{r}_sha256": run.sha(r) for r in NITRATE_REQUIRED}),
+        {"calibration_table": pd.DataFrame(rows).assign(**run.id, **{f"{r}_sha256": run.sha(r) for r in (role, *NITRATE_REQUIRED)}),
          "bottle_matchups": pd.concat(mats, ignore_index=True).assign(**rid), "sensor_profiles": pd.concat(bins, ignore_index=True).assign(**rid),
          "sensor_samples": d.drop(columns=ooi_qc.EXCLUDED).assign(**rid), "profiles": prof.reset_index(), "bottles": bottles},
         at["primary"], {"variant": primary["variant_id"], "offset_um": primary.get("offset_um"), "time_cast_utc": cast_time},

@@ -51,13 +51,15 @@ window_upcasts = 5
 min_pressure_dbar = 2.0
 heave_tolerance_dbar = 0.5
 
+# Sensor data of every run is read from the public Zarr stores the package applies to: the window of each configured OOINet file, pulled by
+# scripts/get_raw.py (oxygen is corrected_dissolved_oxygen of the profiler CTD stream, where OOI merges the DOFSTA). "ooinet" reads the files themselves.
+[parameters.profiler_data]
+source = "zarr"
+zarr_dir = "data/raw/zarr"
+
 # DOFSTA oxygen gain: Winkler -> shipboard SBE43 -> DOFSTA (reference notebook DOFSTA_gain.ipynb)
 [parameters.oxygen]
 correction_kind = "multiplicative"  # corrected = raw * gain, gain = median(reference / sensor)
-# profiler oxygen is read from the public Zarr store the package applies to: the window of each configured OOINet DOFSTA file,
-# pulled by scripts/get_raw.py (corrected_dissolved_oxygen of the profiler CTD stream, where OOI merges the DOFSTA). "ooinet" reads the files themselves.
-source = "zarr"
-zarr_dir = "data/raw/zarr"
 winkler_bad_flags = [3.0, 4.0]      # the workbook's bottle quality flag: 3 or 4 = bad
 
 # Shipboard SBE43 oxygen before the CTD pump ran (rca_sal.oxygen.drop_startup): oxygen up to settle_s after the last rise of at least

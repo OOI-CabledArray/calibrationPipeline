@@ -103,10 +103,10 @@ def main(argv=None) -> int:
               f"({prof['start'].min():%Y-%m-%d %H:%M} to {prof['end'].max():%Y-%m-%d %H:%M}, {(prof['start'].min() - cast).total_seconds() / 3600:.1f} h after the cast); "
               f"requesting {stamp(t0)} to {stamp(t1)}")
     elif a.match_profiler:
-        if "profiler_nc" not in y["inputs"]:
+        if not (nc := y.get("replaced_ooinet_files") or y["inputs"].get("profiler_nc")):
             print(f"{a.year}: no profiler_nc configured to match", file=sys.stderr)
             return 2
-        paths = input_path(y["inputs"], ROOT)("profiler_nc")
+        paths = input_path({"profiler_nc": nc}, ROOT)("profiler_nc")
         paths = paths if isinstance(paths, list) else [paths]
         t = read_profiler(paths)["time"]
         t0, t1 = t.min().floor("s"), t.max().ceil("s")

@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT))
 from rca_sal import zarr_raw as Z  # noqa: E402
 
 USAGE = """Pulls the raw sensor data each run used from the public OOI Zarr stores into data/raw/zarr/,
-one NetCDF per file the run read, and compares each window with outputs/raw_index.json
+one NetCDF per OOINet file a run names, and compares each window with outputs/raw_index.json
 (sample count and minimum, maximum and mean of every variable). Results go to data/raw/zarr/checks.json,
 which the viewer's "Raw data from OOI" page reads.
 

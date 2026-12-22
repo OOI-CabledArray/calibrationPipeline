@@ -50,7 +50,7 @@ def recorded_file(content_url: str) -> Path | None:
 
 
 def path25(role):
-    return resolve_spec(Y25["inputs"][role])
+    return resolve_spec(Y25["replaced_ooinet_files"] if role == "profiler_nc" else Y25["inputs"][role])
 
 
 def need(*roles):

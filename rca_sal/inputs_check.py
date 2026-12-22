@@ -6,7 +6,7 @@ from pathlib import Path
 from . import discrete, github_data, seabird
 from . import oxygen as ox
 from .pipeline import (OXYGEN_BOTTLE_ROLES, OXYGEN_REQUIRED, PROJECT_ROOT, SALINITY_REQUIRED, _resolve, load_config, salinity_bottle_roles,
-                       site_year)
+                       data_role, site_year)
 
 
 def check_year_inputs(year: int, config_path: str | Path, root: Path = PROJECT_ROOT, oxygen: bool = False, site: str | None = None) -> dict:
@@ -16,7 +16,7 @@ def check_year_inputs(year: int, config_path: str | Path, root: Path = PROJECT_R
     inputs = dict(ycfg.get("inputs", {}))
     if oxygen:
         inputs |= ocfg.get("inputs", {})
-    roles = (OXYGEN_REQUIRED + tuple(r for r in OXYGEN_BOTTLE_ROLES if r in inputs)) if oxygen else SALINITY_REQUIRED + salinity_bottle_roles(inputs)
+    roles = (OXYGEN_REQUIRED + tuple(r for r in OXYGEN_BOTTLE_ROLES if r in inputs)) if oxygen else (data_role(inputs, "salinity"), *SALINITY_REQUIRED, *salinity_bottle_roles(inputs))
     if oxygen and not any(r in inputs for r in OXYGEN_BOTTLE_ROLES):
         roles += (OXYGEN_BOTTLE_ROLES[0],)
     cast = (ocfg.get("cast") if oxygen else None) or ycfg.get("cast")

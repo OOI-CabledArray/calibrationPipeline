@@ -24,11 +24,10 @@ def test_default_site_is_the_year_entry_itself(cfg):
 
 def test_other_site_takes_shared_workbooks_but_its_own_cast_and_files(cfg):
     base, y = cfg["years"]["2025"], site_year(cfg, 2025, "RS01SBPS")
-    assert "profiler_nc" not in base["sites"]["RS01SBPS"].get("inputs", {}) or base["inputs"]["profiler_nc"] != y["inputs"]["profiler_nc"]
     assert y["site"] == "RS01SBPS" and y["cast"] != base["cast"] and y["cruise"] == base["cruise"]
     assert y["inputs"]["cast_log_xlsm"] == base["inputs"]["cast_log_xlsm"] and y["inputs"]["autosal_xlsx"] == base["inputs"]["autosal_xlsx"]
     assert y["inputs"]["reference_cnv"].endswith(f"{y['cast']}.cnv") and y["inputs"]["reference_cnv"] != base["inputs"]["reference_cnv"]
-    assert y["inputs"].get("profiler_nc") != base["inputs"]["profiler_nc"]   # default site's profiler never inherited
+    assert y["inputs"].get("salinity_zarr") != base["inputs"]["salinity_zarr"]   # default site's profiler never inherited
     assert y["profiler_reference_designator"] == cfg["sites"]["RS01SBPS"]["profiler_reference_designator"]
 
 
@@ -56,7 +55,7 @@ def test_every_configured_site_year_names_a_cast_and_an_index(cfg):
 
 def test_site_without_profiler_file_is_reported_missing_and_writes_nothing(tmp_path, cfg):
     c = load_config(CFG)
-    del c["years"]["2025"]["sites"]["RS01SBPS"]["inputs"]["profiler_nc"]
+    del c["years"]["2025"]["sites"]["RS01SBPS"]["inputs"]["salinity_zarr"]
     (tmp_path / "c.json").write_text(json.dumps(c), encoding="utf8")
     with pytest.raises(MissingInputError) as e:
         run_year(2025, tmp_path / "c.json", tmp_path, site="RS01SBPS")

@@ -49,8 +49,9 @@ def _complete(cfg: dict) -> dict:
                 if cnv := inp.get("reference_cnv"):
                     index = "github[profile_indices]:" + cfg["profile_index"]["file"].format(site=site, year=year)
                     inp = {**inp, "reference_btl": cnv.removesuffix(".cnv") + ".btl", "profile_index_csv": index, **inp}
-                if (nc := inp.get({"salinity": "profiler_nc", "oxygen": "dofsta_nc", "nitrate": "nutnr_nc"}[var])) and var == "oxygen":
-                    inp = oxygen_source(inp, nc, cfg["parameters"]["oxygen"])
+                zarr_role, nc_role = DATA_ROLES[var]
+                if nc := inp.get(nc_role):
+                    inp = zarr_source(inp, var, cfg["parameters"]["profiler_data"])
                 if nc:
                     files = nc if isinstance(nc, list) else [nc]
                     folders = list(dict.fromkeys(f.rsplit("/", 1)[0] for f in files))
@@ -61,8 +62,8 @@ def _complete(cfg: dict) -> dict:
                         t["ooinet_more_request_dirs"] = folders[1:]
                     inp = {**inp, "ooinet_status": f"{folders[0]}/status.json", "ooinet_annotations": notes if folders[1:] else notes[0],
                            "ooinet_provenance": f"{folders[0]}/{name}_aggregate_provenance.json", **inp}
-                    if "oxygen_zarr" in inp:
-                        t["replaced_ooinet_files"] = inp.pop("dofsta_nc")
+                    if zarr_role in inp:
+                        t["replaced_ooinet_files"] = inp.pop(nc_role)
                 t["inputs"] = inp
                 if "variants" in t:
                     t["variants"] = [common[var] | {k: x for by in ("select", "match", "bottles") for k, x in common.get(v.get(by), {}).items()} | v
@@ -70,15 +71,26 @@ def _complete(cfg: dict) -> dict:
     return cfg
 
 
-def oxygen_source(inp: dict, nc, par: dict) -> dict:
+# zarr window role, then ooinet file role
+DATA_ROLES = {"salinity": ("salinity_zarr", "profiler_nc"), "oxygen": ("oxygen_zarr", "dofsta_nc"), "nitrate": ("nitrate_zarr", "nutnr_nc")}
+
+
+def data_role(inputs: dict, var: str) -> str:
+    """configured sensor data role of variable."""
+    return next((r for r in DATA_ROLES[var] if r in inputs), DATA_ROLES[var][-1])
+
+
+def zarr_source(inp: dict, var: str, par: dict) -> dict:
     """zarr windows in place of ooinet files."""
-    if par.get("source", "ooinet") == "ooinet" or "oxygen_zarr" in inp:
+    zarr_role, nc_role = DATA_ROLES[var]
+    if par.get("source", "ooinet") == "ooinet" or zarr_role in inp:
         return inp
-    files = nc if isinstance(nc, list) else [nc]
+    nc = inp[nc_role]
     # same layout as rca_sal.zarr_raw.out_path
-    names = [f.rsplit("/", 1)[1] for f in files]
-    zarr = [f"{par['zarr_dir']}/{re.match(r'deployment\d+_([A-Z0-9]{8})-', n)[1]}/DOFSTA/{n}" for n in names]
-    return {**inp, "oxygen_zarr": zarr if isinstance(nc, list) else zarr[0]}
+    names = [f.rsplit("/", 1)[1] for f in (nc if isinstance(nc, list) else [nc])]
+    parts = [re.match(r"deployment\d+_([A-Z0-9]{8})-\w+-\w+-([A-Z]+)\d+-", n) for n in names]
+    zarr = [f"{par['zarr_dir']}/{m[1]}/{m[2]}/{n}" for m, n in zip(parts, names)]
+    return {**inp, zarr_role: zarr if isinstance(nc, list) else zarr[0]}
 
 
 def qartod_note(n_qartod: int, what: str, q: dict, var: str) -> dict:
@@ -121,9 +133,7 @@ def ctd_cast_times(hdr: dict, btl: pd.DataFrame) -> dict:
             "definition": "cast_time = midpoint of NMEA cast start (.cnv header) and the last bottle closure (.btl)"}
 
 
-SALINITY_REQUIRED = ("profiler_nc", "reference_cnv", "reference_btl")
-OXYGEN_REQUIRED = ("reference_cnv", "reference_btl")            # and dofsta_nc or oxygen_zarr
-OXYGEN_DATA_ROLES = ("oxygen_zarr", "dofsta_nc")
+SALINITY_REQUIRED = OXYGEN_REQUIRED = ("reference_cnv", "reference_btl")            # and one data role
 OXYGEN_BOTTLE_ROLES = ("discrete_summary_csv", "winkler_xls")    # discrete summary or lab workbook
 SALINITY_BOTTLE_SOURCES = (("autosal_xlsx", "cast_log_xlsm"), ("discrete_summary_csv",))    # lab workbooks or discrete summary
 
@@ -216,7 +226,7 @@ def fingerprint_inputs(inputs: dict, root: Path, infos: dict) -> dict[str, list[
 
 
 # ----------------------------------------------------------------------------------------------
-def compare_nc_csv(nc: pd.DataFrame, csv: pd.DataFrame) -> dict:
+def compare_nc_csv(nc: pd.DataFrame, csv: pd.DataFrame, computed=()) -> dict:
     """nc and csv values agree."""
     pad = pd.Timedelta(seconds=1)                     # csv times rounded to seconds
     nc = nc[(nc["time"] >= csv["time"].min() - pad) & (nc["time"] <= csv["time"].max() + pad)].reset_index(drop=True)
@@ -225,7 +235,7 @@ def compare_nc_csv(nc: pd.DataFrame, csv: pd.DataFrame) -> dict:
         out["identical_within_tolerance"] = False
         return out
     out["max_abs_time_diff_s"] = float((nc["time"] - csv["time"]).abs().dt.total_seconds().max())
-    cols = ["depth_m", "pressure_dbar", "temperature_c", "conductivity_sm", "salinity_psu"]
+    cols = [c for c in ("depth_m", "pressure_dbar", "temperature_c", "conductivity_sm", "salinity_psu") if c not in computed]
     out["max_abs_diff"] = {c: float(np.nanmax(np.abs(nc[c].to_numpy(float) - csv[c].to_numpy(float)))) for c in cols}
     out["n_nan_mismatch"] = int(sum((nc[c].isna() != csv[c].isna()).sum() for c in cols))
     scale = max(float(np.nanmax(np.abs(nc[c].to_numpy(float)))) for c in cols)
@@ -626,14 +636,19 @@ def run_year(year: int, config_path: str | Path, out_root: str | Path, root: Pat
     run = Run("salinity", year, config_path, out_root, root, site)
     par, kind, inputs = run.par, run.kind, run.ycfg["inputs"]
     bottle_roles, spec = salinity_bottle_roles(inputs), par["temperature_match"]["salinity"]
-    P = run.load(inputs, SALINITY_REQUIRED + bottle_roles)
+    role = data_role(inputs, "salinity")
+    P = run.load(inputs, (role, *SALINITY_REQUIRED, *bottle_roles))
 
     # --- profiler ---
     q = par["qartod"]
-    prof = profiler.read_profiler(P("profiler_nc"), q["salinity"], q["fail"])
+    prof = profiler.read_profiler(P(role), q["salinity"], q["fail"])
+    if role == "salinity_zarr":
+        run.flag("info", "salinity_from_zarr", "Profiler salinity, temperature and pressure are those of the public Zarr store the package applies to, over the "
+                 "window of the OOINet CTDPFA file; depth is computed from pressure and the store's latitude, conductivity from salinity by the inverse of PSS-78.")
     csv_check = {"status": "not provided", "identical_within_tolerance": None}
     if "profiler_csv" in inputs:
-        csv_check = compare_nc_csv(prof.drop(columns=ooi_qc.QARTOD_FAIL), profiler.read_profiler(P("profiler_csv")))
+        csv_check = compare_nc_csv(prof.drop(columns=ooi_qc.QARTOD_FAIL), profiler.read_profiler(P("profiler_csv")),
+                                   ("depth_m", "conductivity_sm") if role == "salinity_zarr" else ())
     prof, n_qartod = ooi_qc.drop_qartod_fail(prof)
     if n_qartod:
         run.flags.append(qartod_note(n_qartod, "profiler CTD", q, "salinity"))
@@ -715,7 +730,7 @@ def run_year(year: int, config_path: str | Path, out_root: str | Path, root: Pat
         if isinstance(v, dict):
             run.flag("info", "ooinet_empty_window", f"OOINet sub-request {k} returned {v.get('code')}: {v.get('message')}")
 
-    cols, primary = run.stamp("profiler_nc", "reference_cnv"), next(r for r in rows if r["role"] == "primary")
+    cols, primary = run.stamp(role, "reference_cnv"), next(r for r in rows if r["role"] == "primary")
     return run.write(
         "RCA CTDPFA salinity calibration", "sea_water_practical_salinity", rows,
         {"calibration_table": pd.DataFrame(rows).assign(**cols), "binned_profiles": profiles.assign(**cols), "bottle_check": btab.assign(**run.id),

@@ -4,20 +4,20 @@
     "prov": "http://www.w3.org/ns/prov#",
     "rca": "urn:rca-salinity:term/"
   },
-  "@id": "urn:uuid:d4dc12ac-a73d-533c-abf5-56c517ee83f1",
+  "@id": "urn:uuid:f73baa32-2216-5154-9379-69cdbb280d3d",
   "@type": [
     "Dataset",
     "prov:Entity"
   ],
   "name": "RCA CTDPFA salinity calibration, Cabled-15 AT50-29 (2024)",
-  "dateCreated": "2026-12-19T03:13:58+00:00",
+  "dateCreated": "2026-12-22T21:15:22+00:00",
   "variableMeasured": "sea_water_practical_salinity",
   "rca:correctionKind": "additive",
   "rca:site": "RS01SBPS",
   "prov:wasGeneratedBy": {
     "@type": "prov:Activity",
-    "prov:startedAtTime": "2026-12-19T03:13:55+00:00",
-    "prov:endedAtTime": "2026-12-19T03:13:58+00:00",
+    "prov:startedAtTime": "2026-12-22T21:15:19+00:00",
+    "prov:endedAtTime": "2026-12-22T21:15:22+00:00",
     "prov:wasAssociatedWith": {
       "@type": [
         "SoftwareApplication",
@@ -57,7 +57,7 @@
         },
         {
           "path": "rca_sal/deployments.py",
-          "sha256": "ee0ad6e34c8878510bd5821029c5235dfde1bbfbc7996ab5fc123bf86cc541de",
+          "sha256": "c8824a0186b2278a6a44c12f44130a9e2a941ddeaeea0822520a1651435a7746",
           "role": "code"
         },
         {
@@ -77,7 +77,7 @@
         },
         {
           "path": "rca_sal/inputs_check.py",
-          "sha256": "64ab28eeac2049c3f2c517c872966e7debfd95b32a7d9392daac614a711e53ce",
+          "sha256": "5e1be491f5fe6c795cab1493b222b6d9ba09f531d2c6fc23016ab31beaee67fc",
           "role": "code"
         },
         {
@@ -122,17 +122,17 @@
         },
         {
           "path": "rca_sal/pipeline.py",
-          "sha256": "4a3a16b15f0d6b060a5dfb337bfe0a94332881a1d6dfc2b52d55195328ebaa3d",
+          "sha256": "768c1e1d56755f4cc26577453adbb6e238cc0caddce7f500e03e27f279e5ae0c",
           "role": "code"
         },
         {
           "path": "rca_sal/pipeline_no3.py",
-          "sha256": "3a5b708dc31fa24690af09a1b3d82f4c2debc3c977850c30aa5a65442e28ddf9",
+          "sha256": "801c2528815ecba092dbae8bb33fc3bfbef4604605fe2f391e860321978cb1e8",
           "role": "code"
         },
         {
           "path": "rca_sal/pipeline_o2.py",
-          "sha256": "aa6cf1c216e40a0fb24a4ac8b3a8c145d03780b4db0136b04ff71d1b53cd1d15",
+          "sha256": "f7fcc526f4023af1ea4d5759cae01c805a8912db50698ce3f4657f90addf223f",
           "role": "code"
         },
         {
@@ -142,7 +142,7 @@
         },
         {
           "path": "rca_sal/profiler.py",
-          "sha256": "05f8c987f9fce6324cc04d8e100c22ac03816178697ba286258747b11470a4e7",
+          "sha256": "3e40b414e7484a1e337c31a097e56b9369f378acf4fe222490f0f228f455dab4",
           "role": "code"
         },
         {
@@ -182,7 +182,7 @@
         },
         {
           "path": "config/cruises.toml",
-          "sha256": "edc9578aeb3652cbcc7684c590edd5f160917fa42c7958e5ea0495b37bd24933",
+          "sha256": "96aae8bdc169c86606b9a1547d27cd70a42cffde48e993a384d6e5feb920c30b",
           "role": "config"
         },
         {
@@ -192,7 +192,7 @@
         }
       ],
       "rca:codeVersion": {
-        "git_commit": "3f85ca1e16a39ed03a2581dfb27e4bed40d95aea",
+        "git_commit": "30a30e701c2cbb095b4677dc9c813468a6cdc584",
         "uncommitted_changes_in_code_or_config": false
       },
       "rca:runtime": {
@@ -247,19 +247,6 @@
           "MediaObject",
           "prov:Entity"
         ],
-        "name": "deployment0012_RS01SBPS-SF01A-2A-CTDPFA102-streamed-ctdpf_sbe43_sample_20240812T202300.136997-20240816T045559.179610.nc",
-        "contentUrl": "data/raw/ooinet/20261026T215749680Z/deployment0012_RS01SBPS-SF01A-2A-CTDPFA102-streamed-ctdpf_sbe43_sample_20240812T202300.136997-20240816T045559.179610.nc",
-        "sha256": "4b2a9af85e309fc96b267777acf0c1be49882a2b089b5f443cd9fb067bc13ce7",
-        "contentSize": 74938248,
-        "dateModified": "2026-10-26T21:59:34+00:00",
-        "rca:role": "profiler_nc",
-        "description": null
-      },
-      {
-        "@type": [
-          "MediaObject",
-          "prov:Entity"
-        ],
         "name": "AT50-29_CTD-002.cnv",
         "contentUrl": "https://raw.githubusercontent.com/OOI-CabledArray/discreteSummaries/534acc5458f8a7d02ad324a3c8f8d89eea806cb4/CruiseData/Cabled-15_AT50-29_2024-08-08/CTD%20Data/AT50-29_CTD-002.cnv",
         "sha256": "02fb4c930615732404970b82e18d9f3eae77ed6b918d426c321d2e8477ec2284",
@@ -293,6 +280,19 @@
         "dateModified": "2026-10-28T18:33:54+00:00",
         "rca:role": "profile_index_csv",
         "description": "github[profile_indices]:RS01SBPS_profiles_2024.csv @ OOI-CabledArray/profileIndices commit 3999352e3be8f0df81891d6c5886b642cc7ddeb5 (git blob 537ec9b693e939267ce40ccba414f0de11e7b391)"
+      },
+      {
+        "@type": [
+          "MediaObject",
+          "prov:Entity"
+        ],
+        "name": "deployment0012_RS01SBPS-SF01A-2A-CTDPFA102-streamed-ctdpf_sbe43_sample_20240812T202300.136997-20240816T045559.179610.nc",
+        "contentUrl": "data/raw/zarr/RS01SBPS/CTDPFA/deployment0012_RS01SBPS-SF01A-2A-CTDPFA102-streamed-ctdpf_sbe43_sample_20240812T202300.136997-20240816T045559.179610.nc",
+        "sha256": "9b0c997a1f4f4a5ed20bd118aaaa418ec3079fc26ebc20ce63a9caa7bf451e92",
+        "contentSize": 7398858,
+        "dateModified": "2026-12-22T20:56:10+00:00",
+        "rca:role": "salinity_zarr",
+        "description": null
       },
       {
         "@type": [
@@ -422,10 +422,10 @@
       "end": "2024-08-13T18:08:15.561202176+00:00",
       "mid_time": "2024-08-13T17:44:51.500152576+00:00",
       "mean_time": "2024-08-13T17:44:51.507665152+00:00",
-      "depth_min": 55.370878483778526,
-      "depth_max": 185.45300676492576,
+      "depth_min": 55.37080674449808,
+      "depth_max": 185.45282038284645,
       "n": 2809,
-      "mean_speed_ms": -0.0463232219136748,
+      "mean_speed_ms": -0.04632318109289402,
       "sound": true
     },
     {
@@ -434,10 +434,10 @@
       "end": "2024-08-13T19:18:48.688111104+00:00",
       "mid_time": "2024-08-13T18:55:25.646639872+00:00",
       "mean_time": "2024-08-13T18:55:25.650043136+00:00",
-      "depth_min": 55.2539425003287,
-      "depth_max": 184.971093738165,
+      "depth_min": 55.253870897027745,
+      "depth_max": 184.97090765627703,
       "n": 2807,
-      "mean_speed_ms": -0.046215481857894807,
+      "mean_speed_ms": -0.04621544107111353,
       "sound": true
     },
     {
@@ -446,10 +446,10 @@
       "end": "2024-08-13T20:29:24.859482624+00:00",
       "mid_time": "2024-08-13T20:05:59.302209024+00:00",
       "mean_time": "2024-08-13T20:05:59.289549056+00:00",
-      "depth_min": 55.42547742710639,
-      "depth_max": 184.9653775978915,
+      "depth_min": 55.4254056243572,
+      "depth_max": 184.9651915195693,
       "n": 2812,
-      "mean_speed_ms": -0.04607442812549686,
+      "mean_speed_ms": -0.04607438748075145,
       "sound": true
     },
     {
@@ -458,10 +458,10 @@
       "end": "2024-08-13T21:39:51.992909312+00:00",
       "mid_time": "2024-08-13T21:16:28.457559040+00:00",
       "mean_time": "2024-08-13T21:16:28.461550336+00:00",
-      "depth_min": 55.79484928154874,
-      "depth_max": 185.21427752473812,
+      "depth_min": 55.794777049786596,
+      "depth_max": 185.21409129126118,
       "n": 2808,
-      "mean_speed_ms": -0.04609888590739207,
+      "mean_speed_ms": -0.04609884530355536,
       "sound": true
     },
     {
@@ -470,10 +470,10 @@
       "end": "2024-08-13T22:50:21.044080128+00:00",
       "mid_time": "2024-08-13T22:26:58.524770560+00:00",
       "mean_time": "2024-08-13T22:26:58.520099328+00:00",
-      "depth_min": 56.13540913184674,
-      "depth_max": 185.66858191842374,
+      "depth_min": 56.13533650509899,
+      "depth_max": 185.66839540233354,
       "n": 2806,
-      "mean_speed_ms": -0.0461684551816637,
+      "mean_speed_ms": -0.04616841458944231,
       "sound": true
     },
     {
@@ -482,10 +482,10 @@
       "end": "2024-08-15T21:50:00.592137216+00:00",
       "mid_time": "2024-08-15T21:16:32.544738560+00:00",
       "mean_time": "2024-08-15T21:16:32.551810304+00:00",
-      "depth_min": 5.358409308991636,
-      "depth_max": 186.66544945046746,
+      "depth_min": 5.358401705389712,
+      "depth_max": 186.66526231688283,
       "n": 4017,
-      "mean_speed_ms": -0.04497835702178471,
+      "mean_speed_ms": -0.04497831255660093,
       "sound": true
     },
     {
@@ -494,10 +494,10 @@
       "end": "2024-08-16T01:35:21.872766464+00:00",
       "mid_time": "2024-08-16T01:01:43.319624704+00:00",
       "mean_time": "2024-08-16T01:01:43.321184768+00:00",
-      "depth_min": 6.023874804933116,
-      "depth_max": 187.0184691225326,
+      "depth_min": 6.0238662671787395,
+      "depth_max": 187.01828177114254,
       "n": 4038,
-      "mean_speed_ms": -0.044791042079397596,
+      "mean_speed_ms": -0.0447909978588032,
       "sound": true
     },
     {
@@ -506,10 +506,10 @@
       "end": "2024-08-16T03:50:32.106088448+00:00",
       "mid_time": "2024-08-16T03:16:48.026450176+00:00",
       "mean_time": "2024-08-16T03:16:48.037471488+00:00",
-      "depth_min": 5.86386559491536,
-      "depth_max": 187.85523176284332,
+      "depth_min": 5.8638572815710965,
+      "depth_max": 187.85504389699764,
       "n": 4049,
-      "mean_speed_ms": -0.04491239165659206,
+      "mean_speed_ms": -0.0449123473644893,
       "sound": true
     }
   ],
@@ -645,10 +645,12 @@
         "min_pressure_dbar": 2.0,
         "heave_tolerance_dbar": 0.5
       },
+      "profiler_data": {
+        "source": "zarr",
+        "zarr_dir": "data/raw/zarr"
+      },
       "oxygen": {
         "correction_kind": "multiplicative",
-        "source": "zarr",
-        "zarr_dir": "data/raw/zarr",
         "winkler_bad_flags": [
           3.0,
           4.0
@@ -960,16 +962,16 @@
       "reference_depth_col": "prDM",
       "reference_sal_col": "sal00",
       "n_profiler_samples": 131979,
-      "offset_psu": 0.1747776621982453,
+      "offset_psu": 0.17477766219825952,
       "iqr_psu": 0.2896596866040113,
-      "rmse_before_psu": 0.28104002230537517,
-      "rmse_after_offset_psu": 0.16861295042210026,
-      "an31_slope": 0.9935544042262607,
+      "rmse_before_psu": 0.28104044325831606,
+      "rmse_after_offset_psu": 0.1686125702338455,
+      "an31_slope": 0.9935543750164586,
       "an31_n_bins": 187,
-      "rmse_before_common_bins_psu": 0.2811101964396263,
-      "rmse_after_offset_common_bins_psu": 0.16919883623134127,
-      "rmse_after_slope_common_bins_psu": 0.16125126678472412,
-      "median_residual_after_slope_psu": -0.06687702032905918
+      "rmse_before_common_bins_psu": 0.28111062178852714,
+      "rmse_after_offset_common_bins_psu": 0.16919845330746053,
+      "rmse_after_slope_common_bins_psu": 0.1612505150126951,
+      "median_residual_after_slope_psu": -0.06687811544337308
     },
     {
       "variant_id": "upcasts_all_prDM",
@@ -999,16 +1001,16 @@
       "reference_depth_col": "prDM",
       "reference_sal_col": "sal00",
       "n_profiler_samples": 26146,
-      "offset_psu": 0.18057505384201278,
+      "offset_psu": 0.18059239746315114,
       "iqr_psu": 0.30974092423045363,
-      "rmse_before_psu": 0.2947605235802485,
-      "rmse_after_offset_psu": 0.17596900775804777,
-      "an31_slope": 0.9932108619210113,
+      "rmse_before_psu": 0.29476094721615664,
+      "rmse_after_offset_psu": 0.17596229656824497,
+      "an31_slope": 0.9932108344828331,
       "an31_n_bins": 183,
-      "rmse_before_common_bins_psu": 0.29487337672588626,
-      "rmse_after_offset_common_bins_psu": 0.17659533721664858,
-      "rmse_after_slope_common_bins_psu": 0.16626991026964416,
-      "median_residual_after_slope_psu": -0.06920828413607438
+      "rmse_before_common_bins_psu": 0.29487380482778713,
+      "rmse_after_offset_common_bins_psu": 0.1765886879740343,
+      "rmse_after_slope_common_bins_psu": 0.1662691541977241,
+      "median_residual_after_slope_psu": -0.06920927396752319
     },
     {
       "variant_id": "upcasts_all_depSM",
@@ -1038,16 +1040,16 @@
       "reference_depth_col": "depSM",
       "reference_sal_col": "sal00",
       "n_profiler_samples": 26146,
-      "offset_psu": 0.171043841965421,
-      "iqr_psu": 0.29916522480881724,
-      "rmse_before_psu": 0.2849804732062409,
-      "rmse_after_offset_psu": 0.17219671629832548,
-      "an31_slope": 0.9934494498945139,
+      "offset_psu": 0.17103851759903677,
+      "iqr_psu": 0.29916522480881014,
+      "rmse_before_psu": 0.28498083251054307,
+      "rmse_after_offset_psu": 0.1721983015757134,
+      "an31_slope": 0.9934494224729091,
       "an31_n_bins": 183,
-      "rmse_before_common_bins_psu": 0.28498985330315735,
-      "rmse_after_offset_common_bins_psu": 0.1727307118478514,
-      "rmse_after_slope_common_bins_psu": 0.1619590093320154,
-      "median_residual_after_slope_psu": -0.06808685576746853
+      "rmse_before_common_bins_psu": 0.28499021652232454,
+      "rmse_after_offset_common_bins_psu": 0.17273227141383676,
+      "rmse_after_slope_common_bins_psu": 0.16195815099874147,
+      "median_residual_after_slope_psu": -0.06808784517092192
     },
     {
       "variant_id": "index_first_upcasts_temperature",
@@ -1059,7 +1061,7 @@
       "upcast_ids": "18084;18085;18086;18087;18088;18089",
       "match_by": "temperature",
       "layer": "deep",
-      "upcast_sd": 0.0027612822214123636,
+      "upcast_sd": 0.002761282221410264,
       "reference_filter": "downcast",
       "kind": "additive",
       "n_annotation_excluded": 0,
@@ -1077,15 +1079,15 @@
       "reference_depth_col": "depSM",
       "reference_sal_col": "sal00",
       "n_profiler_samples": 18120,
-      "offset_psu": 0.009627676088143744,
-      "iqr_psu": 0.0061880518571086895,
-      "rmse_before_psu": 0.010285413906108196,
-      "rmse_after_offset_psu": 0.006722724197568671,
-      "an31_slope": 0.9998028219331964,
+      "offset_psu": 0.009627676088157955,
+      "iqr_psu": 0.006188051857101584,
+      "rmse_before_psu": 0.01028541390611266,
+      "rmse_after_offset_psu": 0.006722724197569933,
+      "an31_slope": 0.9998028219331961,
       "an31_n_bins": 47,
-      "rmse_before_common_bins_psu": 0.010285413906108196,
-      "rmse_after_offset_common_bins_psu": 0.006722724197568671,
-      "rmse_after_slope_common_bins_psu": 0.006552473721013912,
+      "rmse_before_common_bins_psu": 0.01028541390611266,
+      "rmse_after_offset_common_bins_psu": 0.006722724197569933,
+      "rmse_after_slope_common_bins_psu": 0.006552473721014319,
       "median_residual_after_slope_psu": 0.0021974366050514504
     },
     {
@@ -1098,7 +1100,7 @@
       "upcast_ids": "18084;18085;18086;18087;18088;18089",
       "match_by": "temperature",
       "layer": "deep",
-      "upcast_sd": 0.0026760233341387328,
+      "upcast_sd": 0.0026760233341387614,
       "reference_filter": "downcast",
       "kind": "additive",
       "n_annotation_excluded": 0,
@@ -1116,16 +1118,16 @@
       "reference_depth_col": "depSM",
       "reference_sal_col": "sal11",
       "n_profiler_samples": 18120,
-      "offset_psu": 0.010434696830373014,
+      "offset_psu": 0.010434696830387225,
       "iqr_psu": 0.006141305527865626,
-      "rmse_before_psu": 0.010878680818737036,
-      "rmse_after_offset_psu": 0.006609827290554888,
-      "an31_slope": 0.9997806813767148,
+      "rmse_before_psu": 0.010878680818742303,
+      "rmse_after_offset_psu": 0.006609827290557056,
+      "an31_slope": 0.9997806813767145,
       "an31_n_bins": 47,
-      "rmse_before_common_bins_psu": 0.010878680818737036,
-      "rmse_after_offset_common_bins_psu": 0.006609827290554888,
-      "rmse_after_slope_common_bins_psu": 0.006441822257655973,
-      "median_residual_after_slope_psu": 0.002066013058019678
+      "rmse_before_common_bins_psu": 0.010878680818742303,
+      "rmse_after_offset_common_bins_psu": 0.006609827290557056,
+      "rmse_after_slope_common_bins_psu": 0.006441822257658541,
+      "median_residual_after_slope_psu": 0.0020660130580125724
     },
     {
       "variant_id": "index_first_upcasts_deep_depSM",
@@ -1155,16 +1157,16 @@
       "reference_depth_col": "depSM",
       "reference_sal_col": "sal00",
       "n_profiler_samples": 18120,
-      "offset_psu": 0.059429228845772286,
-      "iqr_psu": 0.035043237991537524,
-      "rmse_before_psu": 0.06859584196362739,
-      "rmse_after_offset_psu": 0.022159068027126194,
-      "an31_slope": 0.9982622015003614,
+      "offset_psu": 0.05942922884577939,
+      "iqr_psu": 0.03504323799153042,
+      "rmse_before_psu": 0.06859584196363581,
+      "rmse_after_offset_psu": 0.022159068027126475,
+      "an31_slope": 0.9982622015003607,
       "an31_n_bins": 47,
-      "rmse_before_common_bins_psu": 0.06859584196362739,
-      "rmse_after_offset_common_bins_psu": 0.022159068027126194,
-      "rmse_after_slope_common_bins_psu": 0.021791871825931244,
-      "median_residual_after_slope_psu": -0.006022317082162942
+      "rmse_before_common_bins_psu": 0.06859584196363581,
+      "rmse_after_offset_common_bins_psu": 0.022159068027126475,
+      "rmse_after_slope_common_bins_psu": 0.021791871825930884,
+      "median_residual_after_slope_psu": -0.006022317082170048
     },
     {
       "variant_id": "nearest_upcast_temperature",
@@ -1194,16 +1196,16 @@
       "reference_depth_col": "depSM",
       "reference_sal_col": "sal00",
       "n_profiler_samples": 2809,
-      "offset_psu": 0.0023356606711075756,
-      "iqr_psu": 0.011885590541822921,
-      "rmse_before_psu": 0.009660894025199165,
-      "rmse_after_offset_psu": 0.010338126722232764,
-      "an31_slope": 1.000047062517346,
+      "offset_psu": 0.002335660671114681,
+      "iqr_psu": 0.011885590541826474,
+      "rmse_before_psu": 0.00966089402519942,
+      "rmse_after_offset_psu": 0.010338126722234456,
+      "an31_slope": 1.0000470625173459,
       "an31_n_bins": 43,
-      "rmse_before_common_bins_psu": 0.009660894025199165,
-      "rmse_after_offset_common_bins_psu": 0.010338126722232764,
-      "rmse_after_slope_common_bins_psu": 0.009505414805225525,
-      "median_residual_after_slope_psu": 0.004108975540233928
+      "rmse_before_common_bins_psu": 0.00966089402519942,
+      "rmse_after_offset_common_bins_psu": 0.010338126722234456,
+      "rmse_after_slope_common_bins_psu": 0.009505414805227813,
+      "median_residual_after_slope_psu": 0.004108975540255244
     },
     {
       "variant_id": "upcast_0_temperature",
@@ -1233,16 +1235,16 @@
       "reference_depth_col": "depSM",
       "reference_sal_col": "sal00",
       "n_profiler_samples": 2809,
-      "offset_psu": 0.0023356606711075756,
-      "iqr_psu": 0.011885590541822921,
-      "rmse_before_psu": 0.009660894025199165,
-      "rmse_after_offset_psu": 0.010338126722232764,
-      "an31_slope": 1.000047062517346,
+      "offset_psu": 0.002335660671114681,
+      "iqr_psu": 0.011885590541826474,
+      "rmse_before_psu": 0.00966089402519942,
+      "rmse_after_offset_psu": 0.010338126722234456,
+      "an31_slope": 1.0000470625173459,
       "an31_n_bins": 43,
-      "rmse_before_common_bins_psu": 0.009660894025199165,
-      "rmse_after_offset_common_bins_psu": 0.010338126722232764,
-      "rmse_after_slope_common_bins_psu": 0.009505414805225525,
-      "median_residual_after_slope_psu": 0.004108975540233928
+      "rmse_before_common_bins_psu": 0.00966089402519942,
+      "rmse_after_offset_common_bins_psu": 0.010338126722234456,
+      "rmse_after_slope_common_bins_psu": 0.009505414805227813,
+      "median_residual_after_slope_psu": 0.004108975540255244
     },
     {
       "variant_id": "upcast_1_temperature",
@@ -1272,15 +1274,15 @@
       "reference_depth_col": "depSM",
       "reference_sal_col": "sal00",
       "n_profiler_samples": 2807,
-      "offset_psu": 0.004910527670560327,
-      "iqr_psu": 0.012560944433019472,
-      "rmse_before_psu": 0.010987642076118067,
-      "rmse_after_offset_psu": 0.011184970998954906,
-      "an31_slope": 0.9999474449495891,
+      "offset_psu": 0.004910527670567433,
+      "iqr_psu": 0.012560944433005261,
+      "rmse_before_psu": 0.01098764207611962,
+      "rmse_after_offset_psu": 0.01118497099895614,
+      "an31_slope": 0.9999474449495886,
       "an31_n_bins": 41,
-      "rmse_before_common_bins_psu": 0.010987642076118067,
-      "rmse_after_offset_common_bins_psu": 0.011184970998954906,
-      "rmse_after_slope_common_bins_psu": 0.010801621197202715,
+      "rmse_before_common_bins_psu": 0.01098764207611962,
+      "rmse_after_offset_common_bins_psu": 0.01118497099895614,
+      "rmse_after_slope_common_bins_psu": 0.010801621197202306,
       "median_residual_after_slope_psu": 0.002930560632186996
     },
     {
@@ -1312,15 +1314,15 @@
       "reference_sal_col": "sal00",
       "n_profiler_samples": 2812,
       "offset_psu": 0.008838692897167988,
-      "iqr_psu": 0.01869562900470889,
-      "rmse_before_psu": 0.01308020896302898,
-      "rmse_after_offset_psu": 0.013428194131553401,
-      "an31_slope": 0.9998982702188542,
+      "iqr_psu": 0.018695629004715997,
+      "rmse_before_psu": 0.013080208963031597,
+      "rmse_after_offset_psu": 0.013428194131551822,
+      "an31_slope": 0.9998982702188538,
       "an31_n_bins": 44,
-      "rmse_before_common_bins_psu": 0.01308020896302898,
-      "rmse_after_offset_common_bins_psu": 0.013428194131553401,
-      "rmse_after_slope_common_bins_psu": 0.012483278395744497,
-      "median_residual_after_slope_psu": 0.00500561167966751
+      "rmse_before_common_bins_psu": 0.013080208963031597,
+      "rmse_after_offset_common_bins_psu": 0.013428194131551822,
+      "rmse_after_slope_common_bins_psu": 0.012483278395744821,
+      "median_residual_after_slope_psu": 0.005005611679656852
     },
     {
       "variant_id": "upcast_3_temperature",
@@ -1350,16 +1352,16 @@
       "reference_depth_col": "depSM",
       "reference_sal_col": "sal00",
       "n_profiler_samples": 2808,
-      "offset_psu": 0.010945177560756747,
-      "iqr_psu": 0.013861410893888149,
-      "rmse_before_psu": 0.013417130083647493,
-      "rmse_after_offset_psu": 0.013503071118648834,
-      "an31_slope": 0.9998595383910498,
+      "offset_psu": 0.010945177560770958,
+      "iqr_psu": 0.013861410893873938,
+      "rmse_before_psu": 0.01341713008364955,
+      "rmse_after_offset_psu": 0.013503071118652652,
+      "an31_slope": 0.9998595383910494,
       "an31_n_bins": 45,
-      "rmse_before_common_bins_psu": 0.013417130083647493,
-      "rmse_after_offset_common_bins_psu": 0.013503071118648834,
-      "rmse_after_slope_common_bins_psu": 0.01229326336073943,
-      "median_residual_after_slope_psu": 0.0056517724947369175
+      "rmse_before_common_bins_psu": 0.01341713008364955,
+      "rmse_after_offset_common_bins_psu": 0.013503071118652652,
+      "rmse_after_slope_common_bins_psu": 0.012293263360737224,
+      "median_residual_after_slope_psu": 0.005651772494751128
     },
     {
       "variant_id": "upcast_4_temperature",
@@ -1389,16 +1391,16 @@
       "reference_depth_col": "depSM",
       "reference_sal_col": "sal00",
       "n_profiler_samples": 2806,
-      "offset_psu": 0.007822051043927303,
-      "iqr_psu": 0.024808065181472827,
-      "rmse_before_psu": 0.013922624286886934,
-      "rmse_after_offset_psu": 0.014813352866344233,
-      "an31_slope": 0.9999415397440766,
+      "offset_psu": 0.007822051043930855,
+      "iqr_psu": 0.024808065181479932,
+      "rmse_before_psu": 0.013922624286888804,
+      "rmse_after_offset_psu": 0.014813352866344274,
+      "an31_slope": 0.9999415397440764,
       "an31_n_bins": 42,
-      "rmse_before_common_bins_psu": 0.013922624286886934,
-      "rmse_after_offset_common_bins_psu": 0.014813352866344233,
-      "rmse_after_slope_common_bins_psu": 0.01373395773963644,
-      "median_residual_after_slope_psu": 0.005620006326374494
+      "rmse_before_common_bins_psu": 0.013922624286888804,
+      "rmse_after_offset_common_bins_psu": 0.014813352866344274,
+      "rmse_after_slope_common_bins_psu": 0.0137339577396384,
+      "median_residual_after_slope_psu": 0.005620006326381599
     },
     {
       "variant_id": "upcast_5_temperature",
@@ -1428,16 +1430,16 @@
       "reference_depth_col": "depSM",
       "reference_sal_col": "sal00",
       "n_profiler_samples": 4017,
-      "offset_psu": 0.006197913442715475,
-      "iqr_psu": 0.01069340089888371,
-      "rmse_before_psu": 0.018597987537984015,
-      "rmse_after_offset_psu": 0.015495064489187424,
-      "an31_slope": 0.9996887689225284,
+      "offset_psu": 0.006197913442729686,
+      "iqr_psu": 0.010693400898892591,
+      "rmse_before_psu": 0.018597987537988105,
+      "rmse_after_offset_psu": 0.015495064489183067,
+      "an31_slope": 0.9996887689225281,
       "an31_n_bins": 46,
-      "rmse_before_common_bins_psu": 0.018597987537984015,
-      "rmse_after_offset_common_bins_psu": 0.015495064489187424,
-      "rmse_after_slope_common_bins_psu": 0.014517056486354362,
-      "median_residual_after_slope_psu": -0.00552963558465791
+      "rmse_before_common_bins_psu": 0.018597987537988105,
+      "rmse_after_offset_common_bins_psu": 0.015495064489183067,
+      "rmse_after_slope_common_bins_psu": 0.014517056486351888,
+      "median_residual_after_slope_psu": -0.005529635584647252
     },
     {
       "variant_id": "upcast_6_temperature",
@@ -1467,16 +1469,16 @@
       "reference_depth_col": "depSM",
       "reference_sal_col": "sal00",
       "n_profiler_samples": 4038,
-      "offset_psu": 0.0032479911814071727,
-      "iqr_psu": 0.02157475949969445,
-      "rmse_before_psu": 0.016293432032369208,
-      "rmse_after_offset_psu": 0.01499697653751786,
-      "an31_slope": 0.9997911456673849,
+      "offset_psu": 0.0032479911814213835,
+      "iqr_psu": 0.021574759499701557,
+      "rmse_before_psu": 0.016293432032371845,
+      "rmse_after_offset_psu": 0.014996976537516037,
+      "an31_slope": 0.9997911456673845,
       "an31_n_bins": 48,
-      "rmse_before_common_bins_psu": 0.016293432032369208,
-      "rmse_after_offset_common_bins_psu": 0.01499697653751786,
-      "rmse_after_slope_common_bins_psu": 0.014265037994285528,
-      "median_residual_after_slope_psu": -0.004615615235451287
+      "rmse_before_common_bins_psu": 0.016293432032371845,
+      "rmse_after_offset_common_bins_psu": 0.014996976537516037,
+      "rmse_after_slope_common_bins_psu": 0.014265037994284926,
+      "median_residual_after_slope_psu": -0.0046156152354441815
     },
     {
       "variant_id": "upcast_7_temperature",
@@ -1506,16 +1508,16 @@
       "reference_depth_col": "depSM",
       "reference_sal_col": "sal00",
       "n_profiler_samples": 4049,
-      "offset_psu": 0.020152521816299895,
-      "iqr_psu": 0.040861439538629085,
-      "rmse_before_psu": 0.03320795887011113,
-      "rmse_after_offset_psu": 0.023154111839570037,
-      "an31_slope": 0.9993585220233185,
+      "offset_psu": 0.020152521816303448,
+      "iqr_psu": 0.04086143953861843,
+      "rmse_before_psu": 0.03320795887011571,
+      "rmse_after_offset_psu": 0.023154111839571778,
+      "an31_slope": 0.9993585220233182,
       "an31_n_bins": 46,
-      "rmse_before_common_bins_psu": 0.03320795887011113,
-      "rmse_after_offset_common_bins_psu": 0.023154111839570037,
-      "rmse_after_slope_common_bins_psu": 0.022803064879107708,
-      "median_residual_after_slope_psu": -0.004020751773829545
+      "rmse_before_common_bins_psu": 0.03320795887011571,
+      "rmse_after_offset_common_bins_psu": 0.023154111839571778,
+      "rmse_after_slope_common_bins_psu": 0.02280306487910622,
+      "median_residual_after_slope_psu": -0.004020751773833098
     },
     {
       "variant_id": "index_first_upcasts_depSM",
@@ -1545,16 +1547,16 @@
       "reference_depth_col": "depSM",
       "reference_sal_col": "sal00",
       "n_profiler_samples": 18120,
-      "offset_psu": 0.17129144614265712,
-      "iqr_psu": 0.2243661599873139,
-      "rmse_before_psu": 0.25419260496814117,
-      "rmse_after_offset_psu": 0.1502565687760119,
-      "an31_slope": 0.9941728981317642,
+      "offset_psu": 0.17130144214090492,
+      "iqr_psu": 0.22436615998731924,
+      "rmse_before_psu": 0.25419260362845914,
+      "rmse_after_offset_psu": 0.15025298357118327,
+      "an31_slope": 0.9941728709773899,
       "an31_n_bins": 182,
-      "rmse_before_common_bins_psu": 0.25353482575851144,
-      "rmse_after_offset_common_bins_psu": 0.15039626269217735,
-      "rmse_after_slope_common_bins_psu": 0.1477768073984613,
-      "median_residual_after_slope_psu": -0.048636005963277995
+      "rmse_before_common_bins_psu": 0.25353482440059366,
+      "rmse_after_offset_common_bins_psu": 0.1503927414644295,
+      "rmse_after_slope_common_bins_psu": 0.14777546977367784,
+      "median_residual_after_slope_psu": -0.04863285500240977
     },
     {
       "variant_id": "index_first_upcasts_depSM_sal11",
@@ -1584,16 +1586,16 @@
       "reference_depth_col": "depSM",
       "reference_sal_col": "sal11",
       "n_profiler_samples": 18120,
-      "offset_psu": 0.17124426473450427,
+      "offset_psu": 0.17124426473450782,
       "iqr_psu": 0.22776198616202947,
-      "rmse_before_psu": 0.2536845998411974,
-      "rmse_after_offset_psu": 0.1494233643230598,
-      "an31_slope": 0.9941746701539059,
+      "rmse_before_psu": 0.25368457339672373,
+      "rmse_after_offset_psu": 0.14942219578993418,
+      "an31_slope": 0.9941746430185422,
       "an31_n_bins": 182,
-      "rmse_before_common_bins_psu": 0.2530202731740871,
-      "rmse_after_offset_common_bins_psu": 0.14955447126679475,
-      "rmse_after_slope_common_bins_psu": 0.14688953157792056,
-      "median_residual_after_slope_psu": -0.047254213651932275
+      "rmse_before_common_bins_psu": 0.2530202463688195,
+      "rmse_after_offset_common_bins_psu": 0.14955329092825498,
+      "rmse_after_slope_common_bins_psu": 0.14688814264252587,
+      "median_residual_after_slope_psu": -0.04725108084078755
     },
     {
       "variant_id": "first_upcasts_depSM",
@@ -1623,16 +1625,16 @@
       "reference_depth_col": "depSM",
       "reference_sal_col": "sal00",
       "n_profiler_samples": 18059,
-      "offset_psu": 0.17429190551136386,
-      "iqr_psu": 0.2591205197072597,
-      "rmse_before_psu": 0.272483179572515,
-      "rmse_after_offset_psu": 0.1624886059051779,
-      "an31_slope": 0.9937447888117653,
+      "offset_psu": 0.17429252341593227,
+      "iqr_psu": 0.259120519707265,
+      "rmse_before_psu": 0.2724836739442229,
+      "rmse_after_offset_psu": 0.16248743957971204,
+      "an31_slope": 0.9937447438115631,
       "an31_n_bins": 182,
-      "rmse_before_common_bins_psu": 0.2721739043589498,
-      "rmse_after_offset_common_bins_psu": 0.16285262608616716,
-      "rmse_after_slope_common_bins_psu": 0.15700341220844283,
-      "median_residual_after_slope_psu": -0.06062570114722021
+      "rmse_before_common_bins_psu": 0.27217440473124277,
+      "rmse_after_offset_common_bins_psu": 0.16285145479152438,
+      "rmse_after_slope_common_bins_psu": 0.15700191341504757,
+      "median_residual_after_slope_psu": -0.06062735649530637
     },
     {
       "variant_id": "nearest_upcast_depSM",
@@ -1662,16 +1664,16 @@
       "reference_depth_col": "depSM",
       "reference_sal_col": "sal00",
       "n_profiler_samples": 2809,
-      "offset_psu": 0.17408764074317418,
-      "iqr_psu": 0.3892052897115761,
-      "rmse_before_psu": 0.3244706559472192,
-      "rmse_after_offset_psu": 0.21362507090078173,
-      "an31_slope": 0.9929474776008836,
+      "offset_psu": 0.17408764074318128,
+      "iqr_psu": 0.389205289711569,
+      "rmse_before_psu": 0.3244740210740032,
+      "rmse_after_offset_psu": 0.21362634081734203,
+      "an31_slope": 0.9929473496541076,
       "an31_n_bins": 131,
-      "rmse_before_common_bins_psu": 0.32660321493522,
-      "rmse_after_offset_common_bins_psu": 0.2151441282499508,
-      "rmse_after_slope_common_bins_psu": 0.19868887718474948,
-      "median_residual_after_slope_psu": -0.08099425023117846
+      "rmse_before_common_bins_psu": 0.32660660912985995,
+      "rmse_after_offset_common_bins_psu": 0.21514540845121816,
+      "rmse_after_slope_common_bins_psu": 0.1986881820838273,
+      "median_residual_after_slope_psu": -0.08093212460588717
     },
     {
       "variant_id": "nearest_upcast_depSM_sal11",
@@ -1701,16 +1703,16 @@
       "reference_depth_col": "depSM",
       "reference_sal_col": "sal11",
       "n_profiler_samples": 2809,
-      "offset_psu": 0.17618764074317994,
+      "offset_psu": 0.17618764074318705,
       "iqr_psu": 0.38644982019406626,
-      "rmse_before_psu": 0.3240959550884846,
-      "rmse_after_offset_psu": 0.21202228217869398,
-      "an31_slope": 0.9929402736015098,
+      "rmse_before_psu": 0.3240993654033837,
+      "rmse_after_offset_psu": 0.21202357813518133,
+      "an31_slope": 0.9929401456473721,
       "an31_n_bins": 131,
-      "rmse_before_common_bins_psu": 0.32623265735897755,
-      "rmse_after_offset_common_bins_psu": 0.21351435687418335,
-      "rmse_after_slope_common_bins_psu": 0.1977072334892017,
-      "median_residual_after_slope_psu": -0.0809042277791363
+      "rmse_before_common_bins_psu": 0.3262360970624134,
+      "rmse_after_offset_common_bins_psu": 0.21351566342163167,
+      "rmse_after_slope_common_bins_psu": 0.19770659627387882,
+      "median_residual_after_slope_psu": -0.08084210298046202
     },
     {
       "variant_id": "index_upcasts_all_prDM",
@@ -1740,16 +1742,16 @@
       "reference_depth_col": "prDM",
       "reference_sal_col": "sal00",
       "n_profiler_samples": 28979,
-      "offset_psu": 0.17865648865078398,
+      "offset_psu": 0.1786589556794418,
       "iqr_psu": 0.2714233016575065,
-      "rmse_before_psu": 0.2751327626190518,
-      "rmse_after_offset_psu": 0.16021106264242926,
-      "an31_slope": 0.9936304859444192,
+      "rmse_before_psu": 0.2751327175187156,
+      "rmse_after_offset_psu": 0.16020962025276628,
+      "an31_slope": 0.9936304716269786,
       "an31_n_bins": 186,
-      "rmse_before_common_bins_psu": 0.2752602150997821,
-      "rmse_after_offset_common_bins_psu": 0.16083241102283638,
-      "rmse_after_slope_common_bins_psu": 0.1545951795643079,
-      "median_residual_after_slope_psu": -0.06005477318986152
+      "rmse_before_common_bins_psu": 0.2752601695356031,
+      "rmse_after_offset_common_bins_psu": 0.1608309726686142,
+      "rmse_after_slope_common_bins_psu": 0.15459434067662953,
+      "median_residual_after_slope_psu": -0.06005284528280086
     },
     {
       "variant_id": "index_upcasts_all_depSM",
@@ -1779,16 +1781,16 @@
       "reference_depth_col": "depSM",
       "reference_sal_col": "sal00",
       "n_profiler_samples": 28979,
-      "offset_psu": 0.17011935517976084,
-      "iqr_psu": 0.2607671149647661,
-      "rmse_before_psu": 0.2654151210454249,
-      "rmse_after_offset_psu": 0.1560922299298742,
-      "an31_slope": 0.9938685530055555,
+      "offset_psu": 0.1701218222084151,
+      "iqr_psu": 0.26076711496476435,
+      "rmse_before_psu": 0.2654150349969006,
+      "rmse_after_offset_psu": 0.1560907162917613,
+      "an31_slope": 0.9938685386904768,
       "an31_n_bins": 186,
-      "rmse_before_common_bins_psu": 0.26544218930332025,
-      "rmse_after_offset_common_bins_psu": 0.15663407388848186,
-      "rmse_after_slope_common_bins_psu": 0.15037143552950158,
-      "median_residual_after_slope_psu": -0.05980592231922088
+      "rmse_before_common_bins_psu": 0.2654421023384119,
+      "rmse_after_offset_common_bins_psu": 0.15663256497747993,
+      "rmse_after_slope_common_bins_psu": 0.15037053423917612,
+      "median_residual_after_slope_psu": -0.05980400392505203
     },
     {
       "variant_id": "index_nearest_upcast_depSM",
@@ -1818,16 +1820,16 @@
       "reference_depth_col": "depSM",
       "reference_sal_col": "sal00",
       "n_profiler_samples": 780,
-      "offset_psu": 0.049707012026530606,
-      "iqr_psu": 0.016155257584124172,
-      "rmse_before_psu": 0.060890068643762646,
-      "rmse_after_offset_psu": 0.0195347051025432,
-      "an31_slope": 0.9985121225684646,
+      "offset_psu": 0.04970701202653771,
+      "iqr_psu": 0.016155257584125948,
+      "rmse_before_psu": 0.060890068643768884,
+      "rmse_after_offset_psu": 0.019534705102541895,
+      "an31_slope": 0.9985121225684642,
       "an31_n_bins": 36,
-      "rmse_before_common_bins_psu": 0.05802954182273798,
-      "rmse_after_offset_common_bins_psu": 0.016339797910656886,
-      "rmse_after_slope_common_bins_psu": 0.015082068260749846,
-      "median_residual_after_slope_psu": -0.006449798579286181
+      "rmse_before_common_bins_psu": 0.05802954182274488,
+      "rmse_after_offset_common_bins_psu": 0.016339797910656435,
+      "rmse_after_slope_common_bins_psu": 0.015082068260749253,
+      "median_residual_after_slope_psu": -0.006449798579279076
     },
     {
       "variant_id": "upcast_0_depSM",
@@ -1857,16 +1859,16 @@
       "reference_depth_col": "depSM",
       "reference_sal_col": "sal00",
       "n_profiler_samples": 2809,
-      "offset_psu": 0.17408764074317418,
-      "iqr_psu": 0.3892052897115761,
-      "rmse_before_psu": 0.3244706559472192,
-      "rmse_after_offset_psu": 0.21362507090078173,
-      "an31_slope": 0.9929474776008836,
+      "offset_psu": 0.17408764074318128,
+      "iqr_psu": 0.389205289711569,
+      "rmse_before_psu": 0.3244740210740032,
+      "rmse_after_offset_psu": 0.21362634081734203,
+      "an31_slope": 0.9929473496541076,
       "an31_n_bins": 131,
-      "rmse_before_common_bins_psu": 0.32660321493522,
-      "rmse_after_offset_common_bins_psu": 0.2151441282499508,
-      "rmse_after_slope_common_bins_psu": 0.19868887718474948,
-      "median_residual_after_slope_psu": -0.08099425023117846
+      "rmse_before_common_bins_psu": 0.32660660912985995,
+      "rmse_after_offset_common_bins_psu": 0.21514540845121816,
+      "rmse_after_slope_common_bins_psu": 0.1986881820838273,
+      "median_residual_after_slope_psu": -0.08093212460588717
     },
     {
       "variant_id": "upcast_1_depSM",
@@ -1896,16 +1898,16 @@
       "reference_depth_col": "depSM",
       "reference_sal_col": "sal00",
       "n_profiler_samples": 2807,
-      "offset_psu": 0.16108491276945713,
-      "iqr_psu": 0.27483358437762107,
-      "rmse_before_psu": 0.24968072496205432,
-      "rmse_after_offset_psu": 0.1569361436368306,
-      "an31_slope": 0.9945996283202894,
+      "offset_psu": 0.1610849127694678,
+      "iqr_psu": 0.27483358437762817,
+      "rmse_before_psu": 0.24968072496205898,
+      "rmse_after_offset_psu": 0.1569361436368288,
+      "an31_slope": 0.9945996283202888,
       "an31_n_bins": 130,
-      "rmse_before_common_bins_psu": 0.251453125999128,
-      "rmse_after_offset_common_bins_psu": 0.15771392453676475,
-      "rmse_after_slope_common_bins_psu": 0.1535200956785675,
-      "median_residual_after_slope_psu": -0.037170148604459996
+      "rmse_before_common_bins_psu": 0.25145312599913267,
+      "rmse_after_offset_common_bins_psu": 0.15771392453676294,
+      "rmse_after_slope_common_bins_psu": 0.15352009567856956,
+      "median_residual_after_slope_psu": -0.0371701486044671
     },
     {
       "variant_id": "upcast_2_depSM",
@@ -1935,16 +1937,16 @@
       "reference_depth_col": "depSM",
       "reference_sal_col": "sal00",
       "n_profiler_samples": 2812,
-      "offset_psu": 0.12543324927208488,
-      "iqr_psu": 0.16878633508209617,
-      "rmse_before_psu": 0.18817021040578388,
-      "rmse_after_offset_psu": 0.10438454386347812,
-      "an31_slope": 0.995608569400798,
+      "offset_psu": 0.12542752283544445,
+      "iqr_psu": 0.1687863350821015,
+      "rmse_before_psu": 0.18817188108648128,
+      "rmse_after_offset_psu": 0.10438742566066056,
+      "an31_slope": 0.9956085232451632,
       "an31_n_bins": 130,
-      "rmse_before_common_bins_psu": 0.18956459859026123,
-      "rmse_after_offset_common_bins_psu": 0.1045725074065501,
-      "rmse_after_slope_common_bins_psu": 0.09822095523689808,
-      "median_residual_after_slope_psu": -0.03671292747773336
+      "rmse_before_common_bins_psu": 0.1895662824955765,
+      "rmse_after_offset_common_bins_psu": 0.10457550519386927,
+      "rmse_after_slope_common_bins_psu": 0.0982213203922769,
+      "median_residual_after_slope_psu": -0.036720338800730445
     },
     {
       "variant_id": "upcast_3_depSM",
@@ -1974,16 +1976,16 @@
       "reference_depth_col": "depSM",
       "reference_sal_col": "sal00",
       "n_profiler_samples": 2808,
-      "offset_psu": 0.14385157631941325,
-      "iqr_psu": 0.23147442787413297,
-      "rmse_before_psu": 0.21947944110837142,
-      "rmse_after_offset_psu": 0.1301873001620866,
-      "an31_slope": 0.9950562934236096,
+      "offset_psu": 0.14385157631942036,
+      "iqr_psu": 0.23147442787414718,
+      "rmse_before_psu": 0.21947944110837758,
+      "rmse_after_offset_psu": 0.1301873001620877,
+      "an31_slope": 0.9950562934236094,
       "an31_n_bins": 131,
-      "rmse_before_common_bins_psu": 0.2211241990046045,
-      "rmse_after_offset_common_bins_psu": 0.13037275365543852,
-      "rmse_after_slope_common_bins_psu": 0.12482742196098419,
-      "median_residual_after_slope_psu": -0.03499035916605919
+      "rmse_before_common_bins_psu": 0.22112419900461072,
+      "rmse_after_offset_common_bins_psu": 0.1303727536554397,
+      "rmse_after_slope_common_bins_psu": 0.12482742196098598,
+      "median_residual_after_slope_psu": -0.03499035916605209
     },
     {
       "variant_id": "upcast_4_depSM",
@@ -2013,16 +2015,16 @@
       "reference_depth_col": "depSM",
       "reference_sal_col": "sal00",
       "n_profiler_samples": 2806,
-      "offset_psu": 0.10090341258517554,
-      "iqr_psu": 0.22839590376594288,
-      "rmse_before_psu": 0.1947992247118452,
-      "rmse_after_offset_psu": 0.12912322536428594,
-      "an31_slope": 0.9957312006835632,
+      "offset_psu": 0.10090341258519331,
+      "iqr_psu": 0.22839590376594998,
+      "rmse_before_psu": 0.19479922471185324,
+      "rmse_after_offset_psu": 0.12912322536428278,
+      "an31_slope": 0.9957312006835627,
       "an31_n_bins": 130,
-      "rmse_before_common_bins_psu": 0.19626359970219381,
-      "rmse_after_offset_common_bins_psu": 0.12978764453053107,
-      "rmse_after_slope_common_bins_psu": 0.117021288239071,
-      "median_residual_after_slope_psu": -0.055927517025118334
+      "rmse_before_common_bins_psu": 0.1962635997022019,
+      "rmse_after_offset_common_bins_psu": 0.12978764453052782,
+      "rmse_after_slope_common_bins_psu": 0.11702128823907199,
+      "median_residual_after_slope_psu": -0.055927517025132545
     },
     {
       "variant_id": "upcast_5_depSM",
@@ -2052,16 +2054,16 @@
       "reference_depth_col": "depSM",
       "reference_sal_col": "sal00",
       "n_profiler_samples": 4017,
-      "offset_psu": 0.22215455051211563,
-      "iqr_psu": 0.3752516311262193,
-      "rmse_before_psu": 0.3433929553639821,
-      "rmse_after_offset_psu": 0.20336185058779313,
-      "an31_slope": 0.9921763000148304,
+      "offset_psu": 0.22215455051212274,
+      "iqr_psu": 0.3752516311262104,
+      "rmse_before_psu": 0.3434062210364863,
+      "rmse_after_offset_psu": 0.20337228425616405,
+      "an31_slope": 0.9921760096102913,
       "an31_n_bins": 182,
-      "rmse_before_common_bins_psu": 0.34384615887722303,
-      "rmse_after_offset_common_bins_psu": 0.20431621032698302,
-      "rmse_after_slope_common_bins_psu": 0.19668629995134515,
-      "median_residual_after_slope_psu": -0.07658833314860303
+      "rmse_before_common_bins_psu": 0.3438595526473474,
+      "rmse_after_offset_common_bins_psu": 0.20432670937947278,
+      "rmse_after_slope_common_bins_psu": 0.19669398999092041,
+      "median_residual_after_slope_psu": -0.07659902399766949
     },
     {
       "variant_id": "upcast_6_depSM",
@@ -2091,16 +2093,16 @@
       "reference_depth_col": "depSM",
       "reference_sal_col": "sal00",
       "n_profiler_samples": 4038,
-      "offset_psu": 0.17387407890306505,
-      "iqr_psu": 0.316888434836752,
-      "rmse_before_psu": 0.3101096126344722,
-      "rmse_after_offset_psu": 0.19719479015043828,
-      "an31_slope": 0.993050100386409,
+      "offset_psu": 0.17387407890307216,
+      "iqr_psu": 0.3168884348367591,
+      "rmse_before_psu": 0.3101096126344777,
+      "rmse_after_offset_psu": 0.19719479015043825,
+      "an31_slope": 0.9930501003864085,
       "an31_n_bins": 182,
-      "rmse_before_common_bins_psu": 0.3108723381085028,
-      "rmse_after_offset_common_bins_psu": 0.19818681985896885,
-      "rmse_after_slope_common_bins_psu": 0.18343735553174387,
-      "median_residual_after_slope_psu": -0.08998983330116062
+      "rmse_before_common_bins_psu": 0.31087233810850834,
+      "rmse_after_offset_common_bins_psu": 0.19818681985896883,
+      "rmse_after_slope_common_bins_psu": 0.18343735553174345,
+      "median_residual_after_slope_psu": -0.08998983330115706
     },
     {
       "variant_id": "upcast_7_depSM",
@@ -2130,14 +2132,14 @@
       "reference_depth_col": "depSM",
       "reference_sal_col": "sal00",
       "n_profiler_samples": 4049,
-      "offset_psu": 0.2056000162838174,
-      "iqr_psu": 0.40938337634352706,
-      "rmse_before_psu": 0.40747910710732427,
-      "rmse_after_offset_psu": 0.2787381793530951,
-      "an31_slope": 0.9912762518008505,
+      "offset_psu": 0.20560001628382452,
+      "iqr_psu": 0.40938337634351996,
+      "rmse_before_psu": 0.40747910710733026,
+      "rmse_after_offset_psu": 0.27873817935309564,
+      "an31_slope": 0.9912762518008501,
       "an31_n_bins": 183,
-      "rmse_before_common_bins_psu": 0.4087619570561151,
-      "rmse_after_offset_common_bins_psu": 0.2801883323489967,
+      "rmse_before_common_bins_psu": 0.40876195705612106,
+      "rmse_after_offset_common_bins_psu": 0.28018833234899726,
       "rmse_after_slope_common_bins_psu": 0.25737370258762393,
       "median_residual_after_slope_psu": -0.11876844101802675
     }
@@ -2159,7 +2161,7 @@
     "T1": {
       "time_cast_utc": "2024-08-09T20:09:45.500000+00:00",
       "variant": "index_first_upcasts_temperature",
-      "value": 0.009627676088143744,
+      "value": 0.009627676088157955,
       "time_mean_profiler_utc": "2024-08-14T04:05:42.568529920+00:00",
       "notebook_convention_variant": null,
       "notebook_convention_value": null,
@@ -2171,6 +2173,11 @@
     }
   },
   "rca:flags": [
+    {
+      "severity": "info",
+      "code": "salinity_from_zarr",
+      "text": "Profiler salinity, temperature and pressure are those of the public Zarr store the package applies to, over the window of the OOINet CTDPFA file; depth is computed from pressure and the store's latitude, conductivity from salinity by the inverse of PSS-78."
+    },
     {
       "severity": "warning",
       "code": "upcasts_not_in_profile_index",
@@ -2268,33 +2275,33 @@
   "rca:outputs": [
     {
       "name": "binned_profiles.csv",
-      "sha256": "d2eedd54712de10d75ab2fae613b2a2d33f72b616f1894c9d65d103c8d7c7c32",
-      "contentSize": 2067328
+      "sha256": "e00bd5aebc96af0c3961fc0d36d77e9351654fb0012b6ad9c5466c43e30b43f7",
+      "contentSize": 2067662
     },
     {
       "name": "bottle_check.csv",
-      "sha256": "7bc86c5943e4b15c8c005c3f1dab8fc828968a9fbc64b40a2d218d1659b5902f",
+      "sha256": "9b514ad78ffe25fb9545350c0f1b300779f882846beb8b381adf406b9e6db13f",
       "contentSize": 3029
     },
     {
       "name": "calibration_table.csv",
-      "sha256": "120fbd06980dafb3dc2bad43819cd64961cac37b24633146954b531982c19f2f",
-      "contentSize": 26029
+      "sha256": "2563ccc977abab640227f506b0365073663fdb10c178f0be08e4013ed1983d79",
+      "contentSize": 26042
     },
     {
       "name": "calibration_table.parquet",
-      "sha256": "8d57c04c7e705da38a9e20a4dc391f2abf2efc0982dc62ea4eac271c9447d376",
-      "contentSize": 33286
+      "sha256": "a7530d687bc1597ff2c21cb9195da827dfdb532e2913cb2c33d951c764b571f3",
+      "contentSize": 33307
     },
     {
       "name": "reference_ctd_profile.csv",
-      "sha256": "caac8a1e87d030ac8f225bbd96b9b48d258074cd214aabdf4d28be62cd375ac0",
+      "sha256": "ff88e2165724d2053df8dd56ffbf2a6d6e4de9acbed6a8156a64523183871698",
       "contentSize": 1668042
     },
     {
       "name": "upcasts.csv",
-      "sha256": "c558982d3a8c92410cd6f6ff5a2860e16215b46bb2c5ab90095d69cd08fb379c",
-      "contentSize": 2103
+      "sha256": "f37596c8d6982c13d577a90d64266fcb673c33d227b05220c9f5f73e4609036e",
+      "contentSize": 2108
     }
   ]
 }

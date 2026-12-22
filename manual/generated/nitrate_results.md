@@ -28,5 +28,5 @@
 | Oregon Offshore | 2021 | 8 | TN393 | CTD-006 | +24 | temperature | -2.32 | 4.0 → 2.8 | 8 | 3 | correct |
 | Oregon Offshore | 2022 | 9 | TN407 | CTD-004 | +20 | temperature | -1.14 | 3.2 → 2.8 | 6 | 3 | none needed |
 | Oregon Offshore | 2023 | 11 | TN422 | CTD-001 | +359 | temperature | +2.57 | 3.3 → 3.4 | 9 | 4 | **withheld** |
-| Oregon Offshore | 2024 | 12 | AT50-29 | CTD-001 | +446 | temperature | +0.51 | 4.4 → 4.5 | 5 | 3 | none needed |
+| Oregon Offshore | 2024 | 12 | AT50-29 | CTD-001 | +446 | temperature | +1.09 | 4.1 → 4.2 | 6 | 3 | none needed |
 | Oregon Offshore | 2025 | 13 | AT50-41 | CTD-010 | +1 | temperature | +0.87 | 1.3 → 1.1 | 10 | 2 | none needed |

@@ -9,7 +9,7 @@ from rca_sal.lineage import sha256_file
 from rca_sal.pipeline import run_year
 from tests.conftest import ROOT, Y25, need, record, recorded_file
 
-pytestmark = need("profiler_nc", "reference_cnv", "reference_btl", "autosal_xlsx", "cast_log_xlsm")
+pytestmark = need("salinity_zarr", "reference_cnv", "reference_btl", "autosal_xlsx", "cast_log_xlsm")
 
 
 @pytest.fixture(scope="module")
@@ -22,7 +22,7 @@ def out(tmp_path_factory):
 def test_every_input_hash_in_record_matches_the_file_on_disk(out):
     rec = record(out)
     used = rec["prov:wasGeneratedBy"]["prov:used"]
-    assert {u["rca:role"] for u in used} >= {"profiler_nc", "reference_cnv", "reference_btl", "autosal_xlsx",
+    assert {u["rca:role"] for u in used} >= {"salinity_zarr", "reference_cnv", "reference_btl", "autosal_xlsx",
                                               "cast_log_xlsm", "profiler_csv", "ooinet_status"}
     for u in used:
         p = recorded_file(u["contentUrl"])
@@ -50,7 +50,7 @@ def test_table_csv_equals_parquet_and_carries_provenance_columns(out):
     c, p = pd.read_csv(out / "calibration_table.csv"), pd.read_parquet(out / "calibration_table.parquet")
     assert len(c) == len(p)
     np.testing.assert_allclose(c["offset_psu"], p["offset_psu"], rtol=1e-12)
-    for col in ("record_id", "profiler_nc_sha256", "reference_cnv_sha256", "config_sha256", "ooinet_request_id"):
+    for col in ("record_id", "salinity_zarr_sha256", "reference_cnv_sha256", "config_sha256", "ooinet_request_id"):
         assert c[col].notna().all()
 
 

@@ -157,13 +157,35 @@ def test_remove_analog_offset_refuses_misaligned_scans():
         ox.remove_analog_offset(ctd, np.array([[2.0, 1.0], [0.1, 0.1]]), sensors)
 
 
-def test_zarr_oxygen_source_replaces_the_ooinet_files():
-    from rca_sal.pipeline import oxygen_source
+def test_zarr_source_replaces_the_ooinet_files():
+    from rca_sal.pipeline import zarr_source
     f = "data/raw/ooinet/r/deployment0004_CE04OSPS-SF01B-2A-DOFSTA107-streamed-do_fast_sample_20170804T2-20170807T2.nc"
     par = {"source": "zarr", "zarr_dir": "data/raw/zarr"}
-    assert oxygen_source({"dofsta_nc": f}, f, par)["oxygen_zarr"] == "data/raw/zarr/CE04OSPS/DOFSTA/" + f.rsplit("/", 1)[1]
-    assert oxygen_source({"dofsta_nc": [f]}, [f], par)["oxygen_zarr"] == ["data/raw/zarr/CE04OSPS/DOFSTA/" + f.rsplit("/", 1)[1]]
-    assert "oxygen_zarr" not in oxygen_source({"dofsta_nc": f}, f, {"source": "ooinet"})
+    assert zarr_source({"dofsta_nc": f}, "oxygen", par)["oxygen_zarr"] == "data/raw/zarr/CE04OSPS/DOFSTA/" + f.rsplit("/", 1)[1]
+    assert zarr_source({"dofsta_nc": [f]}, "oxygen", par)["oxygen_zarr"] == ["data/raw/zarr/CE04OSPS/DOFSTA/" + f.rsplit("/", 1)[1]]
+    assert "oxygen_zarr" not in zarr_source({"dofsta_nc": f}, "oxygen", {"source": "ooinet"})
+    c = "data/raw/ooinet/r/deployment0002_RS03AXPS-SF03A-2A-CTDPFA302-streamed-ctdpf_sbe43_sample_20150713T1-20150723T1.nc"
+    assert zarr_source({"profiler_nc": c}, "salinity", par)["salinity_zarr"] == "data/raw/zarr/RS03AXPS/CTDPFA/" + c.rsplit("/", 1)[1]
+    n = "data/raw/ooinet/r/deployment0002_RS03AXPS-SF03A-4A-NUTNRA301-streamed-nutnr_a_sample_20150712T1-20150715T1.nc"
+    assert zarr_source({"nutnr_nc": n}, "nitrate", par)["nitrate_zarr"] == "data/raw/zarr/RS03AXPS/NUTNRA/" + n.rsplit("/", 1)[1]
+
+
+def test_zarr_window_gets_depth_position_and_conductivity(tmp_path):
+    import numpy as np
+    import pytest
+    import xarray as xr
+    from rca_sal import eos80, profiler, pss78
+    t = np.array(["2020-01-01T00:00", "2020-01-01T00:01"], dtype="datetime64[ns]")
+    ds = xr.Dataset({"sea_water_practical_salinity": ("time", [33.5, -9999999.0]), "sea_water_pressure": ("time", [100.0, 150.0]), "sea_water_temperature": ("time", [8.0, 7.5])},
+                    coords={"time": t}, attrs={"geospatial_lat_min": 45.0, "geospatial_lon_min": -125.0, "replaces_file": "f.nc"})
+    ds.to_netcdf(tmp_path / "w.nc")
+    d = profiler.read_profiler(tmp_path / "w.nc")
+    assert d["depth_m"].tolist() == eos80.depth_from_pressure(np.array([100.0, 150.0]), 45.0).tolist() and np.isnan(d["salinity_psu"][1])
+    assert pss78.salinity_from_conductivity(d["conductivity_sm"][0], 8.0, 100.0) == pytest.approx(33.5, abs=1e-9)
+    ds.attrs.pop("geospatial_lat_min")
+    ds.to_netcdf(tmp_path / "x.nc")
+    with pytest.raises(KeyError, match="get_raw"):
+        profiler.read_profiler(tmp_path / "x.nc")
 
 
 def test_zarr_oxygen_reader_computes_depth_and_drops_nothing(tmp_path):

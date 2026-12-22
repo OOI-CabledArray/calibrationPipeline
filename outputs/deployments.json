@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-19T03:14:25+00:00",
+  "generated_utc": "2026-12-22T21:38:58+00:00",
   "conventions": "salinity  offset_psu = median(profiler - CTD);  S_corrected = S_raw - offset_psu.\n            Conductivity: C_corrected = slope * C_raw (AN31), salinity recomputed with PSS-78.\n  oxygen    O2_corrected = gain * O2_raw. No flat offset.\n  nitrate   offset_um = median(bottle - SUNA);  NO3_corrected = NO3_L2 + offset_um (step function, OOI BGC guide 3.5.3).",
   "criteria": {
     "single_upcast_variants": [
@@ -196,7 +196,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:f92fed49-4c9b-52a1-a933-af8ac4bd2e95",
+          "record_id": "urn:uuid:6b79f099-c0a6-56db-85fe-0eb49e518261",
           "status": {
             "level": 2,
             "label": "minor issues",
@@ -511,7 +511,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:3d1ce2e4-b73d-5b43-80f4-e5083570e169",
+          "record_id": "urn:uuid:fc67808c-df25-5349-8a6c-1827655cd1d6",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -541,7 +541,7 @@
               "time_gap_h marginal (minor): profiler samples are 10.08 h after the CTD cast (mean time of upcasts 2795, 2796, 2797, 2798, 2799, 2800)"
             ],
             "not_assessed": [
-              "rmse_reduction_pct: RMSE drops from 0.0104 to 0.0099 PSU (-0.0005 PSU, -4.8%): offset within the +/-0.02 PSU this comparison resolves, no correction needed",
+              "rmse_reduction_pct: RMSE drops from 0.0104 to 0.0099 PSU (-0.0005 PSU, -4.9%): offset within the +/-0.02 PSU this comparison resolves, no correction needed",
               "far_cast_agreement: cast and profiles are 10 h apart, within 48 h"
             ]
           },
@@ -578,21 +578,21 @@
               "criterion": "rmse_reduction_pct",
               "severity": "critical",
               "outcome": "n/a",
-              "value": 4.8,
+              "value": 4.9,
               "units": "%",
               "better": "higher",
               "target_value": 5.0,
               "limit_value": 0.0,
               "target": ">= 5.0",
               "limit": "> 0.0",
-              "margin_to_target": -0.2,
-              "margin_to_limit": 4.8,
-              "summary": "RMSE drops from 0.0104 to 0.0099 PSU (-0.0005 PSU, -4.8%): offset within the +/-0.02 PSU this comparison resolves, no correction needed",
+              "margin_to_target": -0.1,
+              "margin_to_limit": 4.9,
+              "summary": "RMSE drops from 0.0104 to 0.0099 PSU (-0.0005 PSU, -4.9%): offset within the +/-0.02 PSU this comparison resolves, no correction needed",
               "details": {
                 "rmse_before_PSU": 0.0104,
                 "rmse_after_PSU": 0.0099,
                 "change_PSU": -0.0005,
-                "change_pct": -4.8,
+                "change_pct": -4.9,
                 "n_bins": 47,
                 "depth_range_m": [
                   140.5,
@@ -816,7 +816,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:9fa0e13f-6844-542b-a0a3-3fad258b9708",
+          "record_id": "urn:uuid:1b0015e0-c3b5-5d00-9724-566453dedbe2",
           "status": {
             "level": 2,
             "label": "minor issues",
@@ -1120,7 +1120,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:bc152013-06e8-599b-9a33-6d3076b1fb6e",
+          "record_id": "urn:uuid:73c5255a-2212-5771-8366-54edc28223a0",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -1414,7 +1414,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:aa42a352-b042-573f-b583-2eabf2ee1405",
+          "record_id": "urn:uuid:169cb227-7bce-5955-bda2-4ee3e76da6bb",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -1704,7 +1704,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:af193570-ae2e-5178-b90c-4a21774d3474",
+          "record_id": "urn:uuid:9431a4cc-869c-5e99-8b00-f71055d35d2e",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -1730,11 +1730,11 @@
               "reference_median_abs_psu fail (major): CTD sal00 vs Autosal: every one of 6 bottles is flagged as an outlier (median of all -0.0391 PSU), so the reference cannot be confirmed"
             ],
             "other_issues": [
-              "primary_minus_single_upcast_psu marginal (major): 6-upcast mean +0.0004 vs the single upcast nearest the cast -0.0204 (nearest_upcast_temperature): differ by 0.0207 PSU; 8 single upcasts range -0.0204 to +0.0295 (SD 0.0154)",
+              "primary_minus_single_upcast_psu marginal (major): 6-upcast mean +0.0004 vs the single upcast nearest the cast -0.0204 (nearest_upcast_temperature): differ by 0.0208 PSU; 8 single upcasts range -0.0204 to +0.0295 (SD 0.0154)",
               "time_gap_h fail (minor): profiler samples are 47.54 h after the CTD cast (mean time of upcasts 13754, 13755, 13756, 13757, 13758, 13760)"
             ],
             "not_assessed": [
-              "rmse_reduction_pct: RMSE rises from 0.0227 to 0.0227 PSU (+0.0001 PSU, +0.2%): offset within the +/-0.02 PSU this comparison resolves, no correction needed",
+              "rmse_reduction_pct: RMSE rises from 0.0227 to 0.0227 PSU (+0.0001 PSU, +0.3%): offset within the +/-0.02 PSU this comparison resolves, no correction needed",
               "far_cast_agreement: cast and profiles are 48 h apart, within 48 h"
             ]
           },
@@ -1771,21 +1771,21 @@
               "criterion": "rmse_reduction_pct",
               "severity": "critical",
               "outcome": "n/a",
-              "value": -0.2,
+              "value": -0.3,
               "units": "%",
               "better": "higher",
               "target_value": 5.0,
               "limit_value": 0.0,
               "target": ">= 5.0",
               "limit": "> 0.0",
-              "margin_to_target": -5.2,
-              "margin_to_limit": -0.2,
-              "summary": "RMSE rises from 0.0227 to 0.0227 PSU (+0.0001 PSU, +0.2%): offset within the +/-0.02 PSU this comparison resolves, no correction needed",
+              "margin_to_target": -5.3,
+              "margin_to_limit": -0.3,
+              "summary": "RMSE rises from 0.0227 to 0.0227 PSU (+0.0001 PSU, +0.3%): offset within the +/-0.02 PSU this comparison resolves, no correction needed",
               "details": {
                 "rmse_before_PSU": 0.0227,
                 "rmse_after_PSU": 0.0227,
                 "change_PSU": 0.0001,
-                "change_pct": 0.2,
+                "change_pct": 0.3,
                 "n_bins": 46,
                 "depth_range_m": [
                   140.5,
@@ -1843,8 +1843,8 @@
               "details": {
                 "gap_h": 47.5,
                 "max_gap_h": 48.0,
-                "by_temperature": 0.00035,
-                "by_depth": 0.01001
+                "by_temperature": 0.0004,
+                "by_depth": 0.01
               },
               "level": 1,
               "assessed": false,
@@ -1888,18 +1888,18 @@
               "criterion": "primary_minus_single_upcast_psu",
               "severity": "major",
               "outcome": "marginal",
-              "value": 0.0207,
+              "value": 0.0208,
               "units": "PSU",
               "better": "lower",
               "target_value": 0.02,
               "limit_value": 0.05,
               "target": "<= 0.02",
               "limit": "<= 0.05",
-              "margin_to_target": -0.0007,
-              "margin_to_limit": 0.0293,
-              "summary": "6-upcast mean +0.0004 vs the single upcast nearest the cast -0.0204 (nearest_upcast_temperature): differ by 0.0207 PSU; 8 single upcasts range -0.0204 to +0.0295 (SD 0.0154)",
+              "margin_to_target": -0.0008,
+              "margin_to_limit": 0.0292,
+              "summary": "6-upcast mean +0.0004 vs the single upcast nearest the cast -0.0204 (nearest_upcast_temperature): differ by 0.0208 PSU; 8 single upcasts range -0.0204 to +0.0295 (SD 0.0154)",
               "details": {
-                "primary": 0.00035,
+                "primary": 0.0004,
                 "single_upcast": -0.02035,
                 "single_upcast_variant": "nearest_upcast_temperature",
                 "n_upcasts": 8,
@@ -1927,10 +1927,10 @@
               "limit": "<= 0.05",
               "margin_to_target": 0.0181,
               "margin_to_limit": 0.0381,
-              "summary": "per-bin profiler-CTD differences have an IQR of 0.0119 PSU over 46 bins (140-186 m), 33.9x the offset",
+              "summary": "per-bin profiler-CTD differences have an IQR of 0.0119 PSU over 46 bins (140-186 m), 29.7x the offset",
               "details": {
-                "offset_psu": 0.00035,
-                "iqr_over_abs_offset": 33.86,
+                "offset_psu": 0.0004,
+                "iqr_over_abs_offset": 29.7,
                 "n_bins": 46,
                 "n_profiler_samples": 23339
               },
@@ -1956,8 +1956,8 @@
               "summary": "offset against sal00 +0.0004 vs against sal11 +0.0035: differ by 0.0031 PSU",
               "details": {
                 "variant": "index_first_upcasts_temperature_sal11",
-                "offset_primary_sensor_psu": 0.00035,
-                "offset_other_sensor_psu": 0.00347
+                "offset_primary_sensor_psu": 0.0004,
+                "offset_other_sensor_psu": 0.00348
               },
               "level": 1,
               "assessed": true,
@@ -2006,7 +2006,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:b1a78f8a-1d67-5c41-9a71-1d6e191c536b",
+          "record_id": "urn:uuid:c47ce97d-17f2-5faf-9e9a-bc1a893a08db",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -2311,7 +2311,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:c20ce80c-b4b0-5413-8c8c-fa645542bfae",
+          "record_id": "urn:uuid:93ab979c-b77e-5502-a952-96b473743665",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -2612,7 +2612,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:9aa2ef37-0485-5154-b3f1-a6014a1e5c77",
+          "record_id": "urn:uuid:5cbb5989-27dc-5a42-a6fa-b740c9bc922e",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -2916,7 +2916,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:e433cdf7-4cf2-5b57-bfd2-4444ead73fb2",
+          "record_id": "urn:uuid:435e5f5e-9466-5539-a271-810f32deaa1e",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -3067,7 +3067,7 @@
               "details": {
                 "gap_h": 7.1,
                 "max_gap_h": 48.0,
-                "by_temperature": -0.0298,
+                "by_temperature": -0.02981,
                 "by_depth": -0.023
               },
               "level": 1,
@@ -3245,7 +3245,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:3b1fa069-22d6-5354-a7a7-5150f2b316cd",
+          "record_id": "urn:uuid:90e19d8e-6641-5f01-b05d-70bd0d0dcf54",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -3571,7 +3571,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:9c7fd938-14b9-55b4-a472-fbfdf01bd2b1",
+          "record_id": "urn:uuid:74ce006e-da62-5546-aa03-31c40644bd1d",
           "status": {
             "level": 2,
             "label": "minor issues",
@@ -3600,7 +3600,7 @@
               "time_gap_h marginal (minor): profiler samples are 9.56 h after the CTD cast (mean time of upcasts 2840, 2841, 2842, 2843, 2844, 2845)"
             ],
             "not_assessed": [
-              "rmse_reduction_pct: RMSE rises from 0.0014 to 0.0014 PSU (+0.0000 PSU, +2.0%): offset within the +/-0.02 PSU this comparison resolves, no correction needed",
+              "rmse_reduction_pct: RMSE rises from 0.0013 to 0.0014 PSU (+0.0000 PSU, +2.0%): offset within the +/-0.02 PSU this comparison resolves, no correction needed",
               "far_cast_agreement: cast and profiles are 10 h apart, within 48 h"
             ]
           },
@@ -3657,9 +3657,9 @@
               "limit": "> 0.0",
               "margin_to_target": -7.0,
               "margin_to_limit": -2.0,
-              "summary": "RMSE rises from 0.0014 to 0.0014 PSU (+0.0000 PSU, +2.0%): offset within the +/-0.02 PSU this comparison resolves, no correction needed",
+              "summary": "RMSE rises from 0.0013 to 0.0014 PSU (+0.0000 PSU, +2.0%): offset within the +/-0.02 PSU this comparison resolves, no correction needed",
               "details": {
-                "rmse_before_PSU": 0.0014,
+                "rmse_before_PSU": 0.0013,
                 "rmse_after_PSU": 0.0014,
                 "change_PSU": 0.0,
                 "change_pct": 2.0,
@@ -3670,7 +3670,7 @@
                 ],
                 "an31_rmse_after_slope_psu": 0.0012,
                 "an31_change_vs_offset_psu": -0.0002,
-                "an31_common_bins_rmse_before_psu": 0.0014
+                "an31_common_bins_rmse_before_psu": 0.0013
               },
               "level": 1,
               "assessed": false,
@@ -3886,7 +3886,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:65d2995e-8309-5c86-a2fe-1b1f4287ba0a",
+          "record_id": "urn:uuid:28becefa-9691-5895-9773-89500131ce83",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -4187,7 +4187,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:e016f272-8612-5ff2-b0ff-00fc1951d8e3",
+          "record_id": "urn:uuid:c221e24d-c416-56bf-be8c-29abfd847e52",
           "status": {
             "level": 1,
             "label": "good",
@@ -4322,7 +4322,7 @@
                 "gap_h": 7.8,
                 "max_gap_h": 48.0,
                 "by_temperature": 0.00239,
-                "by_depth": 0.00541
+                "by_depth": 0.0054
               },
               "level": 1,
               "assessed": false,
@@ -4487,7 +4487,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:8ac268ff-c6e4-5ac7-a466-3287328d94a4",
+          "record_id": "urn:uuid:e5c27685-8b6e-586d-86aa-1338db81da7a",
           "status": {
             "level": 1,
             "label": "good",
@@ -4788,7 +4788,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:a6354550-8de5-5538-b6bb-d1412b4f6a74",
+          "record_id": "urn:uuid:018bfae9-ba47-5de6-830e-977772a1b551",
           "status": {
             "level": 2,
             "label": "minor issues",
@@ -5091,7 +5091,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:60f857f4-ce02-5662-89e7-855630e0a5a4",
+          "record_id": "urn:uuid:5d819e01-e718-5329-98e6-4c049744c4c8",
           "status": {
             "level": 2,
             "label": "minor issues",
@@ -5394,7 +5394,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:9727f8e1-8d11-573b-bc41-396cf3386da7",
+          "record_id": "urn:uuid:f4b637f2-a2e7-5fb5-87ab-6acf8db6fcdf",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -5695,7 +5695,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:ca81a9d3-eedd-59de-b399-ab8c3d39a2c7",
+          "record_id": "urn:uuid:e1c8fc17-8f0a-5f32-8d04-b4e16d3f3eb7",
           "status": {
             "level": 2,
             "label": "minor issues",
@@ -5833,7 +5833,7 @@
                 "gap_h": 114.9,
                 "max_gap_h": 48.0,
                 "by_temperature": -0.00464,
-                "by_depth": -0.00267
+                "by_depth": -0.00265
               },
               "level": 1,
               "assessed": true,
@@ -5998,7 +5998,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:16f90555-4aa1-5f17-ba8d-b059253918c3",
+          "record_id": "urn:uuid:a970ae66-d88f-5942-bc05-6c847ca385d4",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -6330,7 +6330,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:d31b9a6f-471a-59a8-b2e9-081438c7bac5",
+          "record_id": "urn:uuid:9fa6713a-600c-5606-8ed1-8a04a5bacc48",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -6564,7 +6564,7 @@
               "summary": "per-bin profiler-CTD differences have an IQR of 0.0520 PSU over 55 bins (140-194 m), 10.5x the offset",
               "details": {
                 "offset_psu": 0.00496,
-                "iqr_over_abs_offset": 10.48,
+                "iqr_over_abs_offset": 10.49,
                 "n_bins": 55,
                 "n_profiler_samples": 5280
               },
@@ -6636,7 +6636,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:8139439b-ba1d-5bc7-946e-dcb557cc7ea0",
+          "record_id": "urn:uuid:2166a9ac-2122-5a1c-bec4-94dab12d53ee",
           "status": {
             "level": 2,
             "label": "minor issues",
@@ -6950,7 +6950,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:b8cf82a2-a029-5e1e-8b19-8f158f5c3fe3",
+          "record_id": "urn:uuid:4d027601-40a0-5fc4-859b-7d37a6cf72be",
           "status": {
             "level": 2,
             "label": "minor issues",
@@ -7254,7 +7254,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:b7456f39-55ce-5e55-b587-dfa4bf04a7cb",
+          "record_id": "urn:uuid:3973b8aa-5896-5039-8974-28a5d9317c52",
           "status": {
             "level": 1,
             "label": "good",
@@ -7389,7 +7389,7 @@
                 "gap_h": 10.3,
                 "max_gap_h": 48.0,
                 "by_temperature": 0.00545,
-                "by_depth": -0.00586
+                "by_depth": -0.00585
               },
               "level": 1,
               "assessed": false,
@@ -7554,7 +7554,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:3967aeac-7d33-5df3-a7a3-f17465040fb5",
+          "record_id": "urn:uuid:bf467c61-06a8-5644-b328-271503cadd7d",
           "status": {
             "level": 1,
             "label": "good",
@@ -7865,7 +7865,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:01719544-db84-582a-8612-50b7fb71aa75",
+          "record_id": "urn:uuid:53f761fb-3092-5731-9efe-bac542d6d8b1",
           "status": {
             "level": 1,
             "label": "good",
@@ -8166,7 +8166,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:2899b9af-e4e8-530f-a77c-1bec3e3bde5e",
+          "record_id": "urn:uuid:95150401-b435-58fb-a620-3458f407f249",
           "status": {
             "level": 4,
             "label": "not recommended",
@@ -8447,7 +8447,7 @@
               "details": {
                 "profiler_minus_cast_h": 479.18,
                 "cast_time_utc": "2021-08-06T01:58:11+00:00",
-                "mean_profiler_time_utc": "2021-08-26T01:08:56.412161792+00:00",
+                "mean_profiler_time_utc": "2021-08-26T01:08:56.412162048+00:00",
                 "samples_from_utc": "2021-08-25T18:00:00.697236480+00:00",
                 "samples_to_utc": "2021-08-26T17:03:59.222944768+00:00",
                 "upcast_id": null,
@@ -8471,7 +8471,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:6080e5a2-b131-5a3d-b7ab-c6147cb99b38",
+          "record_id": "urn:uuid:ad6f2d3e-27c4-5d9b-bbbb-6b2de614c8f5",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -8775,7 +8775,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:7f79b804-539c-5f14-ab11-d6e664decd1e",
+          "record_id": "urn:uuid:a0017943-7b4c-56e1-a2e6-457cee2863bf",
           "status": {
             "level": 4,
             "label": "not recommended",
@@ -9077,7 +9077,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:d4dc12ac-a73d-533c-abf5-56c517ee83f1",
+          "record_id": "urn:uuid:f73baa32-2216-5154-9379-69cdbb280d3d",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -9381,7 +9381,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:bb0df7f0-bbd8-568f-aff1-f6b1d50fbb0f",
+          "record_id": "urn:uuid:a0241c7c-74b6-54d6-9be8-d5834ad56fc8",
           "status": {
             "level": 1,
             "label": "good",
@@ -9687,7 +9687,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:d09b7afe-96bd-5b6f-bd45-eeebc25eaedc",
+          "record_id": "urn:uuid:f8e15212-3473-5eff-9c09-a2a5d86ae78e",
           "status": {
             "level": 2,
             "label": "minor issues",
@@ -10004,7 +10004,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:f90cf55a-78de-5c8f-a5c0-1229a790894d",
+          "record_id": "urn:uuid:214115e9-5666-5688-86de-e61c94b004c3",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -10320,7 +10320,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:d582b89e-0ab7-534d-9360-4ecf2433c466",
+          "record_id": "urn:uuid:408420a2-0ed6-504a-a4a4-fe16015affff",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -10638,7 +10638,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:d9667b26-e366-5a03-9154-812c97248130",
+          "record_id": "urn:uuid:8d439620-291c-5af2-be0c-31eb3ec5877e",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -10953,7 +10953,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:29ff4d80-e91c-591e-ac8b-931516f98e8d",
+          "record_id": "urn:uuid:06773407-1c02-56dc-87c9-e763881e18bd",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -11268,7 +11268,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:f0b1a122-e403-5d05-8c30-6c68fc00d834",
+          "record_id": "urn:uuid:667edc07-22f7-52b7-96b6-704a939ebc6c",
           "status": {
             "level": 2,
             "label": "minor issues",
@@ -11585,7 +11585,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:6e044900-a63b-5b5a-a3f2-a280b8294a66",
+          "record_id": "urn:uuid:aca34628-3b5b-5dd8-81d3-1e6c386ad264",
           "status": {
             "level": 2,
             "label": "minor issues",
@@ -11900,7 +11900,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:885314b4-c82a-5fa8-83f7-333d00b4d7e2",
+          "record_id": "urn:uuid:a0d4552c-1124-529a-9ed4-0e0054a715c5",
           "status": {
             "level": 4,
             "label": "not recommended",
@@ -12219,7 +12219,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:e7220967-2ea0-503d-8fc3-a3d6daa86deb",
+          "record_id": "urn:uuid:871a92eb-5959-5b80-a65c-c88662bde82c",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -12533,7 +12533,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:467237e7-816d-54d5-94a5-98f32bfb1608",
+          "record_id": "urn:uuid:50ed4d82-a688-5777-8f95-5b500ce7f760",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -12885,7 +12885,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:b874cad6-3d0d-5cc0-ae7b-362d56288f20",
+          "record_id": "urn:uuid:e9d9e658-ebb9-537e-b6c8-e7f850742863",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -13200,7 +13200,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:0ec481b3-5091-59fa-adfd-072749736712",
+          "record_id": "urn:uuid:b9933785-3628-533f-a8fd-aaf48495a10f",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -13518,7 +13518,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:4e683291-6f2f-5c9a-9511-1aa00137c382",
+          "record_id": "urn:uuid:b130f62e-f60d-5b8e-a218-70fef131b516",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -13834,7 +13834,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:8e951371-f7d2-555c-a775-05808288617c",
+          "record_id": "urn:uuid:c0523f22-a3cc-5389-9931-3e25d7ab356d",
           "status": {
             "level": 4,
             "label": "not recommended",
@@ -14151,7 +14151,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:bdd3248d-aed7-5354-a24c-ebc6c4adea01",
+          "record_id": "urn:uuid:aa54225a-cc1b-54ed-8ada-afa85d4c8ad4",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -14467,7 +14467,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:0cf5e7ec-7df1-5499-a835-5c62aea2b56a",
+          "record_id": "urn:uuid:45d66327-c367-5f63-acea-ecb58a25b18a",
           "status": {
             "level": 1,
             "label": "good",
@@ -14779,7 +14779,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:a9cb124d-ea8d-566d-a31c-13f20cc514c8",
+          "record_id": "urn:uuid:4ead40e8-07fe-588b-a276-03b6e16026c9",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -15094,7 +15094,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:66a7a836-e616-592d-8c6b-93497573ec22",
+          "record_id": "urn:uuid:34fecc36-2ac2-58d8-a9e3-8361de245a93",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -15410,7 +15410,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:a089d1a5-4ea8-5155-ae4b-6e7379cbc301",
+          "record_id": "urn:uuid:f3276dae-50ae-5608-b705-80b7792c3971",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -15728,7 +15728,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:4868af0d-50b6-5d77-a949-2255ac8e94fe",
+          "record_id": "urn:uuid:22f4f077-22fa-5fb4-8093-042374146404",
           "status": {
             "level": 4,
             "label": "not recommended",
@@ -16038,7 +16038,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:fc244347-a91f-5b3a-931d-cbc9175f0c81",
+          "record_id": "urn:uuid:85ccb6cf-d90d-50b8-8f9e-af7704d91d2f",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -16356,7 +16356,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:9c05666b-f3f4-56c0-8910-d83d16e844fd",
+          "record_id": "urn:uuid:c2ea9c9c-ed3b-5205-8def-85a613a6b110",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -16674,7 +16674,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:9c85cc10-e017-5478-82f5-aac4c79feb24",
+          "record_id": "urn:uuid:5e7407cb-1a7c-5fbf-a8ce-2ab29eb50ec8",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -16997,7 +16997,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:1b2d0a80-1509-5336-a609-8bd8fad6cac7",
+          "record_id": "urn:uuid:c24a10ff-5a2a-57a5-9533-152ee55c86ff",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -17310,7 +17310,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:5f545f18-f99f-5f30-b8d7-1703f8476e7e",
+          "record_id": "urn:uuid:b7e51496-a3af-528d-b895-6f8599529bf6",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -17627,7 +17627,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:ea9e04ba-fe12-518d-b938-e8e75e05626a",
+          "record_id": "urn:uuid:210eec80-816a-5f81-b76f-1aa20a2d75a6",
           "status": {
             "level": 4,
             "label": "not recommended",
@@ -17954,7 +17954,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:c5b01d46-6374-539b-becd-d26442d52d80",
+          "record_id": "urn:uuid:866822fd-2ee9-5cce-98b5-250604e9098b",
           "status": {
             "level": 2,
             "label": "minor issues",
@@ -18276,7 +18276,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:cf0c36c4-4f1d-5888-9f9e-37442762aa15",
+          "record_id": "urn:uuid:5f5a2883-20c1-5ed4-a5d0-e7950e0c1629",
           "status": {
             "level": 4,
             "label": "not recommended",
@@ -18585,7 +18585,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:9e361046-2d9a-5838-b08e-4df18d6032d5",
+          "record_id": "urn:uuid:4505f34c-40cc-50c2-8307-7b263b6d503b",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -18897,7 +18897,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:80b6cf92-b5f4-5f25-b66e-65ef57408ca4",
+          "record_id": "urn:uuid:d8f9739f-a40d-5626-b021-531cd67035b5",
           "status": {
             "level": 4,
             "label": "not recommended",
@@ -19215,7 +19215,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:511ba2f8-cd41-5aae-b59f-e2bfbb28669b",
+          "record_id": "urn:uuid:a6004773-f5ea-5d6b-939f-bc762936f536",
           "status": {
             "level": 4,
             "label": "not recommended",
@@ -19532,7 +19532,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:b9f8fc6f-ab5c-5f6c-892a-9943f97f5b72",
+          "record_id": "urn:uuid:06cab281-5479-5b04-a229-0498514490b3",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -19860,7 +19860,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:3badc539-0e48-5d1d-9216-e21a9a52f5c7",
+          "record_id": "urn:uuid:2d8535a2-6445-5c37-9c13-833332b4a8c0",
           "status": {
             "level": 2,
             "label": "minor issues",
@@ -20096,7 +20096,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:0e39dde8-8ee9-533d-b0f0-9f08b1da0725",
+          "record_id": "urn:uuid:ada7c661-fcfe-56b4-b841-7deed6aac273",
           "status": {
             "level": 1,
             "label": "good",
@@ -20328,7 +20328,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:ce6a0339-5831-527b-87a6-06a8c4f8b7d3",
+          "record_id": "urn:uuid:5100b203-a91f-5933-b25a-d55bf40ba8e6",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -20574,7 +20574,7 @@
               "summary": "SUNA profile 0.09 h after the CTD cast (profile #3)",
               "details": {
                 "profiler_minus_cast_h": 0.09,
-                "profile_mean_time_utc": "2017-08-13T21:32:55.466159524+00:00"
+                "profile_mean_time_utc": "2017-08-13T21:32:55.466159527+00:00"
               },
               "level": 1,
               "assessed": true,
@@ -20594,7 +20594,7 @@
           "point": "end",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:e7f8cd57-4e69-5993-a18c-4a1f32f25e9f",
+          "record_id": "urn:uuid:ffb5a900-6867-51a3-9946-d40d63fa780d",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -20858,7 +20858,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:0605e94b-079c-52fd-84b4-81d1eeeeb12a",
+          "record_id": "urn:uuid:dc115a7e-582e-55ae-9b0f-ad7dbb1f092f",
           "status": {
             "level": 2,
             "label": "minor issues",
@@ -21120,7 +21120,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:8ebb81f5-11cd-572d-b38d-eca20b361487",
+          "record_id": "urn:uuid:ca10d5ff-00b9-5475-be8f-6a2dde072a7e",
           "status": {
             "level": 2,
             "label": "minor issues",
@@ -21386,7 +21386,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:95696c2c-6971-5bf2-859c-a463cafbc34b",
+          "record_id": "urn:uuid:d5d164ee-f095-5478-a5a4-402ff6b8e64b",
           "status": {
             "level": 2,
             "label": "minor issues",
@@ -21652,7 +21652,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:1100784a-cfb6-5d8e-a629-3c87ff51398a",
+          "record_id": "urn:uuid:6569bbc5-ed2e-581c-b9c3-ad82a11f747c",
           "status": {
             "level": 2,
             "label": "minor issues",
@@ -21914,7 +21914,7 @@
           "point": "end",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:5e5fab01-c7c1-5d5e-924c-e8a7ed75b58a",
+          "record_id": "urn:uuid:044d506d-c13b-5372-82c2-7fbb0213e582",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -22202,7 +22202,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:20a2b887-5729-5d17-9715-f259ba54c61d",
+          "record_id": "urn:uuid:909c678d-618c-53f0-b5f3-d99253faa579",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -22468,7 +22468,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:45414f6d-8caa-5de1-87b0-2430fc52688b",
+          "record_id": "urn:uuid:edf8bcbe-a2f6-54d8-a75a-c0873bdd5862",
           "status": {
             "level": 2,
             "label": "minor issues",
@@ -22715,7 +22715,7 @@
               "summary": "SUNA profile 5.16 h after the CTD cast (profile #4)",
               "details": {
                 "profiler_minus_cast_h": 5.16,
-                "profile_mean_time_utc": "2025-08-18T21:26:25.590828066+00:00"
+                "profile_mean_time_utc": "2025-08-18T21:26:25.590828063+00:00"
               },
               "level": 1,
               "assessed": true,
@@ -22736,7 +22736,7 @@
             "variant": "nearest_profile_temperature",
             "value": -0.7770623166883701,
             "units": "umol/L",
-            "time_utc": "2017-08-13T21:32:55.466159524+00:00",
+            "time_utc": "2017-08-13T21:32:55.466159527+00:00",
             "days_since_start": 13.7,
             "n_matchups": 4
           },
@@ -22803,7 +22803,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:78572da0-cc5b-5063-b440-a8b1ed6a0c26",
+          "record_id": "urn:uuid:b3630b12-2310-528d-9f81-72666c315b38",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -23069,7 +23069,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:450d7159-ba7f-58c9-8011-c50432d2b215",
+          "record_id": "urn:uuid:9e54bffe-2005-58ba-9941-3bdfbce7cbde",
           "status": {
             "level": 2,
             "label": "minor issues",
@@ -23335,7 +23335,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:368fb10f-8dc0-5929-b38b-35fd2b929ba6",
+          "record_id": "urn:uuid:6d56ea67-5710-5275-984c-ade6ebbbece7",
           "status": {
             "level": 2,
             "label": "minor issues",
@@ -23579,7 +23579,7 @@
               "summary": "SUNA profile 1.62 h before the CTD cast (profile #1)",
               "details": {
                 "profiler_minus_cast_h": -1.62,
-                "profile_mean_time_utc": "2018-07-17T21:16:12.443186634+00:00"
+                "profile_mean_time_utc": "2018-07-17T21:16:21.520494273+00:00"
               },
               "level": 1,
               "assessed": true,
@@ -23599,7 +23599,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:00fb1829-a21b-599c-84f0-d77e9bc4bdee",
+          "record_id": "urn:uuid:473266cf-fea5-569c-b2be-68e41f09c747",
           "status": {
             "level": 2,
             "label": "minor issues",
@@ -23865,7 +23865,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:36a24bc7-1908-5cb9-9e08-a0f11a63c1f6",
+          "record_id": "urn:uuid:66108a0e-992a-5abd-aac3-e5a9487a3935",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -24129,7 +24129,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:c9b08d9c-e2e5-58f3-9129-b84733e1a032",
+          "record_id": "urn:uuid:85950df5-dd10-5c3f-8d30-160d5e83be5f",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -24394,7 +24394,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:c5e837da-451f-57bb-a34b-53d4f1aaf5f7",
+          "record_id": "urn:uuid:7d9f673a-4133-5235-967c-a0b21a5b7476",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -24651,7 +24651,7 @@
               "summary": "SUNA profile 20.49 h after the CTD cast (profile #1)",
               "details": {
                 "profiler_minus_cast_h": 20.49,
-                "profile_mean_time_utc": "2022-08-24T07:55:49.315710633+00:00"
+                "profile_mean_time_utc": "2022-08-24T07:55:49.315710631+00:00"
               },
               "level": 1,
               "assessed": true,
@@ -24671,7 +24671,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:eaeffbbf-234d-5c06-8771-4d390082dcb6",
+          "record_id": "urn:uuid:c1310220-94c1-55e0-8eba-a33bfb71574e",
           "status": {
             "level": 4,
             "label": "not recommended",
@@ -24807,7 +24807,7 @@
               "summary": "bottle - SUNA median +2.57 umol/L (sensor accuracy +/-2.0 umol/L, guide 3.1)",
               "details": {
                 "offset_um": 2.573,
-                "offset_iqr_um": 2.904,
+                "offset_iqr_um": 2.902,
                 "accuracy_um": 2.0
               },
               "level": 2,
@@ -24820,19 +24820,19 @@
               "criterion": "fit_r2",
               "severity": "major",
               "outcome": "marginal",
-              "value": 0.9599,
+              "value": 0.9598,
               "units": "",
               "better": "higher",
               "target_value": 0.98,
               "limit_value": 0.95,
               "target": ">= 0.98",
               "limit": "> 0.95",
-              "margin_to_target": -0.0201,
-              "margin_to_limit": 0.0099,
+              "margin_to_target": -0.0202,
+              "margin_to_limit": 0.0098,
               "summary": "SUNA = +2.79 + 0.819 x bottle, R^2 0.960",
               "details": {
                 "slope": 0.8186,
-                "intercept_um": 2.788
+                "intercept_um": 2.787
               },
               "level": 2,
               "assessed": true,
@@ -24902,7 +24902,7 @@
               "summary": "SUNA profile 358.95 h after the CTD cast (profile #4)",
               "details": {
                 "profiler_minus_cast_h": 358.95,
-                "profile_mean_time_utc": "2023-08-30T06:09:16.065026012+00:00"
+                "profile_mean_time_utc": "2023-08-30T06:08:53.104066490+00:00"
               },
               "level": 2,
               "assessed": true,
@@ -24922,17 +24922,17 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:3c3353a4-79cd-5cf5-a0dc-a43dbd98db10",
+          "record_id": "urn:uuid:c3ae7c2e-f9cc-5792-8980-d0e4e393f70c",
           "status": {
             "level": 3,
             "label": "use with caution",
             "all_checks_pass": false,
-            "n_pass": 1,
-            "n_marginal": 1,
+            "n_pass": 2,
+            "n_marginal": 0,
             "n_fail": 5,
             "n_not_assessed": 1,
             "checks_passed": {
-              "matchups_used": false,
+              "matchups_used": true,
               "rmse_reduction_pct": null,
               "offset_abs_um": true,
               "fit_r2": false,
@@ -24946,33 +24946,32 @@
               "fit_slope_departure"
             ],
             "set_by": [
-              "fit_r2 fail (major): SUNA = +10.26 + 0.573 x bottle, R^2 0.880",
-              "fit_slope_departure fail (major): fit slope 0.573 is 42.7% from 1"
+              "fit_r2 fail (major): SUNA = +3.29 + 0.828 x bottle, R^2 0.887",
+              "fit_slope_departure fail (major): fit slope 0.828 is 17.2% from 1"
             ],
             "other_issues": [
-              "matchups_used marginal (major): 5 of 12 usable bottles matched the SUNA profile by temperature (0 left out as outliers)",
-              "temperature_vs_depth_offset_um fail (minor): offset matched by temperature +0.51 vs by depth +6.69 umol/L",
-              "profile_offset_range_um fail (minor): 21 SUNA profiles in the request give offsets -0.88 to +5.40 umol/L",
-              "time_gap_h fail (minor): SUNA profile 445.66 h after the CTD cast (profile #3)"
+              "temperature_vs_depth_offset_um fail (minor): offset matched by temperature +1.09 vs by depth +6.69 umol/L",
+              "profile_offset_range_um fail (minor): 21 SUNA profiles in the request give offsets -0.88 to +5.20 umol/L",
+              "time_gap_h fail (minor): SUNA profile 445.68 h after the CTD cast (profile #3)"
             ],
             "not_assessed": [
-              "rmse_reduction_pct: RMSE rises from 4.44 to 4.50 umol/L (+0.05 umol/L, +1.2%): offset within the +/-2.0 umol/L accuracy, no correction needed"
+              "rmse_reduction_pct: RMSE rises from 4.11 to 4.23 umol/L (+0.12 umol/L, +2.8%): offset within the +/-2.0 umol/L accuracy, no correction needed"
             ]
           },
           "correction_needed": false,
           "flat_offset": {
-            "value": 0.515,
+            "value": 1.092,
             "units": "umol/L",
-            "apply": "NO3_corrected = NO3_L2 + 0.515"
+            "apply": "NO3_corrected = NO3_L2 + 1.092"
           },
           "function_offset": null,
           "basis": {
             "variant": "nearest_profile_temperature",
             "match_by": "temperature",
             "profile_id": 3,
-            "n_matchups": 5,
+            "n_matchups": 6,
             "within_accuracy": true,
-            "profiler_minus_cast_h": 445.66
+            "profiler_minus_cast_h": 445.68
           },
           "annotations": {
             "n_in_request": 2,
@@ -24986,25 +24985,25 @@
             {
               "criterion": "matchups_used",
               "severity": "major",
-              "outcome": "marginal",
-              "value": 5,
+              "outcome": "pass",
+              "value": 6,
               "units": "bottles",
               "better": "higher",
               "target_value": 6,
               "limit_value": 3,
               "target": ">= 6",
               "limit": "> 3",
-              "margin_to_target": -1.0,
-              "margin_to_limit": 2.0,
-              "summary": "5 of 12 usable bottles matched the SUNA profile by temperature (0 left out as outliers)",
+              "margin_to_target": 0.0,
+              "margin_to_limit": 3.0,
+              "summary": "6 of 12 usable bottles matched the SUNA profile by temperature (0 left out as outliers)",
               "details": {
-                "n_matchups": 5,
+                "n_matchups": 6,
                 "n_bottles_usable": 12,
                 "n_outliers": 0
               },
-              "level": 2,
+              "level": 1,
               "assessed": true,
-              "passed": false,
+              "passed": true,
               "within_limit": true,
               "sets_status": false
             },
@@ -25012,22 +25011,22 @@
               "criterion": "rmse_reduction_pct",
               "severity": "critical",
               "outcome": "n/a",
-              "value": -1.2,
+              "value": -2.8,
               "units": "%",
               "better": "higher",
               "target_value": 25.0,
               "limit_value": 0.0,
               "target": ">= 25.0",
               "limit": "> 0.0",
-              "margin_to_target": -26.2,
-              "margin_to_limit": -1.2,
-              "summary": "RMSE rises from 4.44 to 4.50 umol/L (+0.05 umol/L, +1.2%): offset within the +/-2.0 umol/L accuracy, no correction needed",
+              "margin_to_target": -27.8,
+              "margin_to_limit": -2.8,
+              "summary": "RMSE rises from 4.11 to 4.23 umol/L (+0.12 umol/L, +2.8%): offset within the +/-2.0 umol/L accuracy, no correction needed",
               "details": {
-                "rmse_before_um": 4.44,
-                "rmse_after_um": 4.5,
-                "change_um": 0.05,
-                "change_pct": 1.2,
-                "n_matchups": 5
+                "rmse_before_um": 4.11,
+                "rmse_after_um": 4.23,
+                "change_um": 0.12,
+                "change_pct": 2.8,
+                "n_matchups": 6
               },
               "level": 1,
               "assessed": false,
@@ -25039,19 +25038,19 @@
               "criterion": "offset_abs_um",
               "severity": "major",
               "outcome": "pass",
-              "value": 0.515,
+              "value": 1.092,
               "units": "umol/L",
               "better": "lower",
               "target_value": 2.0,
               "limit_value": 5.0,
               "target": "<= 2.0",
               "limit": "<= 5.0",
-              "margin_to_target": 1.485,
-              "margin_to_limit": 4.485,
-              "summary": "bottle - SUNA median +0.51 umol/L (sensor accuracy +/-2.0 umol/L, guide 3.1)",
+              "margin_to_target": 0.908,
+              "margin_to_limit": 3.908,
+              "summary": "bottle - SUNA median +1.09 umol/L (sensor accuracy +/-2.0 umol/L, guide 3.1)",
               "details": {
-                "offset_um": 0.515,
-                "offset_iqr_um": 7.909,
+                "offset_um": 1.092,
+                "offset_iqr_um": 6.22,
                 "accuracy_um": 2.0
               },
               "level": 1,
@@ -25064,19 +25063,19 @@
               "criterion": "fit_r2",
               "severity": "major",
               "outcome": "fail",
-              "value": 0.8804,
+              "value": 0.8873,
               "units": "",
               "better": "higher",
               "target_value": 0.98,
               "limit_value": 0.95,
               "target": ">= 0.98",
               "limit": "> 0.95",
-              "margin_to_target": -0.0996,
-              "margin_to_limit": -0.0696,
-              "summary": "SUNA = +10.26 + 0.573 x bottle, R^2 0.880",
+              "margin_to_target": -0.0927,
+              "margin_to_limit": -0.0627,
+              "summary": "SUNA = +3.29 + 0.828 x bottle, R^2 0.887",
               "details": {
-                "slope": 0.5729,
-                "intercept_um": 10.258
+                "slope": 0.828,
+                "intercept_um": 3.288
               },
               "level": 3,
               "assessed": true,
@@ -25088,18 +25087,18 @@
               "criterion": "fit_slope_departure",
               "severity": "major",
               "outcome": "fail",
-              "value": 0.4271,
+              "value": 0.172,
               "units": "",
               "better": "lower",
               "target_value": 0.05,
               "limit_value": 0.1,
               "target": "<= 0.05",
               "limit": "<= 0.1",
-              "margin_to_target": -0.3771,
-              "margin_to_limit": -0.3271,
-              "summary": "fit slope 0.573 is 42.7% from 1",
+              "margin_to_target": -0.122,
+              "margin_to_limit": -0.072,
+              "summary": "fit slope 0.828 is 17.2% from 1",
               "details": {
-                "slope": 0.5729
+                "slope": 0.828
               },
               "level": 3,
               "assessed": true,
@@ -25111,16 +25110,16 @@
               "criterion": "temperature_vs_depth_offset_um",
               "severity": "minor",
               "outcome": "fail",
-              "value": 6.179,
+              "value": 5.602,
               "units": "umol/L",
               "better": "lower",
               "target_value": 0.5,
               "limit_value": 1.0,
               "target": "<= 0.5",
               "limit": "<= 1.0",
-              "margin_to_target": -5.679,
-              "margin_to_limit": -5.179,
-              "summary": "offset matched by temperature +0.51 vs by depth +6.69 umol/L",
+              "margin_to_target": -5.102,
+              "margin_to_limit": -4.602,
+              "summary": "offset matched by temperature +1.09 vs by depth +6.69 umol/L",
               "details": {
                 "offset_depth_um": 6.694
               },
@@ -25134,20 +25133,20 @@
               "criterion": "profile_offset_range_um",
               "severity": "minor",
               "outcome": "fail",
-              "value": 6.281,
+              "value": 6.079,
               "units": "umol/L",
               "better": "lower",
               "target_value": 1.0,
               "limit_value": 2.0,
               "target": "<= 1.0",
               "limit": "<= 2.0",
-              "margin_to_target": -5.281,
-              "margin_to_limit": -4.281,
-              "summary": "21 SUNA profiles in the request give offsets -0.88 to +5.40 umol/L",
+              "margin_to_target": -5.079,
+              "margin_to_limit": -4.079,
+              "summary": "21 SUNA profiles in the request give offsets -0.88 to +5.20 umol/L",
               "details": {
                 "n_profiles": 21,
                 "min_um": -0.884,
-                "max_um": 5.397
+                "max_um": 5.195
               },
               "level": 2,
               "assessed": true,
@@ -25159,19 +25158,19 @@
               "criterion": "time_gap_h",
               "severity": "minor",
               "outcome": "fail",
-              "value": 445.66,
+              "value": 445.68,
               "units": "h",
               "better": "lower",
               "target_value": 6.0,
               "limit_value": 24.0,
               "target": "<= 6.0",
               "limit": "<= 24.0",
-              "margin_to_target": -439.66,
-              "margin_to_limit": -421.66,
-              "summary": "SUNA profile 445.66 h after the CTD cast (profile #3)",
+              "margin_to_target": -439.68,
+              "margin_to_limit": -421.68,
+              "summary": "SUNA profile 445.68 h after the CTD cast (profile #3)",
               "details": {
-                "profiler_minus_cast_h": 445.66,
-                "profile_mean_time_utc": "2024-08-27T21:13:24.954336765+00:00"
+                "profiler_minus_cast_h": 445.68,
+                "profile_mean_time_utc": "2024-08-27T21:15:10.841093648+00:00"
               },
               "level": 2,
               "assessed": true,
@@ -25191,7 +25190,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:1565a5d6-f747-5ff5-8b91-bd5c4235683f",
+          "record_id": "urn:uuid:01283c82-53dc-57ea-976e-cc326aa5f0e8",
           "status": {
             "level": 2,
             "label": "minor issues",
@@ -25480,7 +25479,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:e181349b-acb8-5543-9b16-ee1eec826a93",
+          "record_id": "urn:uuid:9666430b-921a-5837-bfbe-c62d802e652d",
           "status": {
             "level": 2,
             "label": "minor issues",
@@ -25737,7 +25736,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:513f8438-35fe-58f3-873b-2a4ed1077773",
+          "record_id": "urn:uuid:2c0903ad-60ee-5438-bbc3-d2bd2e036db4",
           "status": {
             "level": 2,
             "label": "minor issues",
@@ -25983,7 +25982,7 @@
               "summary": "SUNA profile 10.64 h after the CTD cast (profile #2)",
               "details": {
                 "profiler_minus_cast_h": 10.64,
-                "profile_mean_time_utc": "2016-07-19T06:44:58.927468617+00:00"
+                "profile_mean_time_utc": "2016-07-19T06:44:58.927468618+00:00"
               },
               "level": 1,
               "assessed": true,
@@ -26003,7 +26002,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:4a79d554-9943-53ce-bfa9-75af3dcc3e48",
+          "record_id": "urn:uuid:eca655ee-8514-5712-a108-f86d6f190f4c",
           "status": {
             "level": 2,
             "label": "minor issues",
@@ -26267,7 +26266,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:eb664ade-e0a4-5c83-ae1e-9f09327b83d6",
+          "record_id": "urn:uuid:58d5716f-05ab-5c0f-9332-fe82ec71b219",
           "status": {
             "level": 1,
             "label": "good",
@@ -26525,7 +26524,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:d7563090-5414-5d8b-b100-3d696d788ea2",
+          "record_id": "urn:uuid:22ff739c-070b-56e7-9ce5-fd0bd5959e32",
           "status": {
             "level": 2,
             "label": "minor issues",
@@ -26802,7 +26801,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:db562b3d-e687-5d95-be8d-1bf90d52b8f0",
+          "record_id": "urn:uuid:401af864-f249-54a9-bc21-790de07a988f",
           "status": {
             "level": 1,
             "label": "good",
@@ -27062,7 +27061,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:de52de22-9fbe-5576-b3bf-4068ad3d38b9",
+          "record_id": "urn:uuid:23b0cb9e-b987-5755-81f3-fa32d26b7724",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -27328,7 +27327,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:b96c3c2c-e64e-5fa3-90e4-8440eee9fc12",
+          "record_id": "urn:uuid:ee94a528-51b5-5834-ad74-5b19e0eaebf2",
           "status": {
             "level": 3,
             "label": "use with caution",
@@ -27595,7 +27594,7 @@
           "point": "start",
           "calibrated": true,
           "calibration": "calibrated",
-          "record_id": "urn:uuid:e993fb65-77df-58c3-8c93-03be65a699f8",
+          "record_id": "urn:uuid:6c9f2d31-cd62-5d5e-af45-e115473460b1",
           "status": {
             "level": 2,
             "label": "minor issues",

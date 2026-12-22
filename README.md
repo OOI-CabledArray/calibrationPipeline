@@ -35,7 +35,7 @@ To rebuild it from committed code:
 
 ```
 pip install -r requirements-dev.txt
-python scripts/get_raw.py --instrument DOFSTA
+python scripts/get_raw.py --instrument CTDPFA --instrument DOFSTA --instrument NUTNRA
 python scripts/run_all.py
 python scripts/fetch_annotations.py
 python scripts/cube_check.py

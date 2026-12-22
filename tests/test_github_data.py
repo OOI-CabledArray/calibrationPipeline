@@ -98,7 +98,7 @@ def test_bottle_ids_compare_on_the_number(raw, expected):
 # ---------------------------------------------------------------- config / pipeline behaviour (no network)
 def test_year_without_profiler_file_is_reported_missing_and_nothing_is_written(tmp_path):
     cfg = load_config(ROOT / "config" / "cruises.toml")
-    del cfg["years"]["2024"]["inputs"]["profiler_nc"]
+    del cfg["years"]["2024"]["inputs"]["salinity_zarr"]
     (tmp_path / "c.json").write_text(json.dumps(cfg), encoding="utf8")
     with pytest.raises(MissingInputError) as e:
         run_year(2024, tmp_path / "c.json", tmp_path)

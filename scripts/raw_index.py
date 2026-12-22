@@ -68,16 +68,17 @@ def used_files(out: Path) -> dict:
     return {u: {**e, "used_by": sorted(e["used_by"])} for u, e in found.items()}
 
 
-def oxygen_windows(config: Path) -> dict:
-    """ooinet files whose windows oxygen reads."""
+def zarr_windows(config: Path) -> dict:
+    """ooinet files whose windows runs read."""
     from rca_sal.pipeline import load_config
     cfg, found = load_config(config), {}
     default = cfg["sites"]["default"]
     for year, base in cfg["years"].items():
         for site, run in ((default, base), *base.get("sites", {}).items()):
-            nc = run.get("oxygen", {}).get("replaced_ooinet_files")
-            for url in ([nc] if isinstance(nc, str) else nc or []):
-                found.setdefault(url, {"used_by": set(), "sha256": None})["used_by"].add(f"{year if site == default else f'{year}-{site}'}/oxygen")
+            for var, own in (("salinity", run), ("oxygen", run.get("oxygen", {})), ("nitrate", run.get("nitrate", {}))):
+                nc = own.get("replaced_ooinet_files")
+                for url in ([nc] if isinstance(nc, str) else nc or []):
+                    found.setdefault(url, {"used_by": set(), "sha256": None})["used_by"].add(f"{year if site == default else f'{year}-{site}'}/{var}")
     return found
 
 
@@ -109,7 +110,7 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     cfg = load_raw_config()
     files = used_files(Path(a.outputs))
-    for url, use in oxygen_windows(Path(a.config)).items():
+    for url, use in zarr_windows(Path(a.config)).items():
         e = files.setdefault(url, {"used_by": [], "sha256": None})
         e["used_by"] = sorted(set(e["used_by"]) | use["used_by"])
     missing = [u for u in files if not (ROOT / u).is_file()]
@@ -122,7 +123,7 @@ def main(argv=None) -> int:
         print(f"{i}/{len(files)} {rows[-1]['file'][:90]}", flush=True)
     out = ROOT / cfg["index"]
     doc = {"dateCreated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-           "description": "Raw OOINet files the runs read, with what is needed to pull and compare the same data from the OOI Zarr stores.",
+           "description": "Raw OOINet files the runs name, with what is needed to pull and compare the same data from the OOI Zarr stores.",
            "store_url": f"https://{cfg['bucket']}.s3.us-west-2.amazonaws.com", "files": rows}
     out.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf8", newline="\n")
     print(f"{len(rows)} files -> {out.relative_to(ROOT).as_posix()}")

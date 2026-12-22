@@ -70,7 +70,7 @@ Every input file with its source and SHA-256, the settings, the code version, th
 
 ## Raw data from OOI
 
-Pulls the raw data the selected run used from the public OOI Zarr stores, compares each window with the file the run read, and plots it. See [Raw data](../provenance.md#raw-data).
+Pulls the raw data the selected run used from the public OOI Zarr stores, compares each window with the OOINet file of the same time, and plots it. See [Raw data](../provenance.md#raw-data).
 
 ## Other pages
 

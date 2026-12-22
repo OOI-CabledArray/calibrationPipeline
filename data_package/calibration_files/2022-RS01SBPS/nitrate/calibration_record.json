@@ -4,20 +4,20 @@
     "prov": "http://www.w3.org/ns/prov#",
     "rca": "urn:rca-salinity:term/"
   },
-  "@id": "urn:uuid:db562b3d-e687-5d95-be8d-1bf90d52b8f0",
+  "@id": "urn:uuid:401af864-f249-54a9-bc21-790de07a988f",
   "@type": [
     "Dataset",
     "prov:Entity"
   ],
   "name": "RCA SUNA nitrate validation, Cabled-13 TN407 (2022), Slope Base Shallow Profiler",
-  "dateCreated": "2026-12-19T03:13:10+00:00",
+  "dateCreated": "2026-12-22T21:14:42+00:00",
   "variableMeasured": "salinity_corrected_nitrate",
   "rca:correctionKind": "additive",
   "rca:site": "RS01SBPS",
   "prov:wasGeneratedBy": {
     "@type": "prov:Activity",
-    "prov:startedAtTime": "2026-12-19T03:13:09+00:00",
-    "prov:endedAtTime": "2026-12-19T03:13:10+00:00",
+    "prov:startedAtTime": "2026-12-22T21:14:41+00:00",
+    "prov:endedAtTime": "2026-12-22T21:14:42+00:00",
     "prov:wasAssociatedWith": {
       "@type": [
         "SoftwareApplication",
@@ -57,7 +57,7 @@
         },
         {
           "path": "rca_sal/deployments.py",
-          "sha256": "ee0ad6e34c8878510bd5821029c5235dfde1bbfbc7996ab5fc123bf86cc541de",
+          "sha256": "c8824a0186b2278a6a44c12f44130a9e2a941ddeaeea0822520a1651435a7746",
           "role": "code"
         },
         {
@@ -77,7 +77,7 @@
         },
         {
           "path": "rca_sal/inputs_check.py",
-          "sha256": "64ab28eeac2049c3f2c517c872966e7debfd95b32a7d9392daac614a711e53ce",
+          "sha256": "5e1be491f5fe6c795cab1493b222b6d9ba09f531d2c6fc23016ab31beaee67fc",
           "role": "code"
         },
         {
@@ -122,17 +122,17 @@
         },
         {
           "path": "rca_sal/pipeline.py",
-          "sha256": "4a3a16b15f0d6b060a5dfb337bfe0a94332881a1d6dfc2b52d55195328ebaa3d",
+          "sha256": "768c1e1d56755f4cc26577453adbb6e238cc0caddce7f500e03e27f279e5ae0c",
           "role": "code"
         },
         {
           "path": "rca_sal/pipeline_no3.py",
-          "sha256": "3a5b708dc31fa24690af09a1b3d82f4c2debc3c977850c30aa5a65442e28ddf9",
+          "sha256": "801c2528815ecba092dbae8bb33fc3bfbef4604605fe2f391e860321978cb1e8",
           "role": "code"
         },
         {
           "path": "rca_sal/pipeline_o2.py",
-          "sha256": "aa6cf1c216e40a0fb24a4ac8b3a8c145d03780b4db0136b04ff71d1b53cd1d15",
+          "sha256": "f7fcc526f4023af1ea4d5759cae01c805a8912db50698ce3f4657f90addf223f",
           "role": "code"
         },
         {
@@ -142,7 +142,7 @@
         },
         {
           "path": "rca_sal/profiler.py",
-          "sha256": "05f8c987f9fce6324cc04d8e100c22ac03816178697ba286258747b11470a4e7",
+          "sha256": "3e40b414e7484a1e337c31a097e56b9369f378acf4fe222490f0f228f455dab4",
           "role": "code"
         },
         {
@@ -182,7 +182,7 @@
         },
         {
           "path": "config/cruises.toml",
-          "sha256": "edc9578aeb3652cbcc7684c590edd5f160917fa42c7958e5ea0495b37bd24933",
+          "sha256": "96aae8bdc169c86606b9a1547d27cd70a42cffde48e993a384d6e5feb920c30b",
           "role": "config"
         },
         {
@@ -192,7 +192,7 @@
         }
       ],
       "rca:codeVersion": {
-        "git_commit": "3f85ca1e16a39ed03a2581dfb27e4bed40d95aea",
+        "git_commit": "30a30e701c2cbb095b4677dc9c813468a6cdc584",
         "uncommitted_changes_in_code_or_config": false
       },
       "rca:runtime": {
@@ -222,11 +222,11 @@
           "prov:Entity"
         ],
         "name": "deployment0010_RS01SBPS-SF01A-4A-NUTNRA101-streamed-nutnr_a_sample_20220915T162049.302183-20220917T083011.214283.nc",
-        "contentUrl": "data/raw/ooinet/20261215T220831746Z/deployment0010_RS01SBPS-SF01A-4A-NUTNRA101-streamed-nutnr_a_sample_20220915T162049.302183-20220917T083011.214283.nc",
-        "sha256": "16344a838182d898320071042085103e47ee3aa079492dc90821ab6eb1e50776",
-        "contentSize": 851078,
-        "dateModified": "2026-12-15T22:09:18+00:00",
-        "rca:role": "nutnr_nc",
+        "contentUrl": "data/raw/zarr/RS01SBPS/NUTNRA/deployment0010_RS01SBPS-SF01A-4A-NUTNRA101-streamed-nutnr_a_sample_20220915T162049.302183-20220917T083011.214283.nc",
+        "sha256": "f9716b4d8da71ed4b59c1f69a65327252839a1ed3468d856cba69a9ffa0a9a5d",
+        "contentSize": 93254,
+        "dateModified": "2026-12-22T20:59:35+00:00",
+        "rca:role": "nitrate_zarr",
         "description": null
       },
       {
@@ -338,12 +338,12 @@
       "end_utc": "2022-09-15T18:15:42.647741952+00:00",
       "n_samples": 371,
       "deployment": 10,
-      "depth_min_m": 190.897285116921,
-      "depth_max_m": 190.92857174481748,
+      "depth_min_m": 190.89709540216342,
+      "depth_max_m": 190.92838201123357,
       "temperature_min": 7.439978874333121,
       "temperature_max": 7.446019085856731,
-      "mean_time_utc": "2022-09-15T17:18:12.523206447+00:00",
-      "hours_from_cast": -5.9191602204313885,
+      "mean_time_utc": "2022-09-15T17:18:12.523206446+00:00",
+      "hours_from_cast": -5.9191602204316665,
       "kind": "parked"
     },
     {
@@ -352,8 +352,8 @@
       "end_utc": "2022-09-16T08:30:10.024372224+00:00",
       "n_samples": 220,
       "deployment": 10,
-      "depth_min_m": 5.824392782675039,
-      "depth_max_m": 187.4248498860244,
+      "depth_min_m": 5.824384524883783,
+      "depth_max_m": 187.42466228446992,
       "temperature_min": 7.3532596000564325,
       "temperature_max": 17.310436316481347,
       "mean_time_utc": "2022-09-16T07:55:44.254697318+00:00",
@@ -366,8 +366,8 @@
       "end_utc": "2022-09-16T21:50:16.938790400+00:00",
       "n_samples": 220,
       "deployment": 10,
-      "depth_min_m": 6.455284925013385,
-      "depth_max_m": 187.5806340379661,
+      "depth_min_m": 6.455275783380226,
+      "depth_max_m": 187.5804463406721,
       "temperature_min": 7.477264462612297,
       "temperature_max": 17.14687886084659,
       "mean_time_utc": "2022-09-16T21:15:24.048986281+00:00",
@@ -380,8 +380,8 @@
       "end_utc": "2022-09-17T08:30:11.214282752+00:00",
       "n_samples": 214,
       "deployment": 10,
-      "depth_min_m": 5.78309121336665,
-      "depth_max_m": 186.8763969924841,
+      "depth_min_m": 5.783083020380998,
+      "depth_max_m": 186.87620972869547,
       "temperature_min": 7.509952208686554,
       "temperature_max": 17.315189387862073,
       "mean_time_utc": "2022-09-17T07:56:27.173447443+00:00",
@@ -397,15 +397,15 @@
       "profile_id": 2,
       "deployment": 10,
       "profile_kind": "full",
-      "depth_span_m": 181.60045710334936,
+      "depth_span_m": 181.60027775958613,
       "profile_mean_time_utc": "2022-09-16T07:55:44.254697318+00:00",
       "hours_from_cast": 8.706320749255,
       "n_sensor_samples": 220,
       "n_spikes_removed": 0,
       "n_negative": 17,
       "n_bins": 92,
-      "depth_min_m": 5.824392782675039,
-      "depth_max_m": 187.4248498860244,
+      "depth_min_m": 5.824384524883783,
+      "depth_max_m": 187.42466228446992,
       "temperature_min": 7.3532596000564325,
       "temperature_max": 17.310436316481347,
       "n_bottles_usable": 12,
@@ -432,31 +432,31 @@
       "profile_id": 2,
       "deployment": 10,
       "profile_kind": "full",
-      "depth_span_m": 181.60045710334936,
+      "depth_span_m": 181.60027775958613,
       "profile_mean_time_utc": "2022-09-16T07:55:44.254697318+00:00",
       "hours_from_cast": 8.706320749255,
       "n_sensor_samples": 220,
       "n_spikes_removed": 0,
       "n_negative": 17,
       "n_bins": 92,
-      "depth_min_m": 5.824392782675039,
-      "depth_max_m": 187.4248498860244,
+      "depth_min_m": 5.824384524883783,
+      "depth_max_m": 187.42466228446992,
       "temperature_min": 7.3532596000564325,
       "temperature_max": 17.310436316481347,
       "n_bottles_usable": 12,
       "annotations_on_samples": null,
       "n_matchups": 10,
       "n_outliers": 0,
-      "offset_um": 1.2739758572482138,
-      "offset_iqr_um": 1.4254817283808907,
-      "mean_diff_um": 1.4435516130748909,
-      "rmse_before_um": 1.8476403697604735,
-      "rmse_after_um": 1.1656284199184959,
-      "max_abs_diff_um": 3.216681682597084,
+      "offset_um": 1.2739354877133575,
+      "offset_iqr_um": 1.4254775131786972,
+      "mean_diff_um": 1.4435354499736084,
+      "rmse_before_um": 1.8476287180657969,
+      "rmse_after_um": 1.1656334894338058,
+      "max_abs_diff_um": 3.2166716819568144,
       "within_accuracy": true,
-      "fit_slope": 0.9480417185930474,
-      "fit_intercept_um": -0.33961256232366294,
-      "fit_r2": 0.9921882989719842,
+      "fit_slope": 0.9480424399116133,
+      "fit_intercept_um": -0.33961172482036917,
+      "fit_r2": 0.9921881996165969,
       "mean_profiler_minus_cast_h": 8.706320749255,
       "n_annotation_excluded": 0
     },
@@ -467,15 +467,15 @@
       "profile_id": 1,
       "deployment": 10,
       "profile_kind": "parked",
-      "depth_span_m": 0.031286627896463415,
-      "profile_mean_time_utc": "2022-09-15T17:18:12.523206447+00:00",
-      "hours_from_cast": -5.9191602204313885,
+      "depth_span_m": 0.03128660907015046,
+      "profile_mean_time_utc": "2022-09-15T17:18:12.523206446+00:00",
+      "hours_from_cast": -5.9191602204316665,
       "n_sensor_samples": 371,
       "n_spikes_removed": 0,
       "n_negative": 0,
       "n_bins": 1,
-      "depth_min_m": 190.897285116921,
-      "depth_max_m": 190.92857174481748,
+      "depth_min_m": 190.89709540216342,
+      "depth_max_m": 190.92838201123357,
       "temperature_min": 7.439978874333121,
       "temperature_max": 7.446019085856731,
       "n_bottles_usable": 12,
@@ -489,7 +489,7 @@
       "rmse_after_um": 0.0,
       "max_abs_diff_um": 1.305005060772153,
       "within_accuracy": true,
-      "mean_profiler_minus_cast_h": -5.9191602204313885,
+      "mean_profiler_minus_cast_h": -5.9191602204316665,
       "n_annotation_excluded": 0
     },
     {
@@ -499,15 +499,15 @@
       "profile_id": 2,
       "deployment": 10,
       "profile_kind": "full",
-      "depth_span_m": 181.60045710334936,
+      "depth_span_m": 181.60027775958613,
       "profile_mean_time_utc": "2022-09-16T07:55:44.254697318+00:00",
       "hours_from_cast": 8.706320749255,
       "n_sensor_samples": 220,
       "n_spikes_removed": 0,
       "n_negative": 17,
       "n_bins": 92,
-      "depth_min_m": 5.824392782675039,
-      "depth_max_m": 187.4248498860244,
+      "depth_min_m": 5.824384524883783,
+      "depth_max_m": 187.42466228446992,
       "temperature_min": 7.3532596000564325,
       "temperature_max": 17.310436316481347,
       "n_bottles_usable": 12,
@@ -534,15 +534,15 @@
       "profile_id": 3,
       "deployment": 10,
       "profile_kind": "full",
-      "depth_span_m": 181.1253491129527,
+      "depth_span_m": 181.12517055729188,
       "profile_mean_time_utc": "2022-09-16T21:15:24.048986281+00:00",
       "hours_from_cast": 22.03404138507806,
       "n_sensor_samples": 220,
       "n_spikes_removed": 0,
       "n_negative": 14,
       "n_bins": 91,
-      "depth_min_m": 6.455284925013385,
-      "depth_max_m": 187.5806340379661,
+      "depth_min_m": 6.455275783380226,
+      "depth_max_m": 187.5804463406721,
       "temperature_min": 7.477264462612297,
       "temperature_max": 17.14687886084659,
       "n_bottles_usable": 12,
@@ -569,15 +569,15 @@
       "profile_id": 4,
       "deployment": 10,
       "profile_kind": "full",
-      "depth_span_m": 181.09330577911746,
+      "depth_span_m": 181.0931267083145,
       "profile_mean_time_utc": "2022-09-17T07:56:27.173447443+00:00",
       "hours_from_cast": 32.71824262428972,
       "n_sensor_samples": 214,
       "n_spikes_removed": 0,
       "n_negative": 7,
       "n_bins": 92,
-      "depth_min_m": 5.78309121336665,
-      "depth_max_m": 186.8763969924841,
+      "depth_min_m": 5.783083020380998,
+      "depth_max_m": 186.87620972869547,
       "temperature_min": 7.509952208686554,
       "temperature_max": 17.315189387862073,
       "n_bottles_usable": 12,
@@ -624,6 +624,11 @@
   },
   "rca:flags": [
     {
+      "severity": "info",
+      "code": "nitrate_from_zarr",
+      "text": "Sensor nitrate and its merged CTD values are those of the public Zarr store the package applies to, over the window of the OOINet SUNA file; depth is computed from the merged pressure and the store's latitude."
+    },
+    {
       "severity": "caveat",
       "code": "nitrate_negative",
       "text": "38 SUNA sample(s) are negative; kept (guide 3.5.2: evaluate, do not assume)."
@@ -637,8 +642,8 @@
   "rca:outputs": [
     {
       "name": "bottle_matchups.csv",
-      "sha256": "40fc7861bacec47e0ae0c6dc3af7921b6b99fb64ce1145d0fd94aae153c38268",
-      "contentSize": 12899
+      "sha256": "bd6173c35c37d92c950ca3479d9008e733ab96b0ea396425cc42ff945dc2ddb2",
+      "contentSize": 12900
     },
     {
       "name": "bottles.csv",
@@ -647,23 +652,23 @@
     },
     {
       "name": "calibration_table.csv",
-      "sha256": "96cf2bc7543d29ea187e69d7bdc106ef9299ad5ecbadb37d897807778b638089",
-      "contentSize": 3964
+      "sha256": "2176f7475aa742629d7d462d568c1081b6d99fba231e0f52d711b527e6dcaf96",
+      "contentSize": 3975
     },
     {
       "name": "profiles.csv",
-      "sha256": "ade3f8b1e1527d4c1bdcb65d3d0fdb6fc3275c482523ce95229f01a68066bc27",
-      "contentSize": 997
+      "sha256": "0943d359397dfd7daaf4a5abc1312a10d94f6639f6878fd7b68a27d0ef2d1d6e",
+      "contentSize": 1002
     },
     {
       "name": "sensor_profiles.csv",
-      "sha256": "c44978e3ccf1d5bc798251626f29e089178a67e7575db0f70f4a53477a0b0c9c",
-      "contentSize": 57058
+      "sha256": "4745f1beca7b7a17613a5cddd144c3ffaa0646e6c8f523eadbb2faa21e0769f6",
+      "contentSize": 57046
     },
     {
       "name": "sensor_samples.csv",
-      "sha256": "1840756b0bf2945fa0a04542829ce28e18d0837dcffb2dcec58bc820f7a3d3a4",
-      "contentSize": 203627
+      "sha256": "c9feb707ff2ef738b5693fea5f90f92f6102affa2babea171aa612047221c279",
+      "contentSize": 204006
     }
   ]
 }

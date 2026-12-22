@@ -9,7 +9,7 @@ import pandas as pd
 from . import calibrate as cal
 from . import oxygen as ox
 from . import ooi_qc, profiler, seabird
-from .pipeline import OXYGEN_BOTTLE_ROLES, OXYGEN_DATA_ROLES, OXYGEN_REQUIRED, PROJECT_ROOT, MissingInputError, Run, deployment_at, flag, qartod_note, require_roles
+from .pipeline import OXYGEN_BOTTLE_ROLES, OXYGEN_REQUIRED, PROJECT_ROOT, MissingInputError, Run, data_role, deployment_at, flag, qartod_note, require_roles
 
 
 def _summary_flags(wink: pd.DataFrame) -> list[dict]:
@@ -30,7 +30,7 @@ def run_year_oxygen(year: int, config_path: str | Path, out_root: str | Path, ro
     shared = ("reference_cnv", "reference_btl", "discrete_summary_csv", "profile_index_csv")
     inputs = {k: run.ycfg["inputs"][k] for k in shared if k in run.ycfg["inputs"]} | ocfg["inputs"]
     require_roles(inputs, OXYGEN_REQUIRED)
-    role = next((r for r in OXYGEN_DATA_ROLES if r in inputs), OXYGEN_DATA_ROLES[-1])
+    role = data_role(inputs, "oxygen")
     require_roles(inputs, (role,))
     if not any(r in inputs for r in OXYGEN_BOTTLE_ROLES):
         raise MissingInputError([{"role": " or ".join(OXYGEN_BOTTLE_ROLES), "path": "(not configured for this year)"}])
