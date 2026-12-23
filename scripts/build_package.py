@@ -212,7 +212,7 @@ def build(a) -> int:
                **dict(zip(("value_iqr", "rmse_before", "rmse_after"), (p.get(c) for c in SPREAD[v]))), "n_compared": p.get("n_matchups", p["n_bins"])}
         if v == "salinity":
             row |= {"conductivity_slope_an31": p["an31_slope"], **autosal(r), **deep(r, daily, pkg["deep_check"]["calibration_window_d"], t, value)}
-        checks = {f"check_{c['criterion']}": c["outcome"] for c in e["checks"]}
+        checks = {k: x for c in e["checks"] for k, x in ((f"check_{c['criterion']}", c["outcome"]), (f"check_{c['criterion']}_value", c["value"]))}
         table.append({**row, "record_id": r["record"]["@id"], "record_sha256": sha256_file(r["folder"] / "calibration_record.json"), **checks})
         if e["point"] == "start":
             by_dep[(v, r["site"], e["deployment"])] = (r, table[-1], limits(r, notes, drift, pkg), windows.get(key))

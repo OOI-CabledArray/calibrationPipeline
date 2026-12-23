@@ -81,7 +81,8 @@ Each row of `segments.csv` also says how its calibration was graded:
 | `used` | true when the period's samples are calibrated (flag 1 or 2) |
 | `level_set_by_checks` | the checks that set `level`, separated by spaces; empty at level 1 |
 | `check_<name>` | the outcome of one check: `pass`, `marginal`, `fail`, or `n/a` when it could not be assessed; empty when the check does not apply to the variable |
+| `check_<name>_value` | the number that check measured; empty when there was nothing to measure |
 
-A check's severity decides how far a marginal or failed outcome lowers the level; the worst one sets it. `calibrations.csv` has the same `check_` columns, and its `level_set_by` and `other_issues` give each check's value and threshold.
+A check's severity decides how far a marginal or failed outcome lowers the level; the worst one sets it. Each check, its unit, target and limit are listed in the [manual](https://ooi-cabledarray.github.io/calibrationPipeline/segments/). `calibrations.csv` has the same `check_` columns, and its `level_set_by` and `other_issues` put the marginal and failed ones in words.
 
 To trace a value: `segments.csv` -> `record_id` -> `calibrations.csv` -> `calibration_files/<run>/<variable>/calibration_record.json`.

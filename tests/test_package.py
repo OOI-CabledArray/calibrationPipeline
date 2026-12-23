@@ -161,6 +161,24 @@ class TestBuilt:
                         & (seg["start_utc"] < d.stop) & (seg["stop_utc"] > d.start)]
                 assert set(s["flag"]) <= {2, 6}
 
+    def test_checks_carry_the_values_of_the_summary(self):
+        s = json.loads((ROOT / "outputs" / "deployments.json").read_text(encoding="utf8"))
+        checks = {e["record_id"]: e["checks"] for g in s["instruments"] for e in g["deployments"] if e.get("calibrated")}
+        for table in (self.cal, self.seg):
+            t = pd.read_csv(BUILT / ("segments.csv" if table.equals(self.seg) else "calibrations.csv"), keep_default_na=False, dtype=str)
+            names = [c for c in t if c.startswith("check_") and not c.endswith("_value")]
+            assert names and [c for c in t if c.startswith("check_")] == [x for c in names for x in (c, f"{c}_value")] or table is not self.seg
+            for r in t[t["record_id"] != ""].to_dict("records"):
+                have = {c["criterion"]: c for c in checks[r["record_id"]]}
+                for c in names:
+                    x = have.get(c[6:])
+                    assert r[c] == (x["outcome"] if x else "")
+                    assert r[f"{c}_value"] == "" if x is None or x["value"] is None else float(r[f"{c}_value"]) == x["value"]
+
+    def test_the_manual_explains_every_column(self):
+        text = (ROOT / "manual" / "segments.md").read_text(encoding="utf8") + (ROOT / "manual" / "generated" / "segment_checks.md").read_text(encoding="utf8")
+        assert [c for c in self.seg if f"`{c.removesuffix('_value') if c.startswith('check_') else c}`" not in text] == []
+
     def test_values_are_those_of_the_records(self):
         cal, seg = self.cal, self.seg
         for r in cal.itertuples():

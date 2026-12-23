@@ -8,13 +8,13 @@ The salinity, oxygen and nitrate sensors on the three shallow profilers of the O
 
 ## The correction table
 
-Each [release](https://github.com/OOI-CabledArray/calibrationPipeline/releases/latest) of the public repository carries the corrections as one file, `segments.csv`, with one row per period of a deployment. To apply it, match each sample on `store`, `zarr_variable`, `deployment` and `start_utc` <= time < `stop_utc`. Where `flag` is 2, add `value` (salinity, nitrate) or multiply by it (oxygen), as `method` says. Do not correct samples whose QARTOD summary flag is *fail* (4).
+Each [release](https://github.com/OOI-CabledArray/calibrationPipeline/releases/latest) of the public repository carries the corrections as one file, `segments.csv`, with one row per period of a deployment. To apply it, match each sample on `store`, `zarr_variable`, `deployment` and `start_utc` <= time < `stop_utc`. Where `flag` is 2, add `value` (salinity, nitrate) or multiply by it (oxygen), as `method` says. Do not correct samples whose QARTOD summary flag is *fail* (4). [The segments.csv release](segments.md) explains how the file is built and what every column holds.
 
 The table and everything behind it are in the repository, in `data_package/`:
 
 | File | Contents |
 |---|---|
-| `segments.csv` | One row per period of a deployment: store, variable, deployment, start, stop, flag, value and level, whether it is used, and the outcome of every check |
+| `segments.csv` | One row per period of a deployment: store, variable, deployment, start, stop, flag, value and level, whether it is used, and the outcome and value of every check |
 | `rca_calibration.py` | `calibrate(ds, store=name)`: adds calibrated values, flags and levels to a dataset opened from `s3://ooi-data` |
 | `calibrations.csv` | One row per calibration, with its cruise, cast, spread and checks |
 | `calibration_files/` | The full record and table of each calibration |

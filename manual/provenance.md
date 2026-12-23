@@ -70,6 +70,7 @@ python scripts/run_all.py
 python scripts/fetch_annotations.py
 python scripts/cube_check.py
 python scripts/build_package.py
+python scripts/release_package.py --out dist
 ```
 
 - `fetch_annotations.py` needs an OOINet account, in the environment variables `OOI_API_USERNAME` and `OOI_API_TOKEN`. It also downloads the RCA-CRESST annotation ledger at the commit `config/package.toml` pins, and checks its SHA-256; `--only-ledger` does just that, without an account.

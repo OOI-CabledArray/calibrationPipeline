@@ -467,6 +467,50 @@ def cruise_regressions(cfg: dict) -> None:
     save(fig, "oxygen_cruise_offsets")
 
 
+# ---------------------------------------------------------------- the released table
+
+CHECK = {  # unit, what the value is
+    "temperature_match_reliable": ("1 or 0", "1 when the sensor was matched to the ship by temperature, 0 when depth had to be used"),
+    "far_cast_agreement": ("PSU; gain", "Only when cast and profiles are more than 48 h apart: difference between the temperature and the depth match"),
+    "rmse_reduction_pct": ("%", "How much the correction lowers the RMSE; negative when it raises it"),
+    "reference_median_abs_psu": ("PSU", "Ship CTD against Autosal bottles: size of the median difference"),
+    "primary_minus_single_upcast_psu": ("PSU", "Difference between the offset used and the one from the single upcast nearest the cast"),
+    "primary_minus_single_upcast_gain": ("gain", "Difference between the gain used and the one from the single upcast nearest the cast"),
+    "iqr_psu": ("PSU", "Spread (IQR) of the differences over the depth bins"),
+    "sensor_agreement_psu": ("PSU", "Difference between the offsets from the two ship salinity sensors"),
+    "time_gap_h": ("h", "Hours between the cast and the profiles, without sign"),
+    "chain_vs_direct_gain": ("gain", "Difference between the gain through the ship sensor and the gain straight from the bottles"),
+    "gain_departure_from_one": ("gain", "Distance of the gain from 1"),
+    "winkler_bottles_used": ("bottles", "Winkler bottles that set the ship gain"),
+    "gain_iqr": ("gain", "Spread (IQR) of the gain over the depth bins"),
+    "matchups_used": ("bottles", "Bottles matched to the SUNA profile"),
+    "offset_abs_um": ("µmol/L", "Size of the offset"),
+    "fit_r2": ("R²", "R² of the line through SUNA against bottles"),
+    "fit_slope_departure": ("slope", "Distance of that line's slope from 1"),
+    "temperature_vs_depth_offset_um": ("µmol/L", "Difference between the temperature and the depth match"),
+    "profile_offset_range_um": ("µmol/L", "Range of the offsets from the SUNA profiles around the cast"),
+    "full_profile": ("", "Listed only when the profiler was parked, so just one depth could be compared; always *fail*, never a value"),
+}
+
+
+def segment_tables(seg: pd.DataFrame, cfg: dict) -> None:
+    """flags and checks as released."""
+    names = {"sea_water_practical_salinity": "Salinity", "corrected_dissolved_oxygen": "Oxygen", "salinity_corrected_nitrate": "Nitrate"}
+    n = seg.groupby(["flag", "zarr_variable"]).size().unstack(fill_value=0)
+    table("segment_flags", pd.DataFrame([{"Flag": k, "Meaning": t, **{s: int(n.loc[k, v]) if k in n.index else 0 for v, s in names.items()}} for k, (t, _) in FLAG.items()]))
+    rows = []
+    for name, (unit, text) in CHECK.items():
+        for v in VAR:
+            if x := cfg["deployments"][v].get(name):
+                sign = (">= ", "> ") if x.get("better") == "higher" else ("<= ", "<= ")
+                rows.append({"Column": f"`check_{name}`", "Variable": v.capitalize(), "The value": text, "Unit": unit.split("; ")[0 if v == "salinity" else -1], "Severity": x["severity"],
+                             "Pass": f"{sign[0]}{x['target']:g}" if unit else "", "Fail unless": f"{sign[1]}{x['limit']:g}" if unit else ""})
+    assert {r["Column"][7:-1] for r in rows} == {k for v in VAR for k in cfg["deployments"][v]}
+    table("segment_checks", pd.DataFrame(rows))
+    (TABLES / "segment_size.md").write_text(f"This version has **{len(seg)} rows** and **{seg.shape[1]} columns**; {int(seg['record_id'].nunique())} calibrations are behind it. "
+                                            f"{int((seg['flag'] == 2).sum())} rows are corrected.\n", encoding="utf8", newline="\n")
+
+
 # ---------------------------------------------------------------- tables
 
 def tables(cal: pd.DataFrame, seg: pd.DataFrame, cfg: dict) -> None:
@@ -633,6 +677,7 @@ def main() -> None:
     deep_salinity(seg)
     cruise_regressions(cfg)
     tables(cal, seg, cfg)
+    segment_tables(seg, cfg)
     version = json.loads((ROOT / "data_package/manifest.json").read_text(encoding="utf8"))["version"]
     (TABLES / "version.md").write_text(f"The figures and tables show version **{version}** of the calibrations.\n", encoding="utf8", newline="\n")
     if not a.without_raw:
