@@ -2,18 +2,19 @@
 
 The salinity, oxygen and nitrate sensors on the three shallow profilers of the Ocean Observatories Initiative (OOI) Regional Cabled Array (RCA), checked against ship measurements from 2015 to 2025 and corrected where the ship data support it.
 
-- **To use the corrections:** download the [correction package](#the-correction-package).
+- **To use the corrections:** download the [correction table](#the-correction-table).
 - **To look at the results:** [get the viewer running](viewer/start.md).
 - **To read the methods:** read [Salinity](methods/salinity.md), [Oxygen](methods/oxygen.md) and [Nitrate](methods/nitrate.md), then the [limits](limits.md).
 
-## The correction package
+## The correction table
 
-Each [release](https://github.com/OOI-CabledArray/calibrationPipeline/releases/latest) of the public repository carries the corrections as one zip file, `rca_calibration_package_<version>.zip`. It unzips to a single folder:
+Each [release](https://github.com/OOI-CabledArray/calibrationPipeline/releases/latest) of the public repository carries the corrections as one file, `segments.csv`, with one row per period of a deployment. To apply it, match each sample on `store`, `zarr_variable`, `deployment` and `start_utc` <= time < `stop_utc`. Where `flag` is 2, add `value` (salinity, nitrate) or multiply by it (oxygen), as `method` says. Do not correct samples whose QARTOD summary flag is *fail* (4).
+
+The table and everything behind it are in the repository, in `data_package/`:
 
 | File | Contents |
 |---|---|
 | `segments.csv` | One row per period of a deployment: store, variable, deployment, start, stop, flag, value and level, whether it is used, and the outcome of every check |
-| `calibrations.zarr` | The same table as a small Zarr store |
 | `rca_calibration.py` | `calibrate(ds, store=name)`: adds calibrated values, flags and levels to a dataset opened from `s3://ooi-data` |
 | `calibrations.csv` | One row per calibration, with its cruise, cast, spread and checks |
 | `calibration_files/` | The full record and table of each calibration |
@@ -21,7 +22,9 @@ Each [release](https://github.com/OOI-CabledArray/calibrationPipeline/releases/l
 | `README.md` | How to apply it, and what every flag and column means |
 | `manifest.json` | The code version and the SHA-256 of every file |
 
-The original data is never changed: each variable gains `_calibrated`, `_calibration_flag` and `_calibration_level` next to it. Use flags 1 and 2.
+`calibrate()` never changes the original data: each variable gains `_calibrated`, `_calibration_flag` and `_calibration_level` next to it. Use flags 1 and 2.
+
+Two flags mark periods where the sensor was bad: 4 where an OOI annotation masks the variable, and 6 where this pipeline's own checks found a fault or drift (conductivity drops, nitrate drift). Where both apply the flag is 6, and `reason` also names the annotation.
 
 ## Results
 

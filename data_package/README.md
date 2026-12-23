@@ -4,6 +4,8 @@ Calibrations of salinity, oxygen and nitrate on the three Regional Cabled Array 
 
 ## Use
 
+`segments.csv` alone is enough to apply the corrections, and is the one file of each [release](https://github.com/OOI-CabledArray/calibrationPipeline/releases). `rca_calibration.py`, in the repository's `data_package/` folder with the other files listed below, applies it for you.
+
 Needs `xarray`, `zarr`, `s3fs`, `dask` and `pandas`.
 
 ```python
@@ -33,8 +35,9 @@ A store with no calibrations raises an error, so a mistyped name is not missed. 
 | 1 | compared with ship data, no correction needed | the original value |
 | 2 | corrected | corrected value |
 | 3 | a calibration exists but is withheld; the reason is in `segments.csv` | NaN |
-| 4 | the sensor failed or drifted in this period, or an OOI annotation masks it (see below) | NaN |
+| 4 | an OOI annotation masks this period (see below) | NaN |
 | 5 | inside a calibrated period, but OOI's QARTOD summary flag for this sample is *fail* (4) | NaN |
+| 6 | our own checks found a sensor fault or drift in this period (see below) | NaN |
 
 ## Corrections
 
@@ -52,7 +55,8 @@ A store with no calibrations raises an error, so a mistyped name is not missed. 
 - **Nitrate** offsets are for OOI's L2 nitrate from Stream Engine 1.20.22 or later. `calibrate` refuses older data. Do not use them on RCA's own `dissolved_nitrate`.
 - Oxygen is not flagged during conductivity drops, because the salinity error changes it by less than the sensor's accuracy in most of them.
 - The deep-water check that finds conductivity drops cannot resolve changes below about 0.03 PSU, and is weaker at Axial Base.
-- **OOI annotations** limit a calibration only where the reviewed decision ledger of the [RCA-CRESST products](https://github.com/ooi-data/rca-cicoes-cresst) masks the variable, so the package and those products mask the same windows. `manifest.json` gives the ledger commit and SHA-256; `package.toml` lists the few decisions that differ, with reasons. A salinity mask also limits nitrate, but not oxygen. `annotation_decisions.csv` gives the decision on every annotation.
+- **Flag 6** marks what our own checks found: conductivity drops in deep water, nitrate drift beyond the sensor's accuracy between deployment and recovery, and the reviewed end dates in `package.toml` (`valid_until`). It is set on salinity and on nitrate, which uses the CTD's salinity. It comes before flag 4: where an OOI annotation covers the same time, the flag is 6 and `reason` also names the annotation. Conductivity drops and end dates are marked in deployments without a calibration (0) or with a withheld one (3) too; a period corrected during a steady drop stays 2.
+- **OOI annotations** (flag 4) limit a calibration only where the reviewed decision ledger of the [RCA-CRESST products](https://github.com/ooi-data/rca-cicoes-cresst) masks the variable, so the package and those products mask the same windows. `manifest.json` gives the ledger commit and SHA-256; `package.toml` lists the few decisions that differ, with reasons. A salinity mask also limits nitrate, but not oxygen. `annotation_decisions.csv` gives the decision on every annotation.
 - OOI's QARTOD summary flags: a sample flagged *fail* is not used in any calibration and gets flag 5. *Suspect* is treated as pass. Flag 5 needs the store's `X_qartod_results` variable; without it the flag is never set.
 
 ## Files
@@ -61,7 +65,6 @@ A store with no calibrations raises an error, so a mistyped name is not missed. 
 |---|---|
 | `calibrations.csv` | every calibration: value, decision, status and its reasons, cast, spread, record id |
 | `segments.csv` | what is applied: each deployment split into periods with a flag, a value and a reason |
-| `calibrations.zarr` | `segments.csv` as a Zarr v2 store |
 | `calibration_files/` | the full record and table of each calibration: inputs with SHA-256 and source, code version, all variants |
 | `cube_check/` | every calibrated sample compared with the served stores; conductivity drops |
 | `ooi_annotations.json` | the OOI annotations used, as downloaded |
@@ -69,7 +72,7 @@ A store with no calibrations raises an error, so a mistyped name is not missed. 
 | `package.toml`, `cruises.toml` | the rules, reviewed decisions and run configuration |
 | `manifest.json` | code commit and the SHA-256 of every file |
 
-Each row of `segments.csv` and `calibrations.zarr` also says how its calibration was graded:
+Each row of `segments.csv` also says how its calibration was graded:
 
 | Column | Meaning |
 |---|---|

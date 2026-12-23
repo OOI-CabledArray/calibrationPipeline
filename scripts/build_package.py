@@ -7,7 +7,6 @@ import sys
 from pathlib import Path
 
 import pandas as pd
-import xarray as xr
 
 from _common import ROOT, now, parser
 from cube_check import package_config
@@ -15,7 +14,8 @@ from rca_sal import ledger as ledger_mod
 from rca_sal.lineage import sha256_file
 from rca_sal.ooi_qc import code_version
 
-NONE, WITHIN, CORRECTED, WITHHELD, OUTSIDE = range(5)
+NONE, WITHIN, CORRECTED, WITHHELD, ANNOTATED = range(5)
+DETECTED = 6               # calibrate() sets 5, qartod fail
 MAX_DIFFERENCE = {"sea_water_practical_salinity": 1e-6, "salinity_corrected_nitrate": 1e-6, "corrected_dissolved_oxygen": 0.05}
 MAX_MISSING = 0.01         # store may lack some file samples
 VALUE = {"salinity": ("offset_psu", -1.0), "oxygen": ("dofsta_gain", 1.0), "nitrate": ("offset_um", 1.0)}
@@ -44,6 +44,12 @@ def split(start, stop, base: dict, cuts: list[dict]) -> list[dict]:
         else:
             out.append({**part, "start": a, "stop": b})
     return out
+
+
+def uncalibrated(found: list[dict], start, stop, base: dict) -> list[dict]:
+    """faults over a stretch without calibration."""
+    inside = [{**c, "start": max(c["start"], start), "stop": min(c["stop"], stop)} for c in found if c["start"] < stop and c["stop"] > start]
+    return [*inside, {**base, "start": start, "stop": stop}]
 
 
 def read_runs(out: Path) -> tuple[list[dict], list[str]]:
@@ -94,21 +100,27 @@ def deep(run: dict, daily: pd.DataFrame, days: float, t, value: float) -> dict:
     return {"deep_water_anomaly_before_psu": a, "deep_water_anomaly_after_psu": a + value}
 
 
-def limits(run: dict, notes: list[dict], drops: pd.DataFrame, drift: dict, pkg: dict) -> list[dict]:
-    """periods where a calibration fails."""
-    v, site, dep, rules, cuts = run["variable"], run["site"], run["entry"]["deployment"], pkg["validity"], []
-    far = pd.Timestamp.max.floor("D")
+def faults(v: str, site: str, dep: int, drops: pd.DataFrame, pkg: dict) -> list[dict]:
+    """sensor faults found by our checks."""
+    rules, cuts, far = pkg["validity"], [], pd.Timestamp.max.floor("D")
     if v in rules["drop_variables"]:
         for d in drops[(drops["site"] == site) & (drops["deployment"] == dep)].itertuples():
-            cuts.append({"start": d.start, "stop": d.stop, "flag": OUTSIDE, "reason": f"conductivity drop, {d.median_psu:+.2f} PSU in deep water"})
+            cuts.append({"start": d.start, "stop": d.stop, "flag": DETECTED, "reason": f"conductivity drop, {d.median_psu:+.2f} PSU in deep water"})
     for u in pkg.get("valid_until", []):
         if (u["site"], u["deployment"]) == (site, dep) and v in u["variables"]:
-            cuts.append({"start": utc(u["stop"]), "stop": far, "flag": OUTSIDE, "reason": u["reason"]})
+            cuts.append({"start": utc(u["stop"]), "stop": far, "flag": DETECTED, "reason": u["reason"]})
+    return cuts
+
+
+def limits(run: dict, notes: list[dict], drift: dict, pkg: dict) -> list[dict]:
+    """other periods where a calibration fails."""
+    v, dep, rules, cuts = run["variable"], run["entry"]["deployment"], pkg["validity"], []
+    far = pd.Timestamp.max.floor("D")
     for a in notes:
-        cuts.append({"start": a["start"], "stop": a["stop"], "flag": OUTSIDE, "reason": f"OOI annotation {a['id']} ({a['flag']}; {a['how']}: mask)"})
+        cuts.append({"start": a["start"], "stop": a["stop"], "flag": ANNOTATED, "reason": f"OOI annotation {a['id']} ({a['flag']}; {a['how']}: mask)"})
     if (x := drift.get((run["refdes"], dep))) and abs(x["change"]) > rules["drift_limit_um"] and v == "nitrate":
         t0, t1 = utc(x["start"]["time_utc"]), utc(x["end"]["time_utc"])
-        cuts.append({"start": t0 + (t1 - t0) * (rules["drift_limit_um"] / abs(x["change"])), "stop": far, "flag": OUTSIDE,
+        cuts.append({"start": t0 + (t1 - t0) * (rules["drift_limit_um"] / abs(x["change"])), "stop": far, "flag": DETECTED,
                      "reason": f"offset goes from {x['start']['value']:+.2f} to {x['end']['value']:+.2f} umol/L between deployment and recovery"})
     return cuts
 
@@ -202,7 +214,7 @@ def build(a) -> int:
         checks = {f"check_{c['criterion']}": c["outcome"] for c in e["checks"]}
         table.append({**row, "record_id": r["record"]["@id"], "record_sha256": sha256_file(r["folder"] / "calibration_record.json"), **checks})
         if e["point"] == "start":
-            by_dep[(v, r["site"], e["deployment"])] = (r, table[-1], limits(r, notes, drops, drift, pkg), windows.get(key))
+            by_dep[(v, r["site"], e["deployment"])] = (r, table[-1], limits(r, notes, drift, pkg), windows.get(key))
 
     for v, spec in pkg["variables"].items():
         for site, store in pkg["cube"]["stores"][spec["store"]].items():
@@ -210,17 +222,22 @@ def build(a) -> int:
                 start, stop = d.first, d.last + pd.Timedelta(seconds=1)
                 common = {"package": package, "store": store, "zarr_variable": spec["zarr_variable"], "deployment": d.deployment, "method": spec["method"],
                           "data_units": spec.get("data_units", spec["units"]), "stream_engine_min": pkg["cube"]["nitrate_engine_min"] if v == "nitrate" else None}
-                found = by_dep.get((v, site, d.deployment))
+                found, bad_sensor = by_dep.get((v, site, d.deployment)), faults(v, site, d.deployment, drops, pkg)
                 if not found:
-                    part = [{"start": start, "stop": stop, "flag": NONE, "reason": "no ship comparison of this deployment"}]
+                    base = {"flag": NONE, "reason": "no ship comparison of this deployment"}
+                    part = split(start, stop, base, uncalibrated(bad_sensor, start, stop, base))
                 else:
                     r, row, cuts, window = found
                     base = {"flag": CORRECTED if row["correction_needed"] else WITHIN, "reason": ""}
                     if row["decision"] == "withheld":
-                        base, cuts = {"flag": WITHHELD, "reason": row["reason"]}, []
-                    if window:
+                        base = {"flag": WITHHELD, "reason": row["reason"]}
+                        cuts = uncalibrated(bad_sensor, start, stop, base)
+                    elif window:
                         a0, a1 = utc(window["start"]), utc(window["stop"])
-                        cuts = [{"start": start, "stop": a0, "flag": WITHHELD, "reason": window["reason"]}, {"start": a1, "stop": stop, "flag": WITHHELD, "reason": window["reason"]}]
+                        held = {"flag": WITHHELD, "reason": window["reason"]}
+                        cuts = uncalibrated(bad_sensor, start, a0, held) + uncalibrated(bad_sensor, a1, stop, held)
+                    else:
+                        cuts = bad_sensor + cuts
                     part = split(start, stop, base, cuts)
                     common |= {"run": row["run"], "level": row["level"], "record_id": row["record_id"],
                                "level_set_by_checks": " ".join(r["entry"]["status"]["set_by_checks"]), **{k: x for k, x in row.items() if k.startswith("check_")}}
@@ -250,16 +267,6 @@ def write(out: Path, pkg: dict, package: str, commit: dict, table: pd.DataFrame,
     new.mkdir(parents=True)
     table.to_csv(new / "calibrations.csv", index=False)
     seg.to_csv(new / "segments.csv", index=False)
-    z = {c: ("segment", seg[c].fillna("").astype(str).to_numpy(dtype="U") if seg[c].dtype.kind not in "fiub" else seg[c].to_numpy())
-         for c in seg if c not in ("package", "start_utc", "stop_utc")}
-    z |= {c[:-4]: ("segment", pd.to_datetime(seg[c], utc=True, format="ISO8601").dt.tz_convert(None).to_numpy().astype("datetime64[ns]")) for c in ("start_utc", "stop_utc")}
-    time = {"units": "seconds since 1900-01-01", "dtype": "float64"}
-    sys.path.insert(0, str(ROOT / "package"))
-    from rca_calibration import FLAGS
-    ds = xr.Dataset(z, attrs={"title": package, "creator_name": author, "date_created": now(), "code_commit": commit["git_commit"], "Conventions": "CF-1.6",
-                              "comment": "The rows of segments.csv. Samples match by deployment number and start <= time < stop."})
-    ds["flag"] = ds["flag"].astype("uint8").assign_attrs(flag_values=list(FLAGS), flag_meanings=" ".join(FLAGS.values()))
-    ds.to_zarr(new / "calibrations.zarr", mode="w", zarr_format=2, consolidated=True, encoding={"start": time, "stop": time})
     for r in runs:
         to = new / "calibration_files" / r["entry"]["run"] / r["variable"]
         to.mkdir(parents=True)
@@ -272,7 +279,7 @@ def write(out: Path, pkg: dict, package: str, commit: dict, table: pd.DataFrame,
         shutil.copyfile(ROOT / f, new / Path(f).name)
     files = [{"path": f.relative_to(new).as_posix(), "bytes": f.stat().st_size, "sha256": sha256_file(f)} for f in sorted(new.rglob("*")) if f.is_file()]
     text = re.compile(rb"(?<![\w.+-])(?!help@oceanobservatories)[\w.+-]+@[\w-]+\.\w+|[A-Za-z]:[\\/]Users")
-    if (leak := [f["path"] for f in files if not f["path"].startswith("calibrations.zarr") and text.search((new / f["path"]).read_bytes())]) and not trial:
+    if (leak := [f["path"] for f in files if text.search((new / f["path"]).read_bytes())]) and not trial:
         raise SystemExit(f"e-mail address or local path in {leak}")
     (new / "manifest.json").write_text(json.dumps(
         {"name": pkg["name"], "version": pkg["version"], "creator": author, "created_utc": now(), "repository": "https://github.com/OOI-CabledArray/calibrationPipeline",

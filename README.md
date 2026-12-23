@@ -29,7 +29,7 @@ The repository has no raw sensor files. `python scripts/get_raw.py` pulls the da
 
 ## Data package
 
-`data_package/` holds the salinity, oxygen and nitrate calibrations, ready to apply to the array's Zarr stores; see [package/README.md](package/README.md). Each version is published on the [releases page](https://github.com/OOI-CabledArray/calibrationPipeline/releases) as `rca_calibration_package_<version>.zip`, with its SHA-256 in a `.sha256` file next to it; pin the version and check the SHA-256.
+`data_package/` holds the salinity, oxygen and nitrate calibrations, ready to apply to the array's Zarr stores; see [package/README.md](package/README.md). Each version's correction table, `segments.csv`, is published on the [releases page](https://github.com/OOI-CabledArray/calibrationPipeline/releases) as a single file; pin the version and check the SHA-256 given in the release notes. The other files stay in the repository, at the release's tag.
 
 To rebuild it from committed code:
 

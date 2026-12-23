@@ -1,6 +1,7 @@
 """cut test slices from public stores."""
 import json
 import shutil
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -13,11 +14,13 @@ WINDOWS = json.loads((HERE / "data" / "zarr_windows.json").read_text(encoding="u
 SEGMENTS = HERE.parent / "data_package" / "segments.csv"
 
 
-def main() -> None:
+def main(only: list[str]) -> None:
     seg = pd.read_csv(SEGMENTS)
-    shutil.rmtree(OUT, ignore_errors=True)
-    OUT.mkdir(parents=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     for store, spans in WINDOWS.items():
+        if only and store not in only:
+            continue
+        shutil.rmtree(OUT / f"{store}.zarr", ignore_errors=True)
         ds = xr.open_zarr(f"s3://ooi-data/{store}", storage_options={"anon": True})
         names = sorted(set(seg.loc[seg["store"] == store, "zarr_variable"]))
         keep = ["deployment", *names, *(f"{n}_qartod_results" for n in names if f"{n}_qartod_results" in ds)]
@@ -33,4 +36,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

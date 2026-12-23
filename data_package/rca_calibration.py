@@ -8,8 +8,8 @@ import pandas as pd
 import xarray as xr
 
 HERE = Path(__file__).resolve().parent
-FLAGS = {0: "no_calibration", 1: "within_accuracy_unchanged", 2: "corrected", 3: "calibration_withheld", 4: "outside_calibration_validity",
-         5: "qartod_fail"}
+FLAGS = {0: "no_calibration", 1: "within_accuracy_unchanged", 2: "corrected", 3: "calibration_withheld", 4: "ooi_annotation",
+         5: "qartod_fail", 6: "sensor_fault_or_drift_detected"}
 QARTOD_FAIL = 4  # ioos qartod fail flag (https://ioos.noaa.gov/project/qartod)
 SEGMENT_KEYS = ("deployment", "start_utc", "stop_utc", "flag", "value", "level", "record_id")
 

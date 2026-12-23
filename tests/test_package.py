@@ -29,6 +29,20 @@ def test_split_covers_the_deployment_once_and_joins_reasons():
     assert all(a["stop"] == b["start"] for a, b in zip(p, p[1:]))
 
 
+def test_flag_6_wins_over_annotation_and_shows_without_calibration():
+    a, b = T("2020-01-01"), T("2020-02-01")
+    drop = {"start": T("2020-01-05"), "stop": T("2020-01-10"), "flag": bp.DETECTED, "reason": "drop"}
+    note = {"start": T("2020-01-08"), "stop": T("2020-01-12"), "flag": bp.ANNOTATED, "reason": "note"}
+    flags = lambda p: [(x["flag"], x["reason"]) for x in p]  # noqa: E731
+    assert flags(bp.split(a, b, {"flag": 1, "reason": ""}, [drop, note])) == [(1, ""), (6, "drop"), (6, "drop; note"), (4, "note"), (1, "")]
+    held = {"flag": bp.WITHHELD, "reason": "held"}
+    assert flags(bp.split(a, b, held, bp.uncalibrated([drop], a, b, held))) == [(3, "held"), (6, "drop; held"), (3, "held")]
+    # a corrected window keeps its flag
+    w0, w1 = T("2020-01-06"), T("2020-01-10")
+    cuts = bp.uncalibrated([drop], a, w0, held) + bp.uncalibrated([drop], w1, b, held)
+    assert flags(bp.split(a, b, {"flag": 2, "reason": ""}, cuts)) == [(3, "held"), (6, "drop; held"), (2, ""), (3, "held")]
+
+
 def test_conductivity_drops_need_length_depth_and_the_low_side():
     deep = cube_check.package_config()["deep_check"]
     day = pd.date_range("2020-01-01", periods=60)
@@ -129,7 +143,19 @@ class TestBuilt:
             g = g.sort_values("start_utc")
             assert (g["start_utc"] < g["stop_utc"]).all() and (g["stop_utc"].iloc[:-1].values <= g["start_utc"].iloc[1:].values).all()
         assert (self.seg["value"].notna() == (self.seg["flag"] == 2)).all()
-        assert self.seg.loc[self.seg["flag"].isin([0, 3, 4]), "reason"].notna().all()
+        assert self.seg.loc[self.seg["flag"].isin([0, 3, 4, 6]), "reason"].notna().all()
+
+    def test_flags_4_and_6_keep_annotations_and_checks_apart(self):
+        seg = self.seg
+        ours = seg["reason"].fillna("").str.contains("conductivity drop, |conductivity drops and then|offset goes from")
+        assert ours[seg["flag"] == 6].all() and not ours[seg["flag"].isin([0, 3, 4])].any()
+        assert seg.loc[seg["flag"] == 4, "reason"].str.startswith("OOI annotation").all()
+        drops = pd.read_csv(BUILT / "cube_check" / "conductivity_drops.csv", parse_dates=["start", "stop"])
+        for v in ("sea_water_practical_salinity", "salinity_corrected_nitrate"):
+            for d in drops.itertuples():
+                s = seg[seg["store"].str.startswith(d.site) & (seg["zarr_variable"] == v) & (seg["deployment"] == d.deployment)
+                        & (seg["start_utc"] < d.stop) & (seg["stop_utc"] > d.start)]
+                assert set(s["flag"]) <= {2, 6}
 
     def test_values_are_those_of_the_records(self):
         cal, seg = self.cal, self.seg
@@ -141,14 +167,6 @@ class TestBuilt:
         used = seg[seg["flag"] == 2].merge(cal, on=["record_id", "store", "zarr_variable", "deployment"], suffixes=("", "_cal"))
         assert len(used) == (seg["flag"] == 2).sum() and np.allclose(used["value"], used["value_cal"], rtol=0, atol=1e-12)
         assert used["decision"].isin(["valid", "valid in a window"]).all() and (used["level"] < 4).all()
-
-    def test_zarr_store_holds_the_table(self):
-        zarr = pytest.importorskip("zarr")
-        assert zarr.open_group(BUILT / "calibrations.zarr", mode="r").metadata.zarr_format == 2
-        z, seg = xr.open_zarr(BUILT / "calibrations.zarr").load(), self.seg
-        assert (z["flag"].values == seg["flag"].values).all() and (z["store"].values == seg["store"].values).all()
-        np.testing.assert_allclose(z["value"], seg["value"])
-        assert (abs(z["start"].values - seg["start_utc"].values) < np.timedelta64(1, "ms")).all()
 
 
 def test_calibrate_can_ignore_stores_without_calibrations(package):
@@ -168,3 +186,14 @@ def test_calibrated_variables_list_the_periods_they_used(package):
 def test_version_comes_from_the_manifest(tmp_path):
     (tmp_path / "manifest.json").write_text(json.dumps({"version": "9.9.9"}), encoding="utf8")
     assert rc.version(tmp_path) == "9.9.9" and rc.version(tmp_path / "none") is None
+
+
+@pytest.mark.skipif(not (BUILT / "segments.csv").is_file(), reason="no built package")
+def test_release_is_the_committed_table(tmp_path):
+    import release_package as rp
+    if rp.main(["--out", str(tmp_path)]) == 2:
+        pytest.skip("package not committed")
+    folder = next(tmp_path.iterdir())
+    assert [f.name for f in folder.iterdir()] == ["segments.csv"]
+    assert (folder / "segments.csv").read_bytes() == (BUILT / "segments.csv").read_bytes()
+    assert rp.main(["--out", str(tmp_path)]) == 2

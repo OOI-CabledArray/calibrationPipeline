@@ -80,7 +80,7 @@ def test_suspect_is_treated_as_pass():
             if f"{name}_qartod_results" in ds:
                 m = ds[f"{name}_qartod_results"].values == 3
                 n += int(m.sum())
-                assert np.isin(out[f"{name}_calibration_flag"].values[m], [0, 1, 2, 3, 4]).all()
+                assert np.isin(out[f"{name}_calibration_flag"].values[m], [0, 1, 2, 3, 4, 6]).all()
     assert n > 0
 
 

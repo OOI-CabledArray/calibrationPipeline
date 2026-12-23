@@ -19,7 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PLOTS, TABLES, SCREENS = ROOT / "manual/assets/plots", ROOT / "manual/generated", ROOT / "manual/assets/screens"
 SITES = {"RS03AXPS": "Axial Base", "RS01SBPS": "Slope Base", "CE04OSPS": "Oregon Offshore"}
 SHIP, RAW, FIXED, BOTTLE, GREY = "#111111", "#a0672b", "#d62728", "#2e8b57", "#8a8a8a"            # the viewer's colours
-FLAG = {0: ("no calibration", "#d9d9d9"), 1: ("no correction needed", "#7fb3d5"), 2: ("corrected", "#1f4e79"), 3: ("withheld", "#f0b27a"), 4: ("outside validity", "#c0392b")}
+FLAG = {0: ("no calibration", "#d9d9d9"), 1: ("no correction needed", "#7fb3d5"), 2: ("corrected", "#1f4e79"), 3: ("withheld", "#f0b27a"), 4: ("OOI annotation", "#9b59b6"),
+        6: ("our checks: fault or drift", "#c0392b")}
 EXAMPLE = {"salinity": "2025-RS01SBPS", "oxygen": "2025", "nitrate": "2017-CE04OSPS"}
 VAR = {"salinity": ("offset to add (PSU)", 0.0, "salinity_resolution_psu", "{:+.3f}"), "oxygen": ("gain to multiply by", 1.0, "oxygen_resolution_gain", "{:.3f}"),
        "nitrate": ("offset to add (µmol/L)", 0.0, None, "{:+.2f}")}
@@ -76,7 +77,7 @@ def all_runs(cal: pd.DataFrame, variable: str, cfg: dict) -> None:
     axes[0].set_ylabel(label)
     handles, names = axes[0].get_legend_handles_labels()
     keep = [i for i, n in enumerate(names) if n != "end of deployment" or variable == "nitrate"]
-    fig.legend([handles[i] for i in keep], [names[i] for i in keep], loc="outside lower center", ncol=5)
+    fig.legend([handles[i] for i in keep], [names[i] for i in keep], loc="outside lower center", ncol=3)
     save(fig, f"{variable}_all_runs")
 
 
@@ -261,7 +262,7 @@ def validity(seg: pd.DataFrame) -> None:
     ax.xaxis_date()
     ax.set_yticks([t[0] for t in ticks], [t[1] for t in ticks])
     ax.grid(axis="y", visible=False)
-    fig.legend([plt.Rectangle((0, 0), 1, 1, color=c) for _, c in FLAG.values()], [f"{k}: {t}" for k, (t, _) in FLAG.items()], loc="outside lower center", ncol=5)
+    fig.legend([plt.Rectangle((0, 0), 1, 1, color=c) for _, c in FLAG.values()], [f"{k}: {t}" for k, (t, _) in FLAG.items()], loc="outside lower center", ncol=3)
     save(fig, "validity")
 
 
