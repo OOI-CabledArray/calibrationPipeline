@@ -87,7 +87,7 @@ mkdocs serve
 
 This shows the manual at <http://localhost:8640/calibrationPipeline/> and updates it as you save. A line such as `;--8<-- "salinity_results.md"` inserts a generated table.
 
-Run `python scripts/build_manual.py` only after the results change. It also needs `pip install matplotlib`; with `--screenshots` it needs Playwright and a running viewer.
+The figures and tables of this manual are redrawn on GitHub from the committed results every time `outputs/`, `data_package/`, `config/` or the manual changes on `main`, so they always match the repository. Two things are not redrawn there: the page on the 2021 ship oxygen fault, which needs raw cruise files, and the pictures of the viewer. For those, or to preview, run `python scripts/build_manual.py` locally (`pip install -r requirements-docs.txt`; `--screenshots` also needs Playwright and a running viewer). Numbers written in the text are not updated by either.
 
 ## Cite
 

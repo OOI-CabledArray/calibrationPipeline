@@ -24,9 +24,11 @@ The table and everything behind it are in the repository, in `data_package/`:
 
 `calibrate()` never changes the original data: each variable gains `_calibrated`, `_calibration_flag` and `_calibration_level` next to it. Use flags 1 and 2.
 
-Two flags mark periods where the sensor was bad: 4 where an OOI annotation masks the variable, and 6 where this pipeline's own checks found a fault or drift (conductivity drops, nitrate drift). Where both apply the flag is 6, and `reason` also names the annotation.
+Flag 4 marks periods an OOI annotation masks. Flags from 6 up mark what this pipeline found itself, one number per cause: 6 conductivity drop, 7 nitrate drift, 8 sensor failed until recovery. Where one of these and an annotation cover the same time, ours is the flag and `reason` names both.
 
 ## Results
+
+--8<-- "version.md"
 
 --8<-- "summary.md"
 

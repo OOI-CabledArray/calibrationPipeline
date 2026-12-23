@@ -40,7 +40,7 @@ The deep-water check of the same deployment.
 
 ![Salinity offset applied to every deployment period](../assets/plots/salinity_corrections.png)
 /// figure-caption
-Every deployment period in the package v 1.4.0 (`segments.csv`). Each bar spans one period and sits at the measured value; its colour is the package flag, and only flag 2 changes the data. Grey columns have no calibration (flag 0). Dotted lines mark deployment starts, with the deployment number. Blank time is time with no data in the store.
+Every deployment period in `segments.csv`. Each bar spans one period and sits at the measured value; its colour is the package flag, and only flag 2 changes the data. Grey columns have no calibration (flag 0). Dotted lines mark deployment starts, with the deployment number. Blank time is time with no data in the store.
 ///
 
 **By site and year.** Most deployments need no correction: 20 of the 31 calibrations are used unchanged, inside ±0.02 PSU. Six are applied. Axial Base reads slightly low in 2020 and 2025 (+0.021 and +0.023 PSU). Oregon Offshore reads high in 2021 and 2023 (−0.045 and −0.030 PSU), and Slope Base in 2022 (−0.032 PSU). The largest value, +0.23 PSU at Slope Base in 2025, is applied only from 22 August to 7 September 2025 as noted above. Five are withheld: Axial Base 2019, Slope Base 2021 and 2023, and Oregon Offshore 2022 and 2025. Every first deployment has no calibration, neither does Oregon Offshore deployment 2 (2015). Oregon Offshore deployment 10 (September 2022 to May 2023) has none for any variable: the 2022 cruise calibrated deployment 9, which lasted only 16 days before it.
@@ -49,6 +49,35 @@ Every deployment period in the package v 1.4.0 (`segments.csv`). Each bar spans 
 /// figure-caption
 Offset to add. Inside the green band (±0.02 PSU) the sensor is left unchanged.
 ///
+
+### Every comparison, before and after
+
+=== "Axial Base"
+
+    ![Profiler minus ship salinity by depth, every year, at Axial Base](../assets/plots/salinity_differences_RS03AXPS.png)
+
+=== "Slope Base"
+
+    ![Profiler minus ship salinity by depth, every year, at Slope Base](../assets/plots/salinity_differences_RS01SBPS.png)
+
+=== "Oregon Offshore"
+
+    ![Profiler minus ship salinity by depth, every year, at Oregon Offshore](../assets/plots/salinity_differences_CE04OSPS.png)
+/// figure-caption
+One panel per cruise year, with the measured correction and what was done with it. Brown: as measured. Red: corrected, drawn only where the correction is applied. Each dot is one 1 m depth bin, compared at equal temperature. Green band: ±0.02 PSU. Panels with large differences have a wider axis.
+///
+
+![RMSE before and after correction for every calibration](../assets/plots/salinity_rmse.png)
+/// figure-caption
+Root-mean-square difference from the ship reference, before and after correction. Open circles are left as measured: no correction needed, withheld or end point.
+///
+
+![Daily deep salinity anomaly at the three sites, as measured and corrected](../assets/plots/salinity_deep_series.png)
+/// figure-caption
+The corrections over the whole record: daily salinity below 175 dbar, as the difference from the median of all deployments at the same temperature. Shaded periods are flagged and not corrected. Values beyond ±0.4 PSU are not shown. The water itself changes by more than most corrections, so a value away from zero is not by itself a sensor error.
+///
+
+### All values
 
 --8<-- "salinity_results.md"
 

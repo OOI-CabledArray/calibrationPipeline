@@ -49,6 +49,60 @@ Every deployment period in the package (`segments.csv`). Each bar spans one peri
 Offset to add. Inside the green band (±2 µmol/L) the sensor is left unchanged.
 ///
 
+### Every comparison, before and after
+
+=== "Axial Base"
+
+    ![SUNA against bottle nitrate, every year, at Axial Base](../assets/plots/nitrate_regressions_RS03AXPS.png)
+
+=== "Slope Base"
+
+    ![SUNA against bottle nitrate, every year, at Slope Base](../assets/plots/nitrate_regressions_RS01SBPS.png)
+
+=== "Oregon Offshore"
+
+    ![SUNA against bottle nitrate, every year, at Oregon Offshore](../assets/plots/nitrate_regressions_CE04OSPS.png)
+/// figure-caption
+One panel per cruise year, with the measured correction and what was done with it. Brown: as measured. Red: corrected, drawn only where the correction is applied. Each point is one bottle, matched by temperature. Dashed: 1:1. Open points differ by more than 10 µmol/L from the median and are not used.
+///
+
+=== "Axial Base"
+
+    ![SUNA nitrate profile with bottles, every year, at Axial Base](../assets/plots/nitrate_profiles_RS03AXPS.png)
+
+=== "Slope Base"
+
+    ![SUNA nitrate profile with bottles, every year, at Slope Base](../assets/plots/nitrate_profiles_RS01SBPS.png)
+
+=== "Oregon Offshore"
+
+    ![SUNA nitrate profile with bottles, every year, at Oregon Offshore](../assets/plots/nitrate_profiles_CE04OSPS.png)
+/// figure-caption
+The profile used for each calibration, by depth, with the bottles. The offset comes from the temperature match above, so bottles need not lie on the line here where the water moved between cast and profile.
+///
+
+=== "Axial Base"
+
+    ![SUNA minus bottle nitrate by depth, every year, at Axial Base](../assets/plots/nitrate_differences_RS03AXPS.png)
+
+=== "Slope Base"
+
+    ![SUNA minus bottle nitrate by depth, every year, at Slope Base](../assets/plots/nitrate_differences_RS01SBPS.png)
+
+=== "Oregon Offshore"
+
+    ![SUNA minus bottle nitrate by depth, every year, at Oregon Offshore](../assets/plots/nitrate_differences_CE04OSPS.png)
+/// figure-caption
+SUNA − bottle at equal temperature. Green band: ±2 µmol/L. Differences too large for the axes are left out of view.
+///
+
+![RMSE before and after correction for every calibration](../assets/plots/nitrate_rmse.png)
+/// figure-caption
+Root-mean-square difference from the ship reference, before and after correction. Open circles are left as measured: no correction needed, withheld or end point.
+///
+
+### All values
+
 --8<-- "nitrate_results.md"
 
 *RMSE in µmol/L.*

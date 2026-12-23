@@ -14,6 +14,7 @@ import streamlit as st
 from plotly.subplots import make_subplots
 
 from rca_sal.deployments import summarize
+from rca_sal.oxygen import cruise_bottles
 from rca_sal.pipeline import load_config
 
 OUT = Path(__file__).resolve().parent / "outputs"
@@ -179,19 +180,7 @@ def fmt(x, nd=4, signed=False):
 
 @st.cache_data(show_spinner="Reading the Winkler comparisons", max_entries=4)
 def _winkler_bottles(sig: tuple) -> pd.DataFrame:
-    cfg = _config(_mtime(CONFIG))
-    bad = cfg["parameters"]["oxygen"]["winkler_bad_flags"]
-    frames = []
-    for path in sorted(OUT.glob("*/oxygen/winkler_check.csv")):
-        run = path.parent.parent.name
-        rec, d = load(path.parent / "calibration_record.json"), load(path)
-        d = d[(d["variant_id"] == rec["rca:primaryVariant"]) & ~d["bottle_flag"].isin(bad)]
-        d = d.groupby("niskin", as_index=False).agg(depth_m=("winkler_depth_m", "mean"), winkler=("o2_winkler_umolkg", "mean"),
-                                                    ctd=("o2_ctd_at_winkler_umolkg", "mean")).dropna(subset=["winkler", "ctd"])
-        year, _, code = run.partition("-")
-        frames.append(d.assign(run=run, year=int(year), site=cfg["sites"][code or cfg["sites"]["default"]]["short_name"],
-                               **{k: rec["rca:cruise"][k] for k in ("cruise", "ship_cruise_id", "cast")}))
-    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
+    return cruise_bottles(OUT, _config(_mtime(CONFIG)))
 
 
 def winkler_bottles() -> pd.DataFrame:

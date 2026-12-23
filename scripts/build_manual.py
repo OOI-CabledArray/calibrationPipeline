@@ -20,7 +20,7 @@ PLOTS, TABLES, SCREENS = ROOT / "manual/assets/plots", ROOT / "manual/generated"
 SITES = {"RS03AXPS": "Axial Base", "RS01SBPS": "Slope Base", "CE04OSPS": "Oregon Offshore"}
 SHIP, RAW, FIXED, BOTTLE, GREY = "#111111", "#a0672b", "#d62728", "#2e8b57", "#8a8a8a"            # the viewer's colours
 FLAG = {0: ("no calibration", "#d9d9d9"), 1: ("no correction needed", "#7fb3d5"), 2: ("corrected", "#1f4e79"), 3: ("withheld", "#f0b27a"), 4: ("OOI annotation", "#9b59b6"),
-        6: ("our checks: fault or drift", "#c0392b")}
+        6: ("conductivity drop", "#c0392b"), 7: ("nitrate drift", "#d4ac0d"), 8: ("sensor failed until recovery", "#5d4037")}
 EXAMPLE = {"salinity": "2025-RS01SBPS", "oxygen": "2025", "nitrate": "2017-CE04OSPS"}
 VAR = {"salinity": ("offset to add (PSU)", 0.0, "salinity_resolution_psu", "{:+.3f}"), "oxygen": ("gain to multiply by", 1.0, "oxygen_resolution_gain", "{:.3f}"),
        "nitrate": ("offset to add (µmol/L)", 0.0, None, "{:+.2f}")}
@@ -266,6 +266,207 @@ def validity(seg: pd.DataFrame) -> None:
     save(fig, "validity")
 
 
+# ---------------------------------------------------------------- every calibration
+
+SITE_MARK = {"Axial Base": ("#2a78d6", "o"), "Oregon Offshore": ("#eb6834", "s"), "Slope Base": ("#1baf7a", "^")}            # as in the viewer
+UNITS = {"salinity": "PSU", "oxygen": "µmol/kg", "nitrate": "µmol/L"}
+NARROW = {"salinity": 0.1, "oxygen": 60, "nitrate": 6}                     # smallest half width of panels
+RESULT = {"withheld": "withheld", "end point, listed only": "end point"}
+
+
+def matched(run: str, variable: str) -> pd.DataFrame:
+    """sensor and reference pairs, primary variant."""
+    primary = record(run, variable)["rca:primaryVariant"]
+    if variable == "nitrate":
+        d = pd.read_csv(folder(run, variable) / "bottle_matchups.csv").rename(columns={"nitrate_bottle": "reference", "sensor_nitrate": "raw", "sensor_corrected": "fixed", "depth_m": "z"})
+    else:
+        d = pd.read_csv(folder(run, variable) / "binned_profiles.csv", low_memory=False)
+        d = d.rename(columns={"offset_corrected" if variable == "salinity" else "corrected": "fixed", "depth_bin_m": "z"}).assign(outlier=False)
+    return d[d["variant_id"] == primary].dropna(subset=["raw", "reference"])
+
+
+def applied(c) -> bool:
+    return bool(c.correction_needed) and c.decision in ("valid", "valid in a window")
+
+
+def result(c) -> str:
+    return RESULT.get(c.decision, "corrected" if applied(c) else "no correction needed")
+
+
+def panels(cal: pd.DataFrame, variable: str, site: str, height: float, square: bool = False):
+    """one panel per year of site."""
+    fig, axes = plt.subplots(2, 6, figsize=(13, height), layout="constrained")
+    c = cal[(cal["variable"] == variable) & (cal["run"].map(site_of) == site)]
+    by_year, years = {int(r.run[:4]): r for r in c.itertuples()}, range(2015, 2026)
+    for ax, year in zip(axes.flat, years):
+        r = by_year.get(year)
+        if r is None:
+            ax.set_title(f"{year}\nno calibration", loc="left", fontsize=8.5, color=GREY)
+            ax.set(xticks=[], yticks=[], box_aspect=1 if square else None)
+            ax.spines[:].set_visible(False)
+            continue
+        ax.set_title(f"{year}  {VAR[variable][3].format(r.value)}\n{result(r)}", loc="left", fontsize=8.5, fontweight="bold" if applied(r) else "normal")
+        ax.tick_params(labelsize=7.5)
+        yield fig, ax, r
+    axes.flat[-1].axis("off")
+
+
+def finish(fig, legend, name: str, x: str, y: str) -> None:
+    fig.supxlabel(x, fontsize=10)
+    fig.supylabel(y, fontsize=10)
+    fig.axes[-1].legend(handles=legend, loc="center left", fontsize=9)
+    save(fig, name)
+
+
+def dot(color: str, label: str, marker: str = "o", **kw):
+    return plt.Line2D([], [], ls="", marker=marker, color=color, label=label, **kw)
+
+
+def differences(cal: pd.DataFrame, variable: str, cfg: dict) -> None:
+    """sensor minus reference before, after."""
+    w, reference = band(variable, cfg), "bottle" if variable == "nitrate" else "ship"
+    legend = [dot(RAW, "as measured"), dot(FIXED, "corrected")] + ([plt.Rectangle((0, 0), 1, 1, color="#e8f3ec", label="no correction needed")] if variable != "oxygen" else [])
+    for site in SITES:
+        for fig, ax, r in panels(cal, variable, site, 6.2):
+            d = matched(r.run, variable)
+            half = max(NARROW[variable], 1.1 * np.percentile(np.abs(d["raw"] - d["reference"]), 95))
+            if variable != "oxygen":
+                ax.axvspan(-w, w, color="#e8f3ec", zorder=0)
+            ax.axvline(0, color=GREY, lw=0.8)
+            ax.plot(d["raw"] - d["reference"], d["z"], "o", ms=4 if variable == "nitrate" else 2.2, color=RAW)
+            if applied(r):
+                ax.plot(d["fixed"] - d["reference"], d["z"], "o", ms=4 if variable == "nitrate" else 2.2, color=FIXED)
+            ax.set(xlim=(-half, half), ylim=(205, 0 if variable == "nitrate" else 55 if variable == "oxygen" else 135))
+        sensor = "SUNA" if variable == "nitrate" else "profiler"
+        finish(fig, legend, f"{variable}_differences_{site}", f"{sensor} − {reference} ({UNITS[variable]})", "depth (m)")
+
+
+def regressions(cal: pd.DataFrame, variable: str) -> None:
+    """sensor against reference, every calibration."""
+    sensor, reference = ("SUNA", "bottle") if variable == "nitrate" else ("profiler", "ship CTD, Winkler-calibrated")
+    legend = [dot(RAW, "as measured"), dot(FIXED, "corrected"), plt.Line2D([], [], color=GREY, ls="--", label="1:1")]
+    for site in SITES:
+        c = cal[(cal["variable"] == variable) & (cal["run"].map(site_of) == site)]
+        d = pd.concat(matched(r, variable) for r in c["run"])
+        lim = (min(0, d[["raw", "reference"]].min().min()) - 1, d[["raw", "fixed", "reference"]].max().max() * 1.04)
+        for fig, ax, r in panels(cal, variable, site, 5.6, square=True):
+            d = matched(r.run, variable)
+            ok, size = ~d["outlier"].astype(bool), 20 if variable == "nitrate" else 5
+            ax.plot(lim, lim, color=GREY, ls="--", lw=1)
+            for col, color in ((("raw", RAW), ("fixed", FIXED)) if applied(r) else (("raw", RAW),)):
+                ax.scatter(d.loc[ok, "reference"], d.loc[ok, col], s=size, color=color, zorder=3)
+                ax.scatter(d.loc[~ok, "reference"], d.loc[~ok, col], s=size, facecolor="white", edgecolor=color, zorder=3)
+            ax.set(xlim=lim, ylim=lim, aspect="equal")
+        more = [dot(RAW, "large error, not used", markerfacecolor="white")] if variable == "nitrate" else []
+        finish(fig, legend + more, f"{variable}_regressions_{site}", f"{reference} ({UNITS[variable]})", f"{sensor} ({UNITS[variable]})")
+
+
+def nitrate_profiles(cal: pd.DataFrame) -> None:
+    for site in SITES:
+        for fig, ax, r in panels(cal, "nitrate", site, 6.2):
+            primary, d = record(r.run, "nitrate")["rca:primaryVariant"], matched(r.run, "nitrate")
+            s = pd.read_csv(folder(r.run, "nitrate") / "sensor_profiles.csv").query("variant_id == @primary").sort_values("depth")
+            ax.plot(s["nitrate"], s["depth"], color=RAW, lw=1.3)
+            if applied(r):
+                ax.plot(s["nitrate"] + r.value, s["depth"], color=FIXED, lw=1.3)
+            ax.scatter(d["reference"], d["z"], marker="s", s=18, color=BOTTLE, zorder=4)
+            ax.set(xlim=(-3, 45), ylim=(205, 0))
+        finish(fig, [plt.Line2D([], [], color=RAW, label="SUNA, as measured"), plt.Line2D([], [], color=FIXED, label="SUNA, corrected"), dot(BOTTLE, "bottles", "s")],
+               f"nitrate_profiles_{site}", "nitrate (µmol/L)", "depth (m)")
+
+
+def rmse(cal: pd.DataFrame, variable: str) -> None:
+    """rmse before and after, applied corrections."""
+    fig, axes = plt.subplots(1, 3, figsize=(11, 3.4), sharey=True, sharex=True, layout="constrained")
+    for ax, (site, name) in zip(axes, SITES.items()):
+        for r in cal[(cal["variable"] == variable) & (cal["run"].map(site_of) == site)].itertuples():
+            year = int(r.run[:4])
+            if applied(r):
+                ax.plot([year, year], [r.rmse_before, r.rmse_after], color=GREY, lw=1.2, zorder=2)
+                ax.scatter(year, r.rmse_after, color=FIXED, s=40, zorder=4)
+            ax.scatter(year, r.rmse_before, facecolor=RAW if applied(r) else "white", edgecolor=RAW, s=40, zorder=3)
+        ax.set_title(name, loc="left", fontweight="bold", fontsize=10)
+        ax.set_xticks(range(2015, 2026, 2))
+    if variable == "salinity":                                             # one offset dwarfs the rest
+        axes[0].set_yscale("log")
+        axes[0].yaxis.set_major_formatter("{x:g}")
+    else:
+        axes[0].set_ylim(bottom=0)
+    axes[0].set_ylabel(f"RMSE ({UNITS[variable]}{', log scale' if variable == 'salinity' else ''})")
+    fig.legend(handles=[dot(RAW, "before correction"), dot(FIXED, "after correction"), dot(RAW, "not corrected", markerfacecolor="white")], loc="outside lower center", ncol=3)
+    save(fig, f"{variable}_rmse")
+
+
+def deep_salinity(seg: pd.DataFrame) -> None:
+    """daily deep salinity before and after."""
+    daily = pd.read_csv(ROOT / "data_package/cube_check/deep_daily.csv", parse_dates=["day"])
+    s = seg[seg["zarr_variable"] == "sea_water_practical_salinity"].copy()
+    for c in ("start_utc", "stop_utc"):
+        s[c] = pd.to_datetime(s[c], utc=True, format="ISO8601").dt.tz_convert(None)
+    fig, axes = plt.subplots(3, 1, figsize=(11, 7.6), sharex=True, sharey=True, layout="constrained")
+    for ax, (site, name) in zip(axes, SITES.items()):
+        ax.axhline(0, color=GREY, lw=0.8)
+        d, p = daily[daily["site"] == site], s[s["store"].str[:8] == site]
+        ax.scatter(d["day"], d["anomaly_psu"], s=2.5, color=RAW, zorder=3)
+        for r in p.itertuples():
+            if r.flag == 2:
+                q = d[(d["deployment"] == r.deployment) & (d["day"] >= r.start_utc.floor("D")) & (d["day"] < r.stop_utc)]
+                ax.scatter(q["day"], q["anomaly_psu"] + r.value, s=2.5, color=FIXED, zorder=4)
+            elif r.flag in (4, 6, 8):
+                ax.axvspan(r.start_utc, r.stop_utc, color=FLAG[r.flag][1], alpha=0.18, lw=0, zorder=1)
+        ax.set_title(name, loc="left", fontweight="bold", fontsize=10)
+        ax.set(ylim=(-0.4, 0.4), ylabel="anomaly (PSU)")
+    axes[-1].xaxis.set_major_locator(mdates.YearLocator())
+    axes[-1].xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
+    shade = [plt.Rectangle((0, 0), 1, 1, color=FLAG[k][1], alpha=0.3, label=f"{k}: {FLAG[k][0]}") for k in (4, 6, 8)]
+    fig.legend(handles=[dot(RAW, "as measured"), dot(FIXED, "corrected"), *shade], loc="outside lower center", ncol=5)
+    save(fig, "salinity_deep_series")
+
+
+def cruise_regressions(cfg: dict) -> None:
+    """winkler against ship oxygen, every cruise."""
+    sys.path.insert(0, str(ROOT))
+    from rca_sal.oxygen import cruise_bottles, ctd_winkler_fit
+    b = cruise_bottles(ROOT / "outputs", cfg)
+    cruises = [(k, g, ctd_winkler_fit(g["ctd"], g["winkler"])) for k, g in b.groupby(["year", "cruise", "ship_cruise_id"])]
+    low, high = b[["ctd", "winkler"]].min().min(), b[["ctd", "winkler"]].max().max()
+    lim = np.array([low - 0.05 * (high - low), high + 0.05 * (high - low)])
+    rows = -(-(len(cruises) + 1) // 4)
+    fig, axes = plt.subplots(rows, 4, figsize=(13, 3.7 * rows), sharex=True, sharey=True, layout="constrained")
+    for ax, ((year, cruise, ship), g, f) in zip(axes.flat, cruises):
+        ax.plot(lim, lim, color=GREY, ls="--", lw=1)
+        text = f"n = {f['n']} · offset {f['median_offset']:+.1f}"
+        if np.isfinite(f["slope"]):
+            ends = np.array([g["ctd"].min(), g["ctd"].max()])
+            ax.plot(ends, f["intercept"] + f["slope"] * ends, color=SHIP, lw=1.6)
+            text += f" · slope {f['slope']:.3f} · R² {f['r2']:.3f}"
+        for site, h in g.groupby("site"):
+            ax.scatter(h["ctd"], h["winkler"], color=SITE_MARK[site][0], marker=SITE_MARK[site][1], s=34, edgecolor="white", linewidth=0.6, zorder=3)
+        ax.set_title(f"{cruise}  {ship} ({year})", loc="left", fontsize=10, fontweight="bold", pad=18)
+        ax.text(0, 1.02, text, transform=ax.transAxes, fontsize=8.5)
+        ax.set(xlim=lim, ylim=lim, aspect="equal")
+        ax.tick_params(labelbottom=True)
+    for ax in list(axes.flat)[len(cruises):]:
+        ax.axis("off")
+    fig.supxlabel("ship CTD oxygen before any gain (µmol/kg)", fontsize=10)
+    fig.supylabel("Winkler oxygen (µmol/kg)", fontsize=10)
+    marks = [dot(c, s, m, markersize=8) for s, (c, m) in SITE_MARK.items()]
+    lines = [plt.Line2D([], [], color=SHIP, label="regression"), plt.Line2D([], [], color=GREY, ls="--", label="1:1")]
+    axes.flat[-1].legend(handles=marks + lines, loc="center left", fontsize=11)
+    save(fig, "oxygen_cruise_regressions")
+
+    fig, ax = plt.subplots(figsize=(11, 3.4), layout="constrained")
+    ax.axhline(0, color=GREY, lw=0.8)
+    for n, (_, g, f) in enumerate(cruises):
+        ax.plot([n - 0.22, n + 0.22], [f["median_offset"]] * 2, color=SHIP, lw=3)
+        for (site, _), h in g.groupby(["site", "cast"]):
+            ax.scatter(n, (h["ctd"] - h["winkler"]).median(), color=SITE_MARK[site][0], marker=SITE_MARK[site][1], s=44, edgecolor="white", linewidth=0.6, zorder=3)
+    ax.set_xticks(range(len(cruises)), [f"{k[1]}\n{k[0]}" for k, _, _ in cruises], fontsize=8.5)
+    ax.set_ylabel("ship CTD − Winkler (µmol/kg)")
+    fig.legend(handles=[*marks, plt.Line2D([], [], color=SHIP, lw=3, label="median of the cruise")], loc="outside lower center", ncol=4)
+    save(fig, "oxygen_cruise_offsets")
+
+
 # ---------------------------------------------------------------- tables
 
 def tables(cal: pd.DataFrame, seg: pd.DataFrame, cfg: dict) -> None:
@@ -407,6 +608,7 @@ def screenshots(url: str) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--screenshots", action="store_true")
+    ap.add_argument("--without-raw", action="store_true", help="skip the 2021 fault page, which reads raw cruise files")
     ap.add_argument("--url", default="http://localhost:8501")
     a = ap.parse_args()
     for d in (PLOTS, TABLES, SCREENS):
@@ -416,6 +618,8 @@ def main() -> None:
     for v in VAR:
         all_runs(cal, v, cfg)
         corrections(cal, seg, v, cfg)
+        differences(cal, v, cfg)
+        rmse(cal, v)
     example_profile("salinity", "salinity (PSU)")
     example_profile("oxygen", "oxygen (µmol/kg)")
     example_nitrate()
@@ -423,8 +627,16 @@ def main() -> None:
     conductivity_drop()
     winkler_step()
     validity(seg)
+    regressions(cal, "oxygen")
+    regressions(cal, "nitrate")
+    nitrate_profiles(cal)
+    deep_salinity(seg)
+    cruise_regressions(cfg)
     tables(cal, seg, cfg)
-    fault_2021(cfg)
+    version = json.loads((ROOT / "data_package/manifest.json").read_text(encoding="utf8"))["version"]
+    (TABLES / "version.md").write_text(f"The figures and tables show version **{version}** of the calibrations.\n", encoding="utf8", newline="\n")
+    if not a.without_raw:
+        fault_2021(cfg)
     if a.screenshots:
         screenshots(a.url.rstrip("/"))
 

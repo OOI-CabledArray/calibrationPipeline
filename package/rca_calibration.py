@@ -9,7 +9,7 @@ import xarray as xr
 
 HERE = Path(__file__).resolve().parent
 FLAGS = {0: "no_calibration", 1: "within_accuracy_unchanged", 2: "corrected", 3: "calibration_withheld", 4: "ooi_annotation",
-         5: "qartod_fail", 6: "sensor_fault_or_drift_detected"}
+         5: "qartod_fail", 6: "conductivity_drop", 7: "nitrate_drift", 8: "sensor_failed_until_recovery"}
 QARTOD_FAIL = 4  # ioos qartod fail flag (https://ioos.noaa.gov/project/qartod)
 SEGMENT_KEYS = ("deployment", "start_utc", "stop_utc", "flag", "value", "level", "record_id")
 

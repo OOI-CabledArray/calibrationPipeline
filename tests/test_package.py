@@ -29,12 +29,14 @@ def test_split_covers_the_deployment_once_and_joins_reasons():
     assert all(a["stop"] == b["start"] for a, b in zip(p, p[1:]))
 
 
-def test_flag_6_wins_over_annotation_and_shows_without_calibration():
+def test_our_flags_win_over_annotation_and_shows_without_calibration():
     a, b = T("2020-01-01"), T("2020-02-01")
-    drop = {"start": T("2020-01-05"), "stop": T("2020-01-10"), "flag": bp.DETECTED, "reason": "drop"}
+    drop = {"start": T("2020-01-05"), "stop": T("2020-01-10"), "flag": bp.DROP, "reason": "drop"}
+    failed = {"start": T("2020-01-09"), "stop": T("2020-01-20"), "flag": bp.CUTOFF, "reason": "failed"}
     note = {"start": T("2020-01-08"), "stop": T("2020-01-12"), "flag": bp.ANNOTATED, "reason": "note"}
     flags = lambda p: [(x["flag"], x["reason"]) for x in p]  # noqa: E731
     assert flags(bp.split(a, b, {"flag": 1, "reason": ""}, [drop, note])) == [(1, ""), (6, "drop"), (6, "drop; note"), (4, "note"), (1, "")]
+    assert flags(bp.split(a, b, {"flag": 1, "reason": ""}, [drop, failed])) == [(1, ""), (6, "drop"), (6, "drop; failed"), (8, "failed"), (1, "")]
     held = {"flag": bp.WITHHELD, "reason": "held"}
     assert flags(bp.split(a, b, held, bp.uncalibrated([drop], a, b, held))) == [(3, "held"), (6, "drop; held"), (3, "held")]
     # a corrected window keeps its flag
@@ -143,12 +145,14 @@ class TestBuilt:
             g = g.sort_values("start_utc")
             assert (g["start_utc"] < g["stop_utc"]).all() and (g["stop_utc"].iloc[:-1].values <= g["start_utc"].iloc[1:].values).all()
         assert (self.seg["value"].notna() == (self.seg["flag"] == 2)).all()
-        assert self.seg.loc[self.seg["flag"].isin([0, 3, 4, 6]), "reason"].notna().all()
+        assert self.seg.loc[self.seg["flag"].isin([0, 3, 4, 6, 7, 8]), "reason"].notna().all()
 
-    def test_flags_4_and_6_keep_annotations_and_checks_apart(self):
+    def test_each_cause_has_its_flag(self):
         seg = self.seg
-        ours = seg["reason"].fillna("").str.contains("conductivity drop, |conductivity drops and then|offset goes from")
-        assert ours[seg["flag"] == 6].all() and not ours[seg["flag"].isin([0, 3, 4])].any()
+        ours = pd.Series(0, index=seg.index)
+        for flag, text in ((8, "conductivity drops and then"), (7, "offset goes from"), (6, "conductivity drop, ")):
+            ours[seg["reason"].fillna("").str.contains(text)] = flag
+        assert (ours == seg["flag"].where(seg["flag"] >= 6, 0)).all()
         assert seg.loc[seg["flag"] == 4, "reason"].str.startswith("OOI annotation").all()
         drops = pd.read_csv(BUILT / "cube_check" / "conductivity_drops.csv", parse_dates=["start", "stop"])
         for v in ("sea_water_practical_salinity", "salinity_corrected_nitrate"):

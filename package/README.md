@@ -37,7 +37,9 @@ A store with no calibrations raises an error, so a mistyped name is not missed. 
 | 3 | a calibration exists but is withheld; the reason is in `segments.csv` | NaN |
 | 4 | an OOI annotation masks this period (see below) | NaN |
 | 5 | inside a calibrated period, but OOI's QARTOD summary flag for this sample is *fail* (4) | NaN |
-| 6 | our own checks found a sensor fault or drift in this period (see below) | NaN |
+| 6 | conductivity drop: salinity reads low in deep water | NaN |
+| 7 | nitrate drift beyond the sensor's accuracy between deployment and recovery | NaN |
+| 8 | the sensor failed from a reviewed date until recovery | NaN |
 
 ## Corrections
 
@@ -55,7 +57,7 @@ A store with no calibrations raises an error, so a mistyped name is not missed. 
 - **Nitrate** offsets are for OOI's L2 nitrate from Stream Engine 1.20.22 or later. `calibrate` refuses older data. Do not use them on RCA's own `dissolved_nitrate`.
 - Oxygen is not flagged during conductivity drops, because the salinity error changes it by less than the sensor's accuracy in most of them.
 - The deep-water check that finds conductivity drops cannot resolve changes below about 0.03 PSU, and is weaker at Axial Base.
-- **Flag 6** marks what our own checks found: conductivity drops in deep water, nitrate drift beyond the sensor's accuracy between deployment and recovery, and the reviewed end dates in `package.toml` (`valid_until`). It is set on salinity and on nitrate, which uses the CTD's salinity. It comes before flag 4: where an OOI annotation covers the same time, the flag is 6 and `reason` also names the annotation. Conductivity drops and end dates are marked in deployments without a calibration (0) or with a withheld one (3) too; a period corrected during a steady drop stays 2.
+- **Flags 6, 7 and 8** mark what our own checks found, one number per cause; take 6 and up for all of them. The dates of flag 8 are in `package.toml` (`valid_until`). Flags 6 and 8 are set on salinity and on nitrate, which uses the CTD's salinity; flag 7 only on nitrate. Where several causes cover the same time the flag is the first of 6, 7, 8, 4 that applies, and `reason` names them all. Flags 6 and 8 are marked in deployments without a calibration (0) or with a withheld one (3) too; a period corrected during a steady drop stays 2.
 - **OOI annotations** (flag 4) limit a calibration only where the reviewed decision ledger of the [RCA-CRESST products](https://github.com/ooi-data/rca-cicoes-cresst) masks the variable, so the package and those products mask the same windows. `manifest.json` gives the ledger commit and SHA-256; `package.toml` lists the few decisions that differ, with reasons. A salinity mask also limits nitrate, but not oxygen. `annotation_decisions.csv` gives the decision on every annotation.
 - OOI's QARTOD summary flags: a sample flagged *fail* is not used in any calibration and gets flag 5. *Suspect* is treated as pass. Flag 5 needs the store's `X_qartod_results` variable; without it the flag is never set.
 

@@ -1,6 +1,7 @@
 """dofsta gain from winklers via ship ctd."""
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -217,6 +218,21 @@ def ctd_winkler_fit(ctd, winkler) -> dict:
     out.update(slope=slope, intercept=intercept, slope_se=float(np.sqrt(sse / (x.size - 2) / sxx)), r2=1 - sse / syy if syy > 0 else float("nan"),
                rmse=float(np.sqrt(sse / (x.size - 2))))
     return out
+
+
+def cruise_bottles(out: Path, cfg: dict) -> pd.DataFrame:
+    """niskin rows of every oxygen run."""
+    bad, frames = cfg["parameters"]["oxygen"]["winkler_bad_flags"], []
+    for path in sorted(Path(out).glob("*/oxygen/winkler_check.csv")):
+        run = path.parent.parent.name
+        rec, d = json.loads((path.parent / "calibration_record.json").read_text(encoding="utf8")), pd.read_csv(path)
+        d = d[(d["variant_id"] == rec["rca:primaryVariant"]) & ~d["bottle_flag"].isin(bad)]
+        d = d.groupby("niskin", as_index=False).agg(depth_m=("winkler_depth_m", "mean"), winkler=("o2_winkler_umolkg", "mean"),
+                                                    ctd=("o2_ctd_at_winkler_umolkg", "mean")).dropna(subset=["winkler", "ctd"])
+        year, _, code = run.partition("-")
+        frames.append(d.assign(run=run, year=int(year), site=cfg["sites"][code or cfg["sites"]["default"]]["short_name"],
+                               **{k: rec["rca:cruise"][k] for k in ("cruise", "ship_cruise_id", "cast")}))
+    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
 
 
 def within_profiler_range(winkler: pd.DataFrame, deepest_m: float) -> pd.DataFrame:

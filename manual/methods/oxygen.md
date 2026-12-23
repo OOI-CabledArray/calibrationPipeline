@@ -49,11 +49,23 @@ Step 1. The ship gain is 1.015.
 Step 2. The gain is 1.302: the profiler read about 23 % low. RMSE falls from 59 to 17 µmol/kg. Near 140 m oxygen changes sharply at almost constant temperature, so the match is poor there; the median is little affected.
 ///
 
+## Every cruise: ship oxygen against Winkler
+
+![Winkler oxygen against ship CTD oxygen, one regression per cruise, 2015 to 2025](../assets/plots/oxygen_cruise_regressions.png)
+/// figure-caption
+Step 1 for every cruise, before any gain. Each point is one Niskin bottle (replicates averaged). Points above the dashed line: the ship sensor reads low. *Offset* is the median ship CTD − Winkler in µmol/kg. Only the casts used to calibrate a profiler are included, and the 2021 values have the [sensor fault](oxygen-2021.md) removed. The regression is shown for information; the gain applied is the median ratio of each cast.
+///
+
+![Median ship CTD minus Winkler oxygen of each cruise and cast](../assets/plots/oxygen_cruise_offsets.png)
+/// figure-caption
+The same bottles as one offset per cruise (black bar) and per cast (symbols).
+///
+
 ## Results
 
 ![Oxygen gain applied to every deployment period](../assets/plots/oxygen_corrections.png)
 /// figure-caption
-Every deployment period in the package v 1.4.0 (`segments.csv`). Each bar spans one period and sits at the measured value; its colour is the package flag, and only flag 2 changes the data. Grey columns have no calibration (flag 0). Dotted lines mark deployment starts, with the deployment number. Blank time is time with no data in the store.
+Every deployment period in `segments.csv`. Each bar spans one period and sits at the measured value; its colour is the package flag, and only flag 2 changes the data. Grey columns have no calibration (flag 0). Dotted lines mark deployment starts, with the deployment number. Blank time is time with no data in the store.
 ///
 
 **By site and year.** Oxygen needs the most correction of the three variables: 17 of the 32 calibrations are applied, 6 need none and 9 are withheld. Axial Base reads low in most years. Its gain is 1.04–1.15 in 2015–2019 and 0.93–0.98 in 2020–2022. In 2024 and 2025 it is 1.25 and 1.30, the largest gains applied anywhere. Slope Base gains stay between 0.98 and 1.10. Four of its years are withheld, mostly because the cast was days away from the profiles. Oregon Offshore's largest applied gain is 1.17, in 2021. It has four withheld years: 2015 and 2016 because OOI marked the sensor suspect, 2018 because the gain does not improve the match, and 2024 (0.68) because the cast was 115 hours away. The 2021 gains at Axial Base and Slope Base use ship oxygen after the repair described over in [The 2021 ship oxygen fault](oxygen-2021.md). Axial Base has no calibration for 2018, as for salinity. At Slope Base in 2018, oxygen uses cast CTD-002, which falls in the two-week deployment 5, while salinity and nitrate use CTD-006 in deployment 6. The year-long deployment 6 therefore has no oxygen calibration.
@@ -62,6 +74,45 @@ Every deployment period in the package v 1.4.0 (`segments.csv`). Each bar spans 
 /// figure-caption
 Gain to multiply by. Inside the green band (±2 %) the sensor is left unchanged.
 ///
+
+### Every comparison, before and after
+
+=== "Axial Base"
+
+    ![Profiler oxygen against calibrated ship oxygen, every year, at Axial Base](../assets/plots/oxygen_regressions_RS03AXPS.png)
+
+=== "Slope Base"
+
+    ![Profiler oxygen against calibrated ship oxygen, every year, at Slope Base](../assets/plots/oxygen_regressions_RS01SBPS.png)
+
+=== "Oregon Offshore"
+
+    ![Profiler oxygen against calibrated ship oxygen, every year, at Oregon Offshore](../assets/plots/oxygen_regressions_CE04OSPS.png)
+/// figure-caption
+One panel per cruise year, with the measured correction and what was done with it. Brown: as measured. Red: corrected, drawn only where the correction is applied. Each dot is one 1 m depth bin at equal temperature. Dashed: 1:1.
+///
+
+=== "Axial Base"
+
+    ![Profiler minus ship oxygen by depth, every year, at Axial Base](../assets/plots/oxygen_differences_RS03AXPS.png)
+
+=== "Slope Base"
+
+    ![Profiler minus ship oxygen by depth, every year, at Slope Base](../assets/plots/oxygen_differences_RS01SBPS.png)
+
+=== "Oregon Offshore"
+
+    ![Profiler minus ship oxygen by depth, every year, at Oregon Offshore](../assets/plots/oxygen_differences_CE04OSPS.png)
+/// figure-caption
+The same bins as a difference by depth. Steep oxygen layers give large differences even when the gain is right; a few of these lie outside the axes.
+///
+
+![RMSE before and after correction for every calibration](../assets/plots/oxygen_rmse.png)
+/// figure-caption
+Root-mean-square difference from the ship reference, before and after correction. Open circles are left as measured: no correction needed, withheld or end point.
+///
+
+### All values
 
 --8<-- "oxygen_results.md"
 

@@ -15,7 +15,8 @@ from rca_sal.lineage import sha256_file
 from rca_sal.ooi_qc import code_version
 
 NONE, WITHIN, CORRECTED, WITHHELD, ANNOTATED = range(5)
-DETECTED = 6               # calibrate() sets 5, qartod fail
+DROP, DRIFT, CUTOFF = 6, 7, 8           # calibrate() sets 5, qartod fail
+RANK = [NONE, WITHIN, CORRECTED, WITHHELD, ANNOTATED, CUTOFF, DRIFT, DROP]  # last wins an overlap
 MAX_DIFFERENCE = {"sea_water_practical_salinity": 1e-6, "salinity_corrected_nitrate": 1e-6, "corrected_dissolved_oxygen": 0.05}
 MAX_MISSING = 0.01         # store may lack some file samples
 VALUE = {"salinity": ("offset_psu", -1.0), "oxygen": ("dofsta_gain", 1.0), "nitrate": ("offset_um", 1.0)}
@@ -38,7 +39,7 @@ def split(start, stop, base: dict, cuts: list[dict]) -> list[dict]:
     out = []
     for a, b in zip(edges, edges[1:]):
         on = [c for c in cuts if c["start"] <= a and c["stop"] >= b]
-        part = {**base, "flag": max(c["flag"] for c in on), "reason": "; ".join(dict.fromkeys(c["reason"] for c in on))} if on else base
+        part = {**base, "flag": max((c["flag"] for c in on), key=RANK.index), "reason": "; ".join(dict.fromkeys(c["reason"] for c in on))} if on else base
         if out and {k: out[-1][k] for k in ("flag", "reason")} == {k: part[k] for k in ("flag", "reason")}:
             out[-1]["stop"] = b
         else:
@@ -105,10 +106,10 @@ def faults(v: str, site: str, dep: int, drops: pd.DataFrame, pkg: dict) -> list[
     rules, cuts, far = pkg["validity"], [], pd.Timestamp.max.floor("D")
     if v in rules["drop_variables"]:
         for d in drops[(drops["site"] == site) & (drops["deployment"] == dep)].itertuples():
-            cuts.append({"start": d.start, "stop": d.stop, "flag": DETECTED, "reason": f"conductivity drop, {d.median_psu:+.2f} PSU in deep water"})
+            cuts.append({"start": d.start, "stop": d.stop, "flag": DROP, "reason": f"conductivity drop, {d.median_psu:+.2f} PSU in deep water"})
     for u in pkg.get("valid_until", []):
         if (u["site"], u["deployment"]) == (site, dep) and v in u["variables"]:
-            cuts.append({"start": utc(u["stop"]), "stop": far, "flag": DETECTED, "reason": u["reason"]})
+            cuts.append({"start": utc(u["stop"]), "stop": far, "flag": CUTOFF, "reason": u["reason"]})
     return cuts
 
 
@@ -120,7 +121,7 @@ def limits(run: dict, notes: list[dict], drift: dict, pkg: dict) -> list[dict]:
         cuts.append({"start": a["start"], "stop": a["stop"], "flag": ANNOTATED, "reason": f"OOI annotation {a['id']} ({a['flag']}; {a['how']}: mask)"})
     if (x := drift.get((run["refdes"], dep))) and abs(x["change"]) > rules["drift_limit_um"] and v == "nitrate":
         t0, t1 = utc(x["start"]["time_utc"]), utc(x["end"]["time_utc"])
-        cuts.append({"start": t0 + (t1 - t0) * (rules["drift_limit_um"] / abs(x["change"])), "stop": far, "flag": DETECTED,
+        cuts.append({"start": t0 + (t1 - t0) * (rules["drift_limit_um"] / abs(x["change"])), "stop": far, "flag": DRIFT,
                      "reason": f"offset goes from {x['start']['value']:+.2f} to {x['end']['value']:+.2f} umol/L between deployment and recovery"})
     return cuts
 

@@ -1,9 +1,9 @@
-# Publishes the user manual (manual/) to GitHub Pages. Needed once: Settings > Pages > Source: GitHub Actions.
+# Redraws the figures and tables from the committed results and publishes the manual to GitHub Pages. Needed once: Settings > Pages > Source: GitHub Actions.
 name: Manual
 on:
   push:
     branches: [main]
-    paths: [manual/**, mkdocs.yml, requirements-docs.txt, .github/workflows/manual.yml]
+    paths: [manual/**, outputs/**, data_package/**, config/**, rca_sal/**, scripts/build_manual.py, mkdocs.yml, requirements-docs.txt, .github/workflows/manual.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,10 +16,26 @@ jobs:
       - uses: actions/checkout@v4
         with:
           filter: blob:none
-          sparse-checkout: manual
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /manual/
+            /data_package/
+            /config/
+            /rca_sal/
+            /scripts/
+            /outputs/deployments.json
+            /outputs/20*/
+            /mkdocs.yml
+            /requirements-docs.txt
+            !/outputs/**/ctd_o2_profiles.csv
+            !/outputs/**/reference_ctd_profile.csv
+            !/outputs/**/*.parquet
+            /outputs/2025/oxygen/ctd_o2_profiles.csv
+            /outputs/2025-RS01SBPS/reference_ctd_profile.csv
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -r requirements-docs.txt
+      - run: python scripts/build_manual.py --without-raw
       - run: mkdocs build
       - uses: actions/upload-pages-artifact@v3
         with: {path: site}
